@@ -1,0 +1,11 @@
+{
+  "name": "teatro-dombre",
+  "private": true,
+  "description": "Tre quiz del mondo magico in stile teatro d'ombre: cappello, bacchetta, patronus",
+  "scripts": {
+    "test": "node --test \"*/test/*.test.mjs\"",
+    "test:layout": "node strumenti/cappello-layout.mjs",
+    "test:percorsi": "node strumenti/cappello-percorsi.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,6 @@
+/* Font con licenza SIL Open Font License 1.1, da Google Fonts. I testi delle licenze sono in fonts/. */
+@font-face { font-family: "Grenze Gotisch"; font-weight: 100 900; src: url("fonts/grenze-gotisch-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Grenze"; font-weight: 400 600; src: url("fonts/grenze-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Inknut Antiqua"; font-weight: 400; src: url("fonts/inknut-antiqua-400-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Inknut Antiqua"; font-weight: 600; src: url("fonts/inknut-antiqua-600-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Federo"; src: url("fonts/federo-400-latin.woff2") format("woff2"); font-display: swap; }

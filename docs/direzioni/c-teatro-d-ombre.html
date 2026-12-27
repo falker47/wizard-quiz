@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teatro d’ombre</title>
+<link rel="stylesheet" href="font.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { --carta: #0b0a14; --luce: #ffd27a; background: var(--carta); color: #fff; font-family: "Federo", Georgia, serif; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: var(--luce); color: #0b0a14; }
+  main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  #scena { position: relative; min-height: 0; overflow: hidden; }
+  #cielo, #scena svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .piano { will-change: transform; }
+  .alto { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(8px, env(safe-area-inset-top)) 16px 0; height: 52px; }
+  .esci { color: #fff; background: var(--carta); font-size: 15px; line-height: 20px; padding: 10px 15px; text-decoration: none; clip-path: polygon(0 0, 100% 6%, 97% 100%, 3% 94%); }
+  .esci:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #lune { list-style: none; display: flex; gap: 7px; padding: 11px 15px; background: var(--carta); clip-path: polygon(3% 5%, 97% 0, 100% 94%, 0 100%); }
+  #lune li { width: 14px; height: 14px; border-radius: 50%; background: #2c2a3d; transition: background .8s; } #lune li.fatto { background: var(--c); }
+
+  /* La parte bassa è cartoncino nero: le parole sono ritagli da cui passa la luce. */
+  #scheda { position: relative; background: var(--carta); padding: 8px 20px max(16px, env(safe-area-inset-bottom)); display: grid; gap: clamp(8px, 1.8vh, 20px); }
+  h1 { font-weight: 400; font-size: clamp(23px, 6.5vw, 32px); line-height: 1.16; text-align: center; text-wrap: balance; color: var(--luce); outline: none; max-width: 24em; margin-inline: auto; transition: color 1.4s; }
+  #risposte { display: grid; max-width: 560px; width: 100%; margin-inline: auto; }
+  #risposte button { font: 400 clamp(16.5px, 4.5vw, 20px)/1.24 "Federo", Georgia, serif; color: #fff; background: none; border: 0; cursor: pointer; text-align: left; min-height: 48px; padding: clamp(6px, 1.25vh, 13px) 4px clamp(6px, 1.25vh, 13px) 38px; position: relative; text-wrap: pretty; outline: none; transition: color .3s; }
+  #risposte button + button::before { content: ""; position: absolute; left: 38px; right: 0; top: 0; height: 1px; background: #35324a; }
+  .foro { position: absolute; left: 4px; top: 50%; width: 21px; height: 21px; margin-top: -10.5px; fill: var(--c); transition: transform .5s cubic-bezier(.16, 1, .3, 1); transform: scale(.72) rotate(0); }
+  #risposte button:hover, #risposte button:focus-visible, #risposte button.scelta { color: var(--c2); } #risposte button:hover .foro, #risposte button:focus-visible .foro, #risposte button.scelta .foro { transform: scale(1.2) rotate(90deg); }
+  #risposte button:focus-visible { outline: 2px solid var(--c2); outline-offset: -2px; }
+  #risposte[data-n="2"] { grid-template-columns: 1fr 1fr; } #risposte[data-n="2"] button { font-size: clamp(21px, 6vw, 28px); min-height: clamp(64px, 12vh, 104px); padding-left: 40px; } #risposte[data-n="2"] button + button::before { display: none; }
+  h1, #risposte button { opacity: 0; } .viva h1, .viva #risposte button { opacity: 1; transition: opacity .5s, color .3s; } .viva #risposte button { transition-delay: calc(var(--i) * 80ms + 260ms), 0ms; }
+
+  @media (min-width: 700px) { h1 { font-size: 34px; } #risposte { max-width: 900px; grid-template-columns: 1fr 1fr; column-gap: 44px; } #risposte button { font-size: 20px; min-height: 58px; } #risposte button:nth-child(2)::before { display: none; } #scheda { padding-bottom: 26px; } #risposte[data-n="2"] { max-width: 560px; } }
+  @media (min-width: 1200px) { h1 { font-size: 40px; } #risposte { max-width: 1080px; } #risposte button { font-size: 21px; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="scena" aria-hidden="true"><canvas id="cielo"></canvas><svg id="fondali" preserveAspectRatio="xMidYMax slice" viewBox="180 230 640 755"></svg></div>
+  <div class="alto"><a class="esci" href="index.html">Direzioni</a><ul id="lune" aria-label="Avanzamento"></ul></div>
+  <section id="scheda"><h1 id="domanda" tabindex="-1"></h1><div id="risposte" role="group" aria-labelledby="domanda"></div></section>
+</main>
+<script src="comune.js"></script>
+<script>
+(() => {
+  const { DOMANDE, INIZIO, rgb, hex, misto, contrasto, caso, anima, E, ciclo, ridotto, tasti, daHash, aspetta } = Comune;
+  const $ = i => document.getElementById(i), scena = $('scena'), cielo = $('cielo'), svg = $('fondali'), scheda = $('scheda'), domanda = $('domanda'), risposte = $('risposte'), lune = $('lune');
+  const N = 'http://www.w3.org/2000/svg', x2 = cielo.getContext('2d');
+  const f1 = v => v.toFixed(1);
+
+  // ---- Forbici: ogni sagoma è disegnata qui, a mano o per crescita. ----
+  function albero(x, y, h, seme, { chioma = .55, foglie = true, piega = 0 } = {}) {
+    const r = caso(seme); let d = '';
+    const ramo = (x, y, a, l, w, k) => {
+      const c = (r() - .5) * .5 + piega * .1, xm = x + Math.cos(a) * l * .5 + Math.cos(a + 1.57) * l * c * .3, ym = y + Math.sin(a) * l * .5 + Math.sin(a + 1.57) * l * c * .3, xe = x + Math.cos(a + c * .5) * l, ye = y + Math.sin(a + c * .5) * l, nx = Math.cos(a + 1.57), ny = Math.sin(a + 1.57), w2 = w * .64;
+      d += `M${f1(x - nx * w)} ${f1(y - ny * w)}Q${f1(xm - nx * w * .8)} ${f1(ym - ny * w * .8)} ${f1(xe - nx * w2)} ${f1(ye - ny * w2)}L${f1(xe + nx * w2)} ${f1(ye + ny * w2)}Q${f1(xm + nx * w * .8)} ${f1(ym + ny * w * .8)} ${f1(x + nx * w)} ${f1(y + ny * w)}Z`;
+      if (k <= 0) { if (foglie) for (let i = 0; i < 4; i++) { const b = a + (r() - .5) * 2.6, s = h * (.016 + r() * .014), lx = xe + (r() - .5) * h * .05, ly = ye + (r() - .5) * h * .05; d += `M${f1(lx)} ${f1(ly)}q${f1(Math.cos(b - .6) * s * 1.2)} ${f1(Math.sin(b - .6) * s * 1.2)} ${f1(Math.cos(b) * s * 2)} ${f1(Math.sin(b) * s * 2)}q${f1(-Math.cos(b + .6) * s * 1.2)} ${f1(-Math.sin(b + .6) * s * 1.2)} ${f1(-Math.cos(b) * s * 2)} ${f1(-Math.sin(b) * s * 2)}z`; } return; }
+      const n = k > 3 ? 2 : 2 + (r() > .55); for (let i = 0; i < n; i++) ramo(xe, ye, a + c * .5 + (i - (n - 1) / 2) * (chioma + r() * .35) + (r() - .5) * .25, l * (.7 + r() * .16), w2, k - 1);
+    };
+    ramo(x, y, -Math.PI / 2 + piega * .25, h * .27, h * .026, 6); return d + `M${f1(x - h * .07)} ${y + 6}Q${f1(x - h * .02)} ${f1(y - h * .02)} ${f1(x - h * .022)} ${f1(y - h * .08)}H${f1(x + h * .022)}Q${f1(x + h * .02)} ${f1(y - h * .02)} ${f1(x + h * .08)} ${y + 6}Z`;
+  }
+  const colle = (y, a, seme, passo = 100) => { const r = caso(seme); let d = `M-900 1100V${y}`, px = -900, py = y; for (let x = -900 + passo; x <= 1900; x += passo) { const ny = y + (r() - .5) * a; d += `Q${px + passo / 2} ${f1(py + (r() - .5) * a * .5)} ${x} ${f1(ny)}`; px = x; py = ny; } return d + 'V1100Z'; };
+  const erba = (y, seme, da = -200, a = 1200, h = 26) => { const r = caso(seme); let d = ''; for (let x = da; x < a; x += 5 + r() * 9) { const l = h * (.4 + r()), k = (r() - .5) * l * .9; d += `M${f1(x - 2)} ${y + 8}Q${f1(x + k * .2)} ${f1(y - l * .5)} ${f1(x + k)} ${f1(y - l)}Q${f1(x + k * .2 + 3)} ${f1(y - l * .4)} ${f1(x + 3)} ${y + 8}Z`; } return d; };
+  const felci = (x, y, l, a, n = 11) => { let d = ''; for (let i = 0; i < n; i++) { const t = i / n, cx = x + Math.cos(a) * l * t, cy = y + Math.sin(a) * l * t + t * t * l * .28, s = l * .24 * (1 - t) + 4; for (const q of [-1, 1]) { const b = a + q * 1.05 + t * .5; d += `M${f1(cx)} ${f1(cy)}q${f1(Math.cos(b - .4) * s * .6)} ${f1(Math.sin(b - .4) * s * .6)} ${f1(Math.cos(b) * s)} ${f1(Math.sin(b) * s)}q${f1(-Math.cos(b + .4) * s * .6)} ${f1(-Math.sin(b + .4) * s * .6)} ${f1(-Math.cos(b) * s)} ${f1(-Math.sin(b) * s)}z`; } } return d; };
+  const uccelli = (x, y, seme, n = 7) => { const r = caso(seme); let d = ''; for (let i = 0; i < n; i++) { const a = x + r() * 210, b = y + r() * 90, s = 7 + r() * 9; d += `M${f1(a - s)} ${f1(b - s * .35)}Q${f1(a - s * .4)} ${f1(b - s * .5)} ${f1(a)} ${f1(b)}Q${f1(a + s * .4)} ${f1(b - s * .5)} ${f1(a + s)} ${f1(b - s * .35)}Q${f1(a + s * .4)} ${f1(b - s * .25)} ${f1(a)} ${f1(b + s * .28)}Q${f1(a - s * .4)} ${f1(b - s * .25)} ${f1(a - s)} ${f1(b - s * .35)}Z`; } return d; };
+  const guglia = (x, y, w, h) => `M${x - w / 2} 1100V${y}h${-w * .1}l${w * .6} ${-h}l${w * .6} ${h}h${-w * .1}V1100ZM${x - 1.5} ${y - h + 4}v-22h3v22zM${x} ${y - h - 17}l15 5l-15 5z`;
+  const merli = (x, y, w, n) => { const p = w / (2 * n - 1); let d = `M${x} 1100V${y}`; for (let i = 0; i < 2 * n - 1; i++) d += `v${i % 2 ? 12 : i ? -12 : 0}h${f1(p)}`; return d + 'V1100Z'; };
+  const arco = (x, y, w, h) => `M${x - w / 2} ${y}V${y - h * .58}Q${x - w / 2} ${y - h * .84} ${x} ${y - h}Q${x + w / 2} ${y - h * .84} ${x + w / 2} ${y - h * .58}V${y}Z`;
+  const casa = (x, y, w, h, t) => `M${x - w / 2} ${y}V${y - h}h${-w * .08}L${x} ${y - h - t}l${w * .58} ${t}h${-w * .08}V${y}ZM${x + w * .18} ${y - h - t * .4}v${-t * .5}h${w * .13}v${t * .7}z`;
+  // Figure: un ragazzo col cappello a punta e un professore, di profilo.
+  const ragazzo = (x, y, s, verso = 1) => ({ t: `translate(${x} ${y}) scale(${s * verso} ${s})`, d: 'M-15 0C-14-20-13-38-10-52C-16-46-22-38-27-29L-31-32C-26-44-19-56-9-62C-8-65-7-67-6-69C-11-72-12-78-9-83L-21-84C-14-88-10-90-8-92C-7-104-2-116 9-124C7-117 9-113 13-111C8-110 6-104 7-92C11-90 17-88 23-86L10-83C11-80 12-78 13-76L10-74C10-70 7-68 4-68C5-66 6-64 8-62C15-57 19-49 22-42L31-46L32-42L19-34C16-40 13-45 11-49C12-34 16-16 19 0Z' });
+  const professore = (x, y, s) => ({ t: `translate(${x} ${y}) scale(${s})`, d: 'M-46 0C-38-40-34-86-28-124C-24-146-14-158-4-162C-8-170-9-176-8-182L-26-181C-18-188-10-192-6-194C-5-214 0-240-12-262C6-252 18-222 22-198C30-196 38-194 46-190L25-185C27-180 28-176 33-171L28-168C29-164 28-160 26-157C30-146 27-128 20-112C18-122 14-130 9-134C16-124 24-116 32-108L62-120C66-126 72-128 76-126L72-121L80-121L73-115C70-111 66-110 62-110L34-92C28-92 22-96 18-100C20-66 30-30 38 0Z' });
+  const candela = (x, y, h, c) => [{ d: `M${x - 7} ${y}V${y - h}q7-6 14 0V${y}zM${x - 20} ${y + 5}q20 9 40 0v-7h-40z` }, { d: `M${x} ${y - h - 34}q13 17 5 28q-5 5-10 0q-8-10 5-28z`, luce: c, vivo: 1 }];
+
+  // ---- Fondali: [{z: profondità 0-1, p: [forme]}]. "voce" lega una forma alla risposta che la accende. ----
+  const SCENE = {
+    'dawn-dusk': () => [
+      { z: .12, p: [{ d: colle(640, 70, 3) + guglia(250, 545, 34, 70) + guglia(300, 500, 44, 92) + guglia(352, 560, 30, 62) + merli(236, 590, 130, 6), v: .34 }] },
+      { z: .3, p: [{ d: colle(735, 90, 8) + albero(745, 740, 190, 12) + albero(840, 748, 150, 19) + albero(120, 730, 130, 4), v: .62 }, { d: uccelli(520, 300, 6), v: .7 }] },
+      { z: .62, p: [{ d: colle(850, 50, 21) + erba(846, 5, -900, 1900, 24) }, ragazzo(520, 852, 1.45)] },
+      { z: 1, p: [{ d: albero(205, 1010, 640, 33, { chioma: .5, piega: .5 }) }, { d: colle(962, 26, 9) + erba(956, 14, -900, 1900, 46) + felci(860, 985, 150, -1.9) + felci(880, 985, 170, -1.2) + felci(840, 990, 120, -2.5) }] }],
+    goblets: () => [
+      { z: .1, p: [{ d: `M-900 -300H1900V1100H-900Z${[190, 500, 810].map(x => arco(x, 760, 230, 610)).join('')}`, v: .42, buco: 1 }] },
+      { z: .16, p: [{ d: [190, 500, 810].map(x => `M${x - 4} 160h8V760h-8zM${x - 115} 470h230v8h-230zM${x - 115} 610h230v8h-230zM${x} 262a52 52 0 1 0 .1 0zM${x} 276a38 38 0 1 1-.1 0z`).join(''), v: .42 }] },
+      { z: .5, p: [{ d: 'M-900 800H1900V1100H-900Z' }, { d: Array.from({ length: 56 }, (_, i) => `M${-900 + i * 50} 800q25 58 50 0z`).join(''), v: 1 }, ...candela(60, 798, 120, '#ffd98a'), ...candela(940, 798, 88, '#ffd98a')] },
+      { z: .72, p: [
+        ...calice(265, 806, 0, 'M-52-190H52C50-128 34-98 9-90V-34C10-20 34-12 48 0H-48C-34-12-10-20-9-90C-34-98-50-128-52-190Z', 'M-42-178H42C39-134 28-110 0-104C-28-110-39-134-42-178Z', [[-20, -214, 5], [4, -238, 7], [24, -212, 4], [-6, -270, 4], [16, -290, 3]]),
+        ...calice(425, 806, 1, 'M-64-150H64C64-88 38-62 12-58C8-44 12-32 20-24C34-16 42-10 46 0H-46C-42-10-34-16-20-24C-12-32-8-44-12-58C-38-62-64-88-64-150Z', 'M-53-139H53C50-94 30-74 0-71C-30-74-50-94-53-139Z'),
+        ...calice(585, 806, 2, 'M-46-206H46L34-104C30-92 18-88 10-86V-60C24-54 24-42 10-38V-20C28-14 42-8 48 0H-48C-42-8-28-14-10-20V-38C-24-42-24-54-10-60V-86C-18-88-30-92-34-104Z', 'M-36-195H36L26-110C18-98-18-98-26-110Z', null, 1),
+        ...calice(740, 806, 3, 'M-56-164C-62-120-44-84-10-78V-26C-28-20-40-12-44 0H44C40-12 28-20 10-26V-78C44-84 62-120 56-164C64-172 70-186 62-196C58-184 46-174 36-172H-36C-46-174-58-184-62-196C-70-186-64-172-56-164Z', 'M-46-160H46C48-118 32-92 0-90C-32-92-48-118-46-160Z', null, 0, 1)] },
+      { z: 1, p: [{ d: colle(990, 4, 2) }] }],
+    road: () => [
+      ...[0, 1, 2, 3].map(i => ({ z: .1, p: strada(i) })),
+      { z: .55, p: [{ d: `M-900 -300H1900V1100H-900Z${[260, 420, 580, 740].map(x => arco(x, 838, 138, 540)).join('')}${fori()}`, v: .8, buco: 1 }] },
+      { z: .55, p: [260, 420, 580, 740].map((x, i) => ({ d: arco(x, 846, 152, 558) + arco(x, 838, 138, 540), luce: DOMANDE[2].risposte[i].c[1], buco: 1, voce: i, bordo: 1 })) },
+      { z: .9, p: [{ d: colle(850, 14, 4) + erba(846, 31, -900, 1900, 20) }, ragazzo(500, 872, 1.3)] }],
+    cheat: () => [
+      { z: .1, p: [{ d: `M-900 -300H1900V1100H-900Z${arco(640, 700, 340, 560)}`, v: .42, buco: 1 }, { d: 'M636 140h8V700h-8zM470 430h340v8h-340zM470 560h340v8h-340zM553 260v440h6v-440zM721 260v440h6v-440z', v: .42 }] },
+      { z: .3, p: [{ d: 'M-40 300H330V312H-40zM-40 440H330V452H-40zM-40 580H330V592H-40z' + Array.from({ length: 34 }, (_, i) => { const r = caso(i + 40), h = 60 + r() * 55, x = 4 + (i % 12) * 26, y = [300, 440, 580][Math.floor(i / 12)]; return `M${x} ${y}v${f1(-h)}h${f1(12 + r() * 11)}v${f1(h)}z`; }).join(''), v: .72 }] },
+      { z: .6, p: [professore(352, 872, 1.85), { d: 'M664 878V690H1120V878H1096V716H690V878Z' }, { d: 'M690 690v-15h112v15zM698 675v-13h96v13zM684 662v-16h106v16zM828 690c0-20 8-28 20-28s20 8 20 28zM846 664C858 628 880 590 912 566C906 600 884 634 852 666Z' }, ...candela(990, 690, 58, '#ffd98a')] },
+      { z: .85, p: [ragazzo(566, 874, 1.6, -1), { d: colle(866, 6, 4) }] }],
+    fine: () => [{ z: .12, p: [{ d: colle(640, 70, 3), v: .34 }] }, { z: .3, p: [{ d: colle(740, 90, 8) + albero(300, 745, 210, 71) + albero(730, 745, 170, 72), v: .62 }] }, { z: .7, p: [{ d: colle(880, 30, 9) + erba(876, 14, -900, 1900, 34) }, ragazzo(500, 884, 1.9)] }],
+  };
+  // Stelle forate nella parete, come in una lanterna di latta.
+  function fori() { const r = caso(18); let d = ''; for (let gx = -14; gx < 34; gx++) for (let gy = 0; gy < 9; gy++) { const x = gx * 40 + (gy % 2) * 20, y = 150 + gy * 34, a = Math.min(...[260, 420, 580, 740].map(q => Math.abs(q - x))); if (y > 262 + a * 1.5 && x > 170 && x < 830) continue; const s = 3 + r() * 5; d += `M${x} ${f1(y - s)}Q${x} ${y} ${f1(x + s)} ${y}Q${x} ${y} ${x} ${f1(y + s)}Q${x} ${y} ${f1(x - s)} ${y}Q${x} ${y} ${x} ${f1(y - s)}Z`; } return d; }
+  function calice(x, y, i, corpo, vino, bolle, raggi, fumo) {
+    const c = DOMANDE[1].risposte[i].c, t = `translate(${x} ${y}) scale(1.12)`, lu = [c[1], '#c34fa8', c[0], '#35a384'][i], p = [];
+    if (raggi) p.push({ t, d: Array.from({ length: 11 }, (_, k) => { const a = -Math.PI + (k + .5) * Math.PI / 11, q = k % 2 ? 262 : 232, X = (l, b) => `${f1(Math.cos(a + b) * l * .62)} ${f1(-150 + Math.sin(a + b) * l * .62)}`; return `M${X(118, -.03)}L${X(q, 0)}L${X(118, .03)}Z`; }).join(''), luce: lu, voce: i });
+    if (fumo) p.push({ t, d: 'M-12-172C-44-204-6-226-26-258C-40-282-22-300-8-312C-16-290-12-276 0-258C16-232-14-206 8-172ZM14-172C38-198 14-220 30-246C40-264 30-280 24-290C44-280 54-258 44-238C34-216 48-198 28-172Z', luce: lu, voce: i, vivo: 1 });
+    if (bolle) p.push({ t, d: bolle.map(([a, b, r]) => `M${a - r} ${b}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join(''), luce: lu, voce: i, vivo: 1 });
+    return [...p, { t, d: corpo }, { t, d: vino, luce: lu, voce: i }];
+  }
+  function strada(i) {
+    const x = [260, 420, 580, 740][i], c = DOMANDE[2].risposte[i].c, q = [{ d: `M${x - 78} 290h156v555h-156z`, luce: [c[1], '#5d6fa3', '#b7cf5c', c[1]][i], voce: i, piatto: 1 }];
+    if (i === 0) q.push({ d: `M${x} 470a46 46 0 1 0 .1 0z`, luce: '#fff8dc', voce: 0 }, { d: `M${x - 74} 700q74-46 148 0v140h-148z`, luce: '#4f9a3f', voce: 0 }, { d: albero(x - 50, 740, 200, 51) + albero(x + 52, 748, 180, 52) }, { d: `M${x - 34} 840Q${x - 8} 750 ${x + 2} 690Q${x + 10} 750 ${x + 38} 840Z`, luce: '#f6f4dc', voce: 0 });
+    if (i === 1) q.push({ d: `M${x + 34} 372a24 24 0 1 0 20 40a28 28 0 0 1-20-40z`, luce: '#e9e2d0', voce: 1 }, { d: `M${x - 74} 840V440l34-46l22 44V840ZM${x + 74} 840V500l-30-44l-24 48V840Z` }, { d: `M${x - 16} 560h-14v-6h20v10zM${x + 18} 640h14v-6h-20v10z` }, ...[[x - 10, 566], [x + 12, 646]].map(([a, b]) => ({ d: `M${a - 8} ${b}h16l3 22h-22z`, luce: '#f2a93b', voce: 1, vivo: 1 })), { d: `M${x - 18} 840L${x - 3} 720h7L${x + 20} 840Z`, luce: '#8b97bd', voce: 1 });
+    if (i === 2) q.push({ d: albero(x - 44, 800, 330, 61, { chioma: .4 }) + albero(x + 48, 806, 360, 62, { chioma: .42 }) + albero(x + 6, 730, 200, 63), v: 1 }, { d: `M${x - 26} 840Q${x + 34} 790 ${x - 4} 756Q${x - 26} 738 ${x + 6} 716Q${x - 4} 744 ${x + 16} 760Q${x + 58} 796 ${x + 22} 840Z`, luce: '#e0752f', voce: 2 });
+    if (i === 3) q.push({ d: casa(x - 52, 840, 56, 270, 66) + casa(x + 54, 840, 58, 310, 74) + casa(x + 2, 730, 44, 150, 60), v: 1 }, { d: [[-60, 620], [-44, 620], [-60, 670], [48, 590], [64, 590], [48, 650], [0, 610]].map(([a, b]) => `M${x + a - 5} ${b}v-13q5-7 10 0v13z`).join(''), luce: '#c25a34', voce: 3, vivo: 1 }, { d: `M${x - 8} 728L${x - 46} 845H${x + 48}L${x + 10} 728Z`, luce: '#d8dde3', voce: 3 }, { d: [742, 757, 774, 794, 817].map((y, k) => { const w = 12 + k * 8; return `M${x - w} ${y}q${w} ${3 + k} ${2 * w} 0v2q${-w} ${3 + k} ${-2 * w} 0z` + [-.55, .05, .6].map(q => `M${f1(x + w * (q + (k % 2) * .28))} ${y + 1}l${f1(q * 4)} ${15 + k * 4}h1.6l${f1(-q * 4)} ${-15 - k * 4}z`).join(''); }).join('') });
+    return q;
+  }
+
+  // ---- Luce: anelli di carta velina attorno al sole, con cera e sabbia sul vetro. ----
+  const stato = { sx: .5, sy: .5, r: .13, c: ['#1f6f8a', '#ffd68a', '#fff6df', '#e8776a', '#2b3f78', '#0b0a14'].map(rgb) };
+  const grana = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = caso(77); for (let i = 0; i < 2600; i++) { const s = r() * r() * 9 + .5; g.fillStyle = r() > .5 ? `rgba(255,255,255,${r() * .07})` : `rgba(0,0,0,${r() * .08})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, s, s * (.4 + r() * .6), r() * 3, 0, 7); g.fill(); } return c; })();
+  let W = 1, H = 1, dpr = 1, sporco = true;
+  function dipingi(t) {
+    const c = stato.c, X = stato.sx * W, Y = stato.sy * H, M = Math.hypot(W, H), n = 11, col = k => hex(k < .28 ? misto(c[2], c[1], k / .28) : k < .6 ? misto(c[1], c[3], (k - .28) / .32) : misto(c[3], c[0], Math.min(1, (k - .6) / .34)));
+    x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.fillStyle = col(1); x2.fillRect(0, 0, W, H);
+    // Ogni anello è un foglio strappato: bordo irregolare e una piccola ombra.
+    for (let i = n; i >= 0; i--) { const k = i / n, R = stato.r * M * .62 + Math.pow(k, 1.25) * M * .74; x2.beginPath(); for (let a = 0; a <= 64; a++) { const q = a / 64 * 6.2832, w = R * (1 + .018 * Math.sin(q * 5 + i * 1.7 + t * .1) + .011 * Math.sin(q * 13 + i * 3)); x2.lineTo(X + Math.cos(q) * w, Y + Math.sin(q) * w); } x2.fillStyle = col(k * .97); x2.shadowColor = 'rgba(0,0,0,.2)'; x2.shadowBlur = 9 * dpr; x2.shadowOffsetY = 2 * dpr; x2.fill(); }
+    x2.shadowColor = 'transparent'; x2.fillStyle = x2.createPattern(grana, 'repeat'); x2.fillRect(0, 0, W, H);
+  }
+
+  // ---- Montaggio dei piani ----
+  let piani = [], accesa = -1; const mira = { x: 0, y: 0, tx: 0, ty: 0 };
+  const el = (n, a) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  function monta(nome) {
+    svg.replaceChildren(); piani = SCENE[nome]().map(s => {
+      const g = el('g', { class: 'piano' }); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); e._p = p; g.append(e); });
+      svg.append(g); return { g, z: s.z, y: 1 };
+    }); tinge();
+  }
+  function tinge() {
+    const c = stato.c, scuro = c[5]; document.body.style.setProperty('--carta', hex(scuro));
+    svg.querySelectorAll('path').forEach(e => { const p = e._p; if (p.luce) { const su = accesa < 0 || p.voce === undefined ? .86 : p.voce === accesa ? 1 : .3; e.setAttribute('fill', hex(misto(scuro, rgb(p.luce), p.bordo ? (p.voce === accesa ? 1 : .16) : su))); } else e.setAttribute('fill', hex(misto(scuro, misto(c[0], c[3], .45), 1 - (p.v ?? 1)))); });
+  }
+  // Orizzonte: dove sorge o tramonta la luce, scena per scena.
+  const SOLE = { 'dawn-dusk': [.5, .56, .075], goblets: [.5, .4, .1], road: [.5, .3, .16], cheat: [.6, .42, .09], fine: [.5, .5, .13] };
+  // Inquadratura: [alto, basso, larghezza minima] in unità di scena. Si adatta a qualsiasi formato senza tagliare i soggetti.
+  const QUADRO = { 'dawn-dusk': [225, 985, 560], goblets: [205, 862, 660], road: [262, 884, 668], cheat: [118, 890, 700], fine: [330, 930, 560] };
+  let quadro = QUADRO['dawn-dusk'];
+  function inquadra() { const [a, b, l] = quadro, k = W / H; let h = b - a, w = h * k; if (w < l) { w = l; h = w / k; } svg.setAttribute('viewBox', `${f1(500 - w / 2)} ${f1(b - h)} ${f1(w)} ${f1(h)}`); }
+
+  ciclo((ora, dt) => {
+    const w = scena.clientWidth, h = scena.clientHeight; if (w !== W || h !== H) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2); cielo.width = W * dpr; cielo.height = H * dpr; sporco = true; inquadra(); }
+    if (sporco) { dipingi(ora); sporco = false; }
+    const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k;
+    piani.forEach(p => p.g.setAttribute('transform', `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 1150 - mira.y * 9 * p.z)})`));
+    if (!ridotto.matches) svg.querySelectorAll('path').forEach((e, i) => { if (e._p.vivo) e.style.opacity = .82 + .18 * Math.sin(ora * 5 + i * 1.3) * Math.sin(ora * 2.3 + i); });
+  });
+  addEventListener('pointermove', e => { mira.tx = (e.clientX / innerWidth - .5) * 2; mira.ty = (e.clientY / innerHeight - .5) * 2; });
+
+  function luce(a, ms = 900) { const da = { sx: stato.sx, sy: stato.sy, r: stato.r, c: stato.c.map(v => [...v]) }; const id = luce.id = (luce.id || 0) + 1; return anima(0, 1, ms, v => { if (id !== luce.id) return; for (const k of ['sx', 'sy', 'r']) if (a[k] !== undefined) stato[k] = da[k] + (a[k] - da[k]) * v; if (a.c) stato.c = da.c.map((q, i) => misto(q, a.c[i], v)); sporco = true; tinge(); }, { curva: E.va }); }
+
+  // ---- Percorso ----
+  let n = daHash(), occupato = false, base = stato.c.map(v => [...v]); DOMANDE.forEach(() => lune.append(document.createElement('li')));
+  const chiara = c => [c[1], c[2], c[3], c[4], c[0]].find(h => contrasto(h, '#0b0a14') >= 7) || '#ffffff';
+  const STELLA = 'M10.5 0C11.4 6.2 14.8 9.6 21 10.5C14.8 11.4 11.4 14.8 10.5 21C9.6 14.8 6.2 11.4 0 10.5C6.2 9.6 9.6 6.2 10.5 0Z';
+  function guarda(i) { // passare su una risposta accende la sua parte di scena
+    if (occupato || accesa === i) return; accesa = i; const d = DOMANDE[n]; if (d?.id === 'dawn-dusk') { const c = i < 0 ? base : d.risposte[i].c.map(rgb); luce({ sx: i < 0 ? .5 : i ? .8 : .2, sy: i < 0 ? .56 : .6, c }, 800); } tinge();
+  }
+  async function mostra(nome, testo, voci) {
+    domanda.textContent = testo; risposte.dataset.n = voci.length; accesa = -1;
+    risposte.replaceChildren(...voci.map((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.cssText = `--i:${i};--c:${v.c};--c2:${v.c2}`; b.innerHTML = `<svg class="foro" viewBox="0 0 21 21" aria-hidden="true"><path d="${STELLA}"/></svg><span></span>`; b.lastChild.textContent = v.t; b.onclick = v.fai; b.onpointerenter = e => e.pointerType === 'mouse' && guarda(i); b.onfocus = () => guarda(i); b.onpointerleave = b.onblur = () => guarda(-1); return b; }));
+    quadro = QUADRO[nome]; inquadra(); monta(nome); const s = SOLE[nome]; luce({ sx: s[0], sy: s[1], r: s[2] }, 1200); scheda.classList.add('viva');
+    // I cartoni salgono dal palco, prima i lontani.
+    await Promise.all(piani.map((p, i) => anima(1, 0, 1050, v => p.y = v, { ritardo: i * 90, curva: E.esce })));
+  }
+  function presenta() {
+    occupato = false; const d = DOMANDE[n]; if (!d) return mostra('fine', 'L’assaggio finisce qui. Il sipario, per ora, resta alzato.', [{ t: 'Ricomincia', c: '#ffd27a', c2: '#ffd27a', fai: () => { location.hash = ''; location.reload(); } }, { t: 'Altre direzioni', c: '#e8776a', c2: '#ffb0a4', fai: () => location.href = 'index.html' }]);
+    return mostra(d.id, d.testo, d.risposte.map((r, i) => ({ t: r.t, c: chiara(r.c), c2: chiara(r.c), fai: () => scegli(i) })));
+  }
+  async function scegli(i) {
+    if (occupato) return; const d = DOMANDE[n], r = d.risposte[i]; guarda(i); occupato = true; [...risposte.children].forEach((b, k) => { b.disabled = true; b.classList.toggle('scelta', k === i); });
+    const li = lune.children[n]; li.style.setProperty('--c', chiara(r.c)); li.classList.add('fatto'); base = r.c.map(rgb); base[5] = misto(base[5], rgb('#0b0a14'), .55); document.body.style.setProperty('--luce', chiara(r.c));
+    luce({ c: base, ...(d.id === 'dawn-dusk' ? { sx: i ? .8 : .2, sy: .6 } : {}), r: .24 }, 1000); await aspetta(1000);
+    scheda.classList.remove('viva'); await Promise.all([...piani].reverse().map((p, k) => anima(0, 1, 620, v => p.y = v, { ritardo: k * 70, curva: E.entra })));
+    n++; presenta(); domanda.focus({ preventScroll: true });
+  }
+  tasti(risposte); presenta();
+})();
+</script>
+</body>
+</html>
