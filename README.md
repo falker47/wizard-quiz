@@ -1,4 +1,4 @@
-# Teatro d'ombre
+# Wizard Quiz
 
 Una raccolta di quiz sul mondo magico, disegnati come un teatro d'ombre di carta. Si gioca una domanda alla volta, a schermo intero, e a ogni risposta cambiano la luce, i colori e l'aria della scena.
 
@@ -8,7 +8,7 @@ Una raccolta di quiz sul mondo magico, disegnati come un teatro d'ombre di carta
 | **Bacchetta** | la bacchetta | da fare |
 | **Patronus** | il patronus, con tutte le domande | da fare |
 
-È un progetto privato, non pubblicato. Il piano di lavoro è in `docs/piano.md`.
+Si gioca qui: **<https://falker47.github.io/wizard-quiz/>**. È un progetto amatoriale e gratuito, senza pubblicità né raccolta di dati. Il piano di lavoro è in `docs/piano.md`.
 
 ## Crediti
 
@@ -27,7 +27,7 @@ Non è un prodotto ufficiale e non è collegato a chi detiene i diritti di Harry
 
 ## Come si apre
 
-Doppio clic su `cappello/index.html`. Non serve installare niente, né avere un server o la connessione.
+Online all'indirizzo qui sopra, oppure sul proprio computer con un doppio clic su `cappello/index.html`. Non serve installare niente, né avere un server o la connessione.
 
 | Tasto | Cosa fa |
 |---|---|

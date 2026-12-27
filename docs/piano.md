@@ -1,6 +1,6 @@
 # Piano
 
-Aggiornato il 27/12/2026.
+Aggiornato il 28/12/2026.
 
 ## Cosa vuole Maurizio
 
@@ -13,8 +13,9 @@ Aggiornato il 27/12/2026.
 | Tema | Scelta |
 |---|---|
 | Direzione grafica | C, teatro d'ombre (`docs/direzioni/`), con le risposte in riquadri grandi, di norma 2×2 |
-| Immagini | generate con ChatGPT Plus tramite Codex. Scartati Recraft, le API a consumo e Midjourney |
-| Repository | GitHub, privata |
+| Immagini | generate con ChatGPT. Scartati Recraft, le API a consumo e Midjourney |
+| Nome e sito | Wizard Quiz, repository pubblica con GitHub Pages dal 28/12/2026 |
+| Chi fa cosa | Claude Code fa codice, analisi, quiz nuovi e percentuali. ChatGPT o Codex fanno solo le immagini |
 
 ## Stato
 
@@ -42,12 +43,10 @@ Il sito rifiuta le richieste automatiche: si legge da Chrome, con poche richiest
 
 ## Prossimi passi
 
-1. **Prova delle immagini.** Con Plus attivo, rifare la scena foresta/fiume e confrontarla con quella attuale. Da decidere con questa prova:
+1. **Prova delle immagini.** Rifare la scena foresta/fiume e confrontarla con quella attuale. Da decidere con questa prova:
    - pezzi separati con lo sfondo trasparente (sfondo, alberi, fiume, personaggio), così la scena resta a più piani e si illumina solo la parte scelta
    - come cambiare i colori con le risposte: oggi le figure sono vettoriali e le colora il codice, con le immagini servono livelli in grigio da tingere oppure un'altra soluzione
-   - quante immagini si riescono a fare con i limiti di Plus
 2. **Analisi di bacchetta e patronus**, come `docs/analisi-cappello.md`: domande, risposte, regole, casualità, confronto con le risposte del server.
-3. **Migrazione a Codex.** `AGENTS.md` viene letto da Codex e, tramite `CLAUDE.md`, da Claude Code. Le skill stanno nelle loro repository e il resto nel personal context.
-4. **Percentuali facoltative** nel cappello, poi nel patronus mostrando solo i primi 3-5.
-5. **Quiz nuovi e pagina iniziale** della raccolta, estraendo il codice comune.
-6. **Immagini definitive** per tutti e tre.
+3. **Percentuali facoltative** nel cappello, poi nel patronus mostrando solo i primi 3-5.
+4. **Quiz nuovi e pagina iniziale** della raccolta, estraendo il codice comune.
+5. **Immagini definitive** per tutti e tre.

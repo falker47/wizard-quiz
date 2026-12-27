@@ -1,6 +1,6 @@
-# Teatro d'ombre: istruzioni per gli agenti
+# Wizard Quiz: istruzioni per gli agenti
 
-Raccolta privata di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Il cappello è giocabile, gli altri due sono da fare. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Il proprietario è Maurizio: rispondigli in italiano, in breve.
+Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Il cappello è giocabile, gli altri due sono da fare. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Se c'è, leggi anche `NOTE-LOCALI.md`: sono appunti di lavoro che restano sul PC. Il proprietario è Maurizio: rispondigli in italiano, in breve.
 
 ## Vincoli
 
@@ -8,7 +8,7 @@ Raccolta privata di tre quiz (cappello, bacchetta, patronus) in stile teatro d'o
 - Nessun asset ufficiale: niente stemmi, loghi, immagini, musiche o font di Harry Potter. Solo materiale originale o con licenza libera. Nelle richieste di immagini descrivi il soggetto, senza nominare film, marchi o personaggi.
 - I testi dei quiz sono riscritti in italiano con parole nuove. Non copiare nel progetto i testi originali.
 - WizardMore resta accreditato nel README, anche per i quiz nuovi.
-- Repository privata e nessuna pubblicazione. Commit e push solo quando Maurizio li chiede.
+- Repository pubblica: ogni push su `main` aggiorna anche il sito (GitHub Pages). Commit e push solo quando Maurizio li chiede, e niente dati personali nei file.
 - Mai punteggi visibili di base. Le percentuali saranno una modalità facoltativa, spenta all'inizio.
 
 ## Tecnica

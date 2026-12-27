@@ -12,7 +12,7 @@ delegated: HTML, CSS e JavaScript statici, senza framework. Il prototipo si apre
 
 ## Users
 
-Il proprietario del progetto e le persone a cui lo mostra di persona. Lo usano soprattutto dal telefono. (Dedotto dal brief: prototipo privato, mobile-first.)
+Il proprietario del progetto e le persone a cui lo mostra di persona. Lo usano soprattutto dal telefono. (Dedotto dal brief: mobile-first.)
 
 ## Product Purpose
 
@@ -29,7 +29,7 @@ A parità di risposte dà la stessa casa della versione completa di WizardMore, 
 - Testi in italiano riscritti con parole nuove, con lo stesso senso e gli stessi pesi.
 - Audio disattivabile.
 - Nessun punteggio visibile durante il percorso. Il finale è una vera rivelazione. Le percentuali saranno una modalità facoltativa, spenta di base.
-- Repository GitHub privata e nessuna pubblicazione. Commit solo quando il proprietario li chiede.
+- Repository pubblica `falker47/wizard-quiz`, sito su GitHub Pages. Commit solo quando il proprietario li chiede.
 - WizardMore va accreditato nel README.
 
 ## Brand Commitments
