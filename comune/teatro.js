@@ -22,12 +22,14 @@
   function ricorda() { try { const s = JSON.parse(localStorage.getItem(Q.chiave)); if (s && !valida(s.versione)) s.versione = base0; if (s?.ordine?.length >= luciDi(s.versione) && s.ordine.every(id => perId[id]) && s.n > 0 && s.n < s.ordine.length && s.ordine.slice(0, s.n).every(id => perId[id].risposte[s.scelte[id]])) return s; } catch { } return null; }
 
   // ---- Colori ----
-  // Ogni scelta lascia la sua tavolozza alla scena seguente; il cartoncino resta quasi nero.
+  // Ogni scena ha la luce del suo luogo e della sua ora (tinta). La risposta scelta la colora per un attimo e resta nella sua luce di ribalta.
+  // Dove la scena non ha una tinta sua, come nel patronus, resta quella dell'ultima risposta. Il cartoncino è sempre quasi nero.
   const PRIMA = Q.prima || 'inizio', atmosfera = c => { const q = Q.atmosfera ? Q.atmosfera(T[c], NERO) : [...T[c]]; q[5] = misto(q[5], NERO, .5); return q; };
   const leggibile = (c, su = NERO, min = 7) => [c[1], c[2], c[3]].find(q => contrasto(q, su) >= min) || [1, 1, 1];
   const accendiTitoli = c => document.body.style.setProperty('--luce', hex(leggibile(c)));
   palco.alCambio = scuro => document.body.style.setProperty('--carta', hex(scuro));
   const tinta = id => perId[id].risposte[stato.scelte[id]].c, ultima = () => stato.n ? tinta(stato.ordine[stato.n - 1]) : PRIMA;
+  const clima = s => { const c = s.tinta || ultima(); accendiTitoli(T[c]); return base = atmosfera(c); };
   // Solo le risposte già date, nell'ordine in cui sono state chieste: [domanda, indice].
   const date = () => (stato.ordine || []).slice(0, stato.n).map(id => [perId[id], stato.scelte[id]]);
   // Il pulviscolo segue le inclinazioni nascoste; non dice quali sono.
@@ -95,12 +97,12 @@
 
   async function presenta() {
     const nuova = cambiaScena(), tieni = stessoLuogo(); fase = 'gioco'; corrente = perId[stato.ordine[stato.n]]; specie = -1; const d = corrente, s = Q.scena(d); freccia(stato.n > 0);
-    riempi(d.testo, vociDi(d), d.veste, d.muta); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s, tieni); montata = s; } else palco.accendi(-1); palco.luce({ sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = !nuova ? null : tieni ? palco.passa(true) : palco.entra(); domanda.focus({ preventScroll: true }); await su;
+    riempi(d.testo, vociDi(d), d.veste, d.muta); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s, tieni); montata = s; } else palco.accendi(-1); palco.luce({ colori: clima(s), sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = !nuova ? null : tieni ? palco.passa(true) : palco.entra(); domanda.focus({ preventScroll: true }); await su;
   }
   // Una domanda può chiedere prima la specie e poi quale: l'animale del Cappello.
   async function scegliSpecie(i) {
     if (occupato) return; occupato = true; palco.accendi(i); segna(i); Suono.passa(i * 2); await aspetta(260); specie = i; const sua = scenaOra(), nuova = sua !== montata; await Promise.all([abbassa(), nuova && palco.esce()]); const s = corrente.specie[i], voci = corrente.risposte.slice(s.da, s.da + 5);
-    riempi(s.chiedi, voci.map((r, k) => ({ ...r, fai: () => scegli(s.da + k, k) }))); freccia(true); disponi(320); veline(); if (nuova) { palco.monta(sua); montata = sua; palco.luce({ sole: sua.sole }, 700); Suono.fogli(); palco.entra(); } alza(); occupato = false; domanda.focus({ preventScroll: true });
+    riempi(s.chiedi, voci.map((r, k) => ({ ...r, fai: () => scegli(s.da + k, k) }))); freccia(true); disponi(320); veline(); if (nuova) { palco.monta(sua); montata = sua; palco.luce({ colori: clima(sua), sole: sua.sole }, 700); Suono.fogli(); palco.entra(); } alza(); occupato = false; domanda.focus({ preventScroll: true });
   }
   const segna = k => [...risposte.children].forEach((b, j) => { b.disabled = true; b.classList.add(j === k ? 'scelta' : 'spenta'); });
   async function scegli(i, tessera = i) {
@@ -111,8 +113,8 @@
   }
   async function indietro() {
     if (occupato || fase !== 'gioco' || (specie < 0 && !stato.n)) return; occupato = true;
-    if (specie < 0) { stato.n--; delete stato.scelte[stato.ordine[stato.n]]; if (Q.taglia) stato.ordine.length = Q.taglia(stato.n, stato.versione); salva(); umori(); await Promise.all([abbassa(), escono()]); base = atmosfera(ultima()); accendiTitoli(T[ultima()]); palco.luce({ colori: base }, 900); presenta(); return; }
-    const madre = Q.scena(corrente), torna = madre !== montata; await Promise.all([abbassa(), torna && palco.esce()]); specie = -1; if (torna) { palco.monta(madre); montata = madre; palco.luce({ sole: madre.sole }, 700); palco.entra(); } else palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente), corrente.veste, corrente.muta); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
+    if (specie < 0) { stato.n--; delete stato.scelte[stato.ordine[stato.n]]; if (Q.taglia) stato.ordine.length = Q.taglia(stato.n, stato.versione); salva(); umori(); await Promise.all([abbassa(), escono()]); presenta(); return; }
+    const madre = Q.scena(corrente), torna = madre !== montata; await Promise.all([abbassa(), torna && palco.esce()]); specie = -1; if (torna) { palco.monta(madre); montata = madre; palco.luce({ colori: clima(madre), sole: madre.sole }, 700); palco.entra(); } else palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente), corrente.veste, corrente.muta); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
   }
 
   // ---- Sipario ----
@@ -197,7 +199,7 @@
   $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); };
   async function apri(s) {
     if (occupato === 'apro') return; occupato = 'apro'; Suono.avvia(); if (Suono.muto) Suono.muta(true); const accese = stato.quote; if (s) Object.assign(stato, s, { quote: accese }); else { scorda(); Object.assign(stato, { ordine: Q.mescola(stato.versione), scelte: {}, n: 0 }); }
-    parlaFino = adesso + 1; Suono.parola(); base = atmosfera(ultima()); palco.colori = base; accendiTitoli(T[ultima()]); umori(); await anima(1, 0, 520, luceFaro, { curva: E.entra }); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;
+    parlaFino = adesso + 1; Suono.parola(); palco.colori = clima(Q.scena(perId[stato.ordine[stato.n]])); umori(); await anima(1, 0, 520, luceFaro, { curva: E.entra }); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;
     const su = presenta(); await muoviTelo(1, 1500); await su;
   }
   async function finale() {
@@ -229,7 +231,7 @@
   // Per le prove: salta a una domanda o alla rivelazione senza rifare il giro. Non è usato dalla pagina.
   window.Teatro = {
     stato, get occupato() { return !!occupato; }, get fase() { return fase; }, percentuali: mostraQuote,
-    async vai(id, scelte = {}) { Object.assign(stato, { ordine: Q.domande.map(d => d.id), scelte: { ...Object.fromEntries(Q.domande.map(d => [d.id, 0])), ...scelte } }); stato.n = stato.ordine.indexOf(id); svelato = null; montata = null; proscenio.hidden = true; esito.hidden = true; esito.classList.remove('svelato'); scheda.style.visibility = ''; ribalta.style.opacity = 1; posaTelo(1); base = atmosfera(ultima()); palco.buio = 0; palco.colori = base; accendiTitoli(T[ultima()]); umori(); await presenta(); },
+    async vai(id, scelte = {}) { Object.assign(stato, { ordine: Q.domande.map(d => d.id), scelte: { ...Object.fromEntries(Q.domande.map(d => [d.id, 0])), ...scelte } }); stato.n = stato.ordine.indexOf(id); svelato = null; montata = null; proscenio.hidden = true; esito.hidden = true; esito.classList.remove('svelato'); scheda.style.visibility = ''; ribalta.style.opacity = 1; posaTelo(1); palco.buio = 0; palco.colori = clima(Q.scena(perId[id])); umori(); await presenta(); },
     finale(scelte) { const ordine = Q.domande.map(d => d.id).filter(id => id in scelte); Object.assign(stato, { ordine, scelte, n: ordine.length }); return finale(); },
   };
 })();

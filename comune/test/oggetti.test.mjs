@@ -12,3 +12,11 @@ test('le figure sono ombre: solo le iridi hanno un colore vero', () => {
   const colorate = Object.entries(Oggetti.FIGURE).filter(([, pezzi]) => pezzi.some(([k]) => !'OMLS'.includes(k))).map(([nome]) => nome);
   assert.deepEqual(colorate.sort(), ['invidia', ...Array.from({ length: 9 }, (_, i) => 'occhio' + i)]);
 });
+
+test('ogni scena di cappello e bacchetta ha una luce sua, con tracciati validi', () => {
+  globalThis.TINTE = req('../tinte.js');
+  for (const quiz of ['cappello', 'bacchetta']) {
+    globalThis.Dati = req(`../../${quiz}/src/domande.js`); req(`../../${quiz}/src/scene.js`); const { SCENE } = Scene; assert.deepEqual(Object.keys(SCENE).sort(), Dati.DOMANDE.map(d => d.id).sort());
+    for (const [id, s] of Object.entries(SCENE)) for (const q of [s, ...(s.specie || [])]) { assert.ok(TINTE[q.tinta], `${id}: manca la tinta`); for (const p of q.p().flatMap(z => z.p)) assert.doesNotMatch(p.d + (p.t || ''), /NaN|undefined|Infinity/, id); }
+  }
+});

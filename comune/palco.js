@@ -43,7 +43,7 @@
       for (const e of forme) {
         const p = e._p; let q;
         if (p.tinte) { const t = p.tinte[io.accesa] || p.luce; q = p._t === t ? p._q : (p._t = t, p._q = rgb(t)); }
-        else if (p.luce) { const su = io.accesa < 0 || p.voce === undefined ? 1 : p.voce === io.accesa ? 1 : .3; q = misto(scuro, p._l || (p._l = rgb(p.luce)), p.bordo ? (p.voce === io.accesa ? 1 : .16) : su); }
+        else if (p.luce) { const su = p.voce === undefined ? 1 : io.accesa < 0 ? p.riposo || 1 : p.voce === io.accesa ? 1 : .3; q = misto(scuro, p._l || (p._l = rgb(p.luce)), p.bordo ? (p.voce === io.accesa ? 1 : .16) : su); }
         else q = misto(scuro, lontano, 1 - (p.v ?? 1));
         if (io.buio && !p.veglia) q = misto(q, nero, io.buio); const h = hex(q); if (e._h !== h) { e._h = h; e.setAttribute(p.s ? 'stroke' : 'fill', h); }
       }

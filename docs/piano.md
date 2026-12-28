@@ -9,6 +9,7 @@ Aggiornato il 28/12/2026.
 - Una modalità facoltativa che mostra come si distribuiscono le percentuali mentre si risponde. Vale per case e patronus; per la bacchetta solo se ha senso.
 - Immagini di qualità più alta. Lo stile, la tipografia e l'interazione del cappello gli piacciono così come sono.
 - Dopo la prova dell'MVP (28/12/2026): animali e dettagli disegnati meglio, l'occhio della bacchetta che cambia colore per intero, il patronus senza domande scritte e con immagini su misura, tutti gli animali visibili, la scelta della lunghezza, testi rivisti nel loro contesto, un'uscita durante il quiz, spiegazioni finali, quadretto da condividere e profilo locale.
+- Dopo la terza prova (28/12/2026): niente figure sospese nel vuoto, giardino più solenne, foresta che si illumina di verde e onde dentro il fiume, musi degli animali riconoscibili (la lontra non lo era), coerenza di immagini e colori in tutto il sito.
 - Dopo la seconda prova (28/12/2026): Tassofrasso, lingua con le due scelte in vista, animali del patronus solo alla fine, frase dell'esito coerente con la spiegazione, finale più rapido con battute semplici, oggetti e creature da scegliere disegnati bene ma sempre come ombre, una scena per ogni specie di animale, testi inglesi controllati e poi adattati in italiano, il suo footer.
 
 ## Decisioni
@@ -18,6 +19,8 @@ Aggiornato il 28/12/2026.
 | Direzione grafica | C, teatro d'ombre (`docs/direzioni/`), con le risposte in riquadri grandi, di norma 2×2 |
 | Immagini | vettoriali, disegnate e composte nel codice. Animali da sagome libere di PhyloPic, scaricate con il sì di Maurizio (`docs/crediti-sagome.md`) |
 | Figure delle risposte | sagome d'ombra dettagliate, con intagli di luce e carta a mezzo tono, le stesse sulla carta e nella scena (`comune/oggetti.js`). La versione a colori è stata scartata da Maurizio: faceva perdere il teatro d'ombre. Nel patronus sono a un tono solo, senza animali |
+| Luce delle scene | nel cappello e nella bacchetta ogni scena ha la tavolozza del suo luogo e della sua ora (`tinta`), così la notte è notte. Prima prendeva quella della risposta precedente. La risposta scelta colora la scena solo per un attimo e resta nelle luci di ribalta. Nel patronus la notte cambia ancora con le parole scelte |
+| Colori delle figure | la figura resta d'ombra; gli intagli prendono il colore di cui parla la risposta (mele d'oro, calice viola, gatto rosso). Le tavolozze delle risposte corrispondono al loro nome |
 | Case in italiano | Grifondoro, Corvonero, Tassofrasso, Serpeverde: Tassofrasso l'ha chiesto Maurizio |
 | Frase dell'esito | nel patronus è l'inizio della spiegazione «Che cosa dice di te», così esito, quadretto e dettagli dicono la stessa cosa |
 | Finale | circa 7 secondi, due battute brevi e la figura |

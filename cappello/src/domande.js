@@ -7,7 +7,7 @@
       ['Alba', 'Dawn', [100, 100, 0, 0], 'alba', 'alba'],
       ['Tramonto', 'Dusk', [0, 0, 100, 100], 'tramonto', 'tramonto']]),
     D('forest-river', 'apertura', ['Foresta o fiume?', 'Forest or river?'], [
-      ['Foresta', 'Forest', [100, 100, 0, 0], 'foresta', 'bosco'],
+      ['Foresta', 'Forest', [100, 100, 0, 0], 'foresta', 'foresta'],
       ['Fiume', 'River', [0, 0, 100, 100], 'fiume', 'cielo']]),
     D('moon-stars', 'apertura', ['Luna o stelle?', 'Moon or stars?'], [
       ['Luna', 'Moon', [0, 100, 0, 100], 'luna', 'argento'],
@@ -53,7 +53,7 @@
       ['L’albero d’argento con le mele d’oro', 'The tree with silver leaves and golden apples', [0, 100, 0, 0], 'melo', 'argento'],
       ['I grossi funghi rossi che chiacchierano', 'The fat red toadstools, which seem to be chatting', [0, 0, 100, 0], 'funghi', 'corallo'],
       ['La vasca che ribolle e fa luce', 'The bubbling pool, with something glowing deep down', [0, 0, 0, 100], 'vasca', 'petrolio'],
-      ['La statua del mago: ti ha fatto l’occhiolino?', 'The statue of an old wizard, who may have just winked', [100, 0, 0, 0], 'busto', 'oliva']]),
+      ['La statua del mago: ti ha fatto l’occhiolino?', 'The statue of an old wizard, who may have just winked', [100, 0, 0, 0], 'busto', 'pietra']]),
     D('boxes', 'oggetti', ['Quattro scatole chiuse. Quale provi ad aprire?', 'Four closed boxes. Which one do you try to open?'], [
       ['La scatolina di tartaruga: qualcosa squittisce', 'The small tortoiseshell one: something inside is squeaking', [0, 0, 100, 0], 'scatola1', 'terra'],
       ['Quella nera lucida, con la runa di Merlino', 'The gleaming black one, marked with Merlin’s rune', [0, 0, 0, 100], 'scatola2', 'nero'],
@@ -69,7 +69,7 @@
       ['Libro, registri, cura', 'Book, records, cure', [0, 100, 0, 100], 'rune registri fiala', 'prugna']], { veste: 'terne' }),
     D('difficulty', 'indole', ['Che cosa sopporti di meno?', 'Which of these do you find hardest to cope with?'], [
       ['La fame', 'Hunger', [0, 100, 100, 0], 'piatto', 'terra'],
-      ['Il freddo', 'Cold', [0, 0, 100, 100], 'neve', 'cielo'],
+      ['Il freddo', 'Cold', [0, 0, 100, 100], 'neve', 'neve'],
       ['La solitudine', 'Loneliness', [100, 0, 100, 0], 'solo', 'indaco'],
       ['La noia', 'Boredom', [100, 0, 0, 100], 'orologio', 'sabbia'],
       ['L’indifferenza degli altri', 'Being ignored', [0, 100, 0, 100], 'orecchie', 'prugna']]),
@@ -97,7 +97,7 @@
       ['Scoprire i segreti del castello', 'The castle’s secrets', [100, 0, 0, 0], 'castello', 'terra'],
       ['Imparare ogni tipo di magia', 'Every kind of magic there is', [0, 100, 0, 0], 'libro', 'verita']]),
     D('study-2', 'magia', ['Quali creature vorresti studiare?', 'Which of these would you choose to study?'], [
-      ['I centauri', 'Centaurs', [100, 100, 0, 0], 'centauro', 'bosco'],
+      ['I centauri', 'Centaurs', [100, 100, 0, 0], 'centauro', 'foresta'],
       ['I goblin', 'Goblins', [0, 100, 0, 50], 'goblin', 'sabbia'],
       ['Le sirene', 'Merpeople', [0, 0, 100, 100], 'sirena', 'petrolio'],
       ['I fantasmi', 'Ghosts', [100, 100, 0, 0], 'fantasma', 'neve'],

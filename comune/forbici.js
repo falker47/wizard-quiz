@@ -1,6 +1,6 @@
 // Forbici: tutte le sagome del teatro, disegnate a mano o fatte crescere con un caso ripetibile.
 // Coordinate di scena: x 0-1000 (i fogli proseguono da -900 a 1900), terra verso y 870.
-// Forma = { d tracciato, t trasformazione, v buio 0-1, luce colore acceso, f quanta luce, voce risposta che la accende,
+// Forma = { d tracciato, t trasformazione, v buio 0-1, luce colore acceso, f quanta luce, voce risposta che la accende, riposo quanto è accesa prima di scegliere,
 //           s spessore se è un tratto, vivo tremola, buco i vuoti lasciano passare la luce }.
 (function () {
   const { caso } = Motore, { ICONE } = Icone;

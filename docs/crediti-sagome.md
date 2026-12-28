@@ -127,6 +127,6 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 
 ## Disegnate per questo progetto
 
-Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo.
+Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
 
 Gli animali e le creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.

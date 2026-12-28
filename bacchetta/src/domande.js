@@ -30,7 +30,7 @@
       ['Originalità', 'Originality', 'piumapavone', 'viola']]),
     D('road', ['Arrivi a un incrocio e non c’è nessuno. Da che parte vai?', 'You’re alone at a crossroads. Which way do you go?'], [
       ['A sinistra, verso il mare', 'Left, towards the sea', 'mare', 'petrolio'],
-      ['Dritto, verso la foresta', 'Straight on, towards the forest', 'foresta', 'bosco'],
+      ['Dritto, verso la foresta', 'Straight on, towards the forest', 'foresta', 'foresta'],
       ['A destra, verso il castello', 'Right, towards the castle', 'castello', 'prugna']]),
     D('fear', ['Che cosa ti fa più paura?', 'Which of these frightens you most?'], [
       ['Il fuoco', 'Fire', 'fuoco', 'corallo'],
@@ -42,7 +42,7 @@
       ['Lo specchio decorato', 'The ornate mirror', 'specchio', 'argento'],
       ['La bottiglia impolverata', 'The dusty bottle', 'bottiglia', 'oliva'],
       ['La chiave d’oro', 'The golden key', 'chiave', 'oro'],
-      ['Il pugnale d’argento', 'The silver dagger', 'pugnale', 'pietra'],
+      ['Il pugnale d’argento', 'The silver dagger', 'pugnale', 'argento'],
       ['La pergamena arrotolata', 'The bound scroll', 'rotolo', 'sabbia'],
       ['Il gioiello scintillante', 'The glittering jewel', 'gemma', 'viola'],
       ['Il guanto nero', 'The black glove', 'guanto', 'nero']]),
