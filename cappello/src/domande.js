@@ -16,7 +16,7 @@
     D('label', 'identita', ['Quale insulto ti farebbe più male?', 'Which word about you would sting the most?'], [
       ['Banale', 'Ordinary', [0, 0, 0, 100], 'pedine', 'argento'],
       ['Ignorante', 'Ignorant', [0, 100, 0, 0], 'librochiuso', 'terra'],
-      ['Vile', 'Cowardly', [100, 0, 0, 0], 'coniglio', 'rosa'],
+      ['Codardo', 'Cowardly', [100, 0, 0, 0], 'coniglio', 'rosa'],
       ['Egoista', 'Selfish', [0, 0, 100, 0], 'specchio', 'petrolio']]),
     D('legacy', 'identita', ['Quando non ci sarai più, come vorresti che reagisse chi sente il tuo nome?', 'Long after you’re gone, someone hears your name. What would you like them to do?'], [
       ['Con un sorriso e un po’ di nostalgia', 'Smile, and miss me a little', [0, 0, 100, 0], 'sorriso', 'corallo'],
@@ -51,7 +51,7 @@
       ['Il tamburo', 'The drum', [100, 0, 0, 0], 'tamburo', 'chiedere']]),
     D('garden', 'oggetti', ['Entri in un giardino incantato. Che cosa vai a vedere subito?', 'You step into an enchanted garden. What do you go and look at first?'], [
       ['L’albero d’argento con le mele d’oro', 'The tree with silver leaves and golden apples', [0, 100, 0, 0], 'melo', 'argento'],
-      ['I grossi funghi rossi che chiacchierano', 'The fat red toadstools, which seem to be chatting', [0, 0, 100, 0], 'funghi', 'corallo'],
+      ['I grossi funghi rossi che chiacchierano', 'The fat red toadstools, which seem to be chatting', [0, 0, 100, 0], 'funghi', 'chiedere'],
       ['La vasca che ribolle e fa luce', 'The bubbling pool, with something glowing deep down', [0, 0, 0, 100], 'vasca', 'petrolio'],
       ['La statua del mago: ti ha fatto l’occhiolino?', 'The statue of an old wizard, who may have just winked', [100, 0, 0, 0], 'busto', 'pietra']]),
     D('boxes', 'oggetti', ['Quattro scatole chiuse. Quale provi ad aprire?', 'Four closed boxes. Which one do you try to open?'], [
@@ -128,7 +128,7 @@
     D('road', 'dilemmi', ['Hai davanti quattro strade. Quale ti attira di più?', 'Four roads lie ahead of you. Which one tempts you most?'], [
       ['Il viale erboso, in pieno sole', 'The wide, grassy lane in full sun', [0, 0, 100, 0], 'viale', 'viale'],
       ['Il vicolo buio e stretto, con le lanterne', 'The dark, narrow alley lit by lanterns', [0, 0, 0, 100], 'lanterna', 'vicolo'],
-      ['Il sentiero tutto curve nel bosco', 'The winding woodland path, deep in fallen leaves', [100, 0, 0, 0], 'foresta', 'bosco'],
+      ['Il sentiero tutto curve nel bosco', 'The winding woodland path, deep in fallen leaves', [100, 0, 0, 0], 'sentiero', 'bosco'],
       ['La via di ciottoli fra i palazzi antichi', 'The cobbled street between ancient buildings', [0, 100, 0, 0], 'palazzi', 'pietra']]),
     D('street', 'dilemmi', ['È notte, torni a casa e in giro non c’è nessuno. Senti uno strano grido: sembra magico. Che fai?', 'You’re walking home alone at night when you hear a strange cry. It sounds magical. What do you do?'], [
       ['Proseguo a occhi aperti, la mano sulla bacchetta', 'Walk on with care, eyes open, one hand on my hidden wand', [0, 0, 100, 0], 'tasca', 'tacere'],
@@ -142,10 +142,10 @@
       ['Siamese', 'Siamese', [25, 0, 0, 100], 'siamese', 'terra'],
       ['Rosso', 'Ginger', [25, 0, 0, 100], 'rosso', 'corallo'],
       ['Nero', 'Black', [25, 0, 0, 100], 'nero', 'nero'],
-      ['Bianco', 'White', [25, 0, 0, 100], 'bianco', 'neve'],
+      ['Bianco', 'White', [25, 0, 0, 100], 'bianco', 'latte'],
       ['Allocco', 'Tawny owl', [25, 100, 0, 0], 'allocco', 'terra'],
       ['Assiolo', 'Screech owl', [25, 100, 0, 0], 'assiolo', 'pietra'],
-      ['Gufo bruno', 'Brown owl', [25, 100, 0, 0], 'gufo-bruno', 'tacere'],
+      ['Gufo bruno', 'Brown owl', [25, 100, 0, 0], 'gufo-bruno', 'ebano'],
       ['Civetta delle nevi', 'Snowy owl', [25, 50, 50, 0], 'civetta-nevi', 'neve'],
       ['Barbagianni', 'Barn owl', [25, 100, 0, 0], 'barbagianni', 'sabbia'],
       ['Rospo comune', 'Common toad', [25, 0, 100, 0], 'rospo-comune', 'oliva'],
@@ -159,8 +159,8 @@
         { t: { it: 'Un rospo', en: 'A toad' }, k: 'rospo', c: 'viale', da: 10, chiedi: { it: 'Quale rospo?', en: 'Which toad?' } }] }),
 
     D('black-white', 'chiusura', ['Nero o bianco?', 'Black or white?'], [
-      ['Nero', 'Black', [100, 0, 0, 100], 'pieno', 'nero'],
-      ['Bianco', 'White', [0, 100, 100, 0], 'vuoto', 'neve']]),
+      ['Nero', 'Black', [100, 0, 0, 100], 'pieno', 'inchiostro'],
+      ['Bianco', 'White', [0, 100, 100, 0], 'vuoto', 'latte']]),
     D('heads-tails', 'chiusura', ['Testa o croce?', 'Heads or tails?'], [
       ['Testa', 'Heads', [0, 100, 100, 0], 'testa', 'sabbia'],
       ['Croce', 'Tails', [100, 0, 0, 100], 'crocemoneta', 'prugna']]),

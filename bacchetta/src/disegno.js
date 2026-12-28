@@ -35,7 +35,7 @@
       { z: .1, p: [{ d: raggi(px, py, 60, 330, 21, -Math.PI, 2 * Math.PI, .04), luce: c[2], f: .5, vivo: 1 }] },
       { z: .25, cresce: [500, 800], p: [{ t, d: onda(0, 44), s: 4, luce: c[1], f: .9 }, { t, d: onda(2.1, 34), s: 3, luce: c[2], f: .9 }, { t, d: onda(4.2, 52), s: 2, luce: c[3], f: .9 }] },
       { z: .35, cresce: [500, 800], p: [...forme({ colore, impugnatura, lunga }, t), { d: tondo(px, py, 26), luce: c[2], f: .55 }, { d: stella(f1(px), f1(py), 56), luce: '#ffffff', vivo: 1 }, { d: [[70, -60, 14], [-64, -72, 11], [92, 34, 9], [20, -112, 9], [-30, 84, 8]].map(([x, y, s]) => stella(f1(px + x), f1(py + y), s)).join(''), luce: c[2], vivo: 1 }] },
-      { z: .8, p: [terra(872, 211, 20), ragazzo(500, 876, 1.55)] }] };
+      { z: .8, dopo: 0, dura: 650, p: [terra(872, 211, 20), ragazzo(500, 876, 1.55)] }] };
   }
   window.Disegno = { forme, scena, COLORI };
 })();

@@ -24,7 +24,7 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 | Sagoma | Specie | Autore | Licenza | Originale |
 |---|---|---|---|---|
 | gatto-passo | *Felis lybica* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/08db8ea0-95b9-4729-8bdb-ee03f86f8464) |
-| gatto-siede | *Felis silvestris* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/17b7a839-9b29-4783-b381-4e5478202bc5) |
+| gatto-siede | *Felis silvestris* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/17b7a839-9b29-4783-b381-4e5478202bc5), zampe allungate e coda ridisegnata a terra |
 | gatto-foresta | *Felis silvestris* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/cc22d71c-a014-41a9-aaf1-5f2cffad6121) |
 | gatto-lungo | *Felis silvestris silvestris* | Steven Traver | CC0 | [immagine](https://www.phylopic.org/images/1edbe9ff-c453-47f3-9174-2e1f9c5983de) |
 | gatto-arrampica | *Felis silvestris* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/e850db21-6eff-4b40-9e44-a4c3d5842f8b) |

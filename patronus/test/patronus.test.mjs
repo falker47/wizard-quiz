@@ -44,3 +44,15 @@ test('completissima: sempre 38 domande, e lo stesso patronus della completa', ()
   const dado = caso(41); assert.equal(P.inizio('completissima', dado).length, 38); assert.equal(P.taglia(3, 'completissima'), 38);
   for (let k = 0; k < 200; k++) { const date = gioca(d => Math.floor(dado() * d.risposte.length), dado, 'completissima'); assert.equal(date.length, 38); const n = P.percorso(date).length, corto = P.FOGLIE[P.percorso(date).slice(0, 5)] ? 27 : P.FOGLIE[P.percorso(date).slice(0, 6)] ? 33 : 38; assert.equal(n, 7); assert.deepEqual(P.foglia(P.percorso(date)), P.foglia(P.percorso(date.slice(0, corto)))); assert.ok(P.foglia(P.percorso(date)).includes(P.esito(date, 'completissima', dado))); }
 });
+// Ogni parola porta la sua tavolozza [fondo, luce, centro, medio, contrasto, scuro]: esiste, è diversa dalle vicine e ha il colore che nomina.
+test('ogni parola ha una tavolozza esistente, con il colore che nomina', () => {
+  const TINTE = req('../../comune/tinte.js'), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), di = Object.fromEntries(DOMANDE.flatMap(d => d.risposte.map(r => [r.t.en, r.c])));
+  for (const d of DOMANDE) { for (const r of d.risposte) assert.ok(TINTE[r.c], `${r.t.it}: manca la tavolozza ${r.c}`); assert.equal(new Set(d.risposte.map(r => r.c)).size, d.risposte.length, `${d.id}: due carte con la stessa tavolozza`); }
+  const [nero, bianco, grigio] = ['Black', 'White', 'Grey'].map(p => TINTE[di[p]].map(rgb)), tinta = q => Math.max(...q) - Math.min(...q);
+  for (const c of [nero, bianco, grigio]) for (const q of c) assert.ok(tinta(q) <= 10, 'nero, bianco e grigio non hanno colore'); for (const q of grigio) assert.equal(tinta(q), 0);
+  for (const i of [0, 1, 3, 5]) assert.ok(Math.max(...nero[i]) <= 64); for (const i of [1, 2, 3]) assert.ok(Math.min(...bianco[i]) >= 240); assert.ok(Math.min(...grigio[1]) > 150 && Math.max(...grigio[1]) < 215);
+  // Luce e medio sono i due colori che riempiono la carta: caldi dove la parola è calda, freddi dove è fredda.
+  const verso = p => [1, 3].map(i => { const [r, , b] = rgb(TINTE[di[p]][i]); return r - b; });
+  for (const p of ['Warm', 'Sun', 'Blood', 'Love', 'Heart', 'Wood', 'Earth', 'Glow', 'Bright']) assert.ok(verso(p).every(x => x > 40), p); for (const p of ['Cold', 'Frost', 'Rain', 'Wave', 'Wind', 'Deep']) assert.ok(verso(p).every(x => x <= 0) && verso(p).some(x => x < 0), p);
+  for (const p of ['Leaf', 'Hope', 'Dew']) for (const i of [0, 1, 3]) { const [r, g, b] = rgb(TINTE[di[p]][i]); assert.ok(g > r && g > b, p); }
+});

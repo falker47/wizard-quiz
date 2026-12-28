@@ -1,6 +1,6 @@
-// La pagina iniziale: il sipario chiuso e una locandina per ogni quiz.
+// La pagina iniziale: il sipario aperto sul castello di notte e una locandina per ogni quiz.
 (function () {
-  const { rgb, hex, misto, contrasto, caso } = Motore, { t } = Lingua, F = Forbici, $ = i => document.getElementById(i), OMBRA = '#14060f';
+  const { rgb, hex, misto, contrasto, caso, ciclo } = Motore, { t } = Lingua, F = Forbici, $ = i => document.getElementById(i), OMBRA = '#14060f';
   const traccia = p => `<path d="${p.d}" ${p.t ? `transform="${p.t}"` : ''} ${p.s ? `fill="none" stroke="${p.luce || OMBRA}" stroke-width="${p.s}" stroke-linecap="round"` : `fill="${p.luce || OMBRA}"`}${p.f ? ` opacity="${p.f}"` : ''}/>`;
   const giri = [0, 1, 2].map(i => ({ d: 'M' + F.ricciolo(100, 96, 96, 1, i * 2.094, 70).slice(1), s: 3.5, luce: '#cfe6ff', f: .75 }));
   // Figure in un riquadro 200×200.
@@ -14,6 +14,22 @@
   ];
   // Un quiz lasciato a metà si riprende dalla sua pagina: qui lo si ricorda soltanto.
   const aMeta = q => { try { const s = JSON.parse(localStorage.getItem(q.chiave)); return s?.n > 0 && s.n < s.ordine.length ? s.n + 1 : 0; } catch { return 0; } };
+
+  // ---- Il fondale: il castello dietro il titolo, candele sospese ai lati, l'ultima luce della sera. Su uno schermo stretto le torri si avvicinano. ----
+  const { guglia, merli, colle, erba, stella, ali, candela } = F, LUME = '#ffc25c';
+  const lumi = punti => punti.map(([x, y]) => `M${x - 6} ${y}v-14q6-9 12 0v14z`).join('');
+  const castello = largo => {
+    const r = caso(21), [A, B] = largo ? [292, 708] : [342, 660], C = largo ? 226 : 304, D = largo ? 774 : 700;
+    return { q: [150, 900, 430], sole: [500, 590, .1], p: () => [
+      { z: .06, p: [{ d: Array.from({ length: 46 }, () => stella(F.f1(-300 + r() * 1600), F.f1(170 + r() * 330), F.f1(3 + r() * r() * 9))).join(''), luce: '#ffe9c4', f: .9, vivo: 1 }] },
+      { z: .16, p: [{ d: colle(690, 90, 12) + guglia(C, 390, 40, 96) + guglia(D, 384, 40, 96) + guglia(8, 420, 46, 110) + guglia(992, 430, 46, 110), v: .5 }] },
+      { z: .32, p: [{ d: guglia(A, 318, 44, 104) + guglia(B, 326, 44, 104) + merli(A - 60, 470, 130, 5) + merli(B - 70, 480, 130, 5) + guglia(-54, 540, 84, 170) + guglia(1054, 530, 84, 170) + merli(-140, 690, 300, 8) + merli(840, 690, 300, 8), v: .84 }, { d: lumi([[A, 356], [B, 366], [A, 414], [B, 424], [-54, 600], [-72, 660], [-36, 660], [1054, 590], [1036, 650], [1072, 650], [30, 740], [970, 740]]), luce: LUME, vivo: 1 }, { d: ali(400, 312, 8) + ali(424, 298, 6) + ali(604, 304, 7) }] },
+      { z: .6, p: (largo ? [[24, 420, 30], [116, 312, 24], [976, 400, 28], [884, 306, 22], [-66, 330, 26], [1066, 344, 26]] : []).flatMap(([x, y, h]) => candela(x, y, h, '#ffd98a')) },
+      { z: 1, p: [{ d: colle(820, 26, 31) + erba(816, 32, 34) }] }] };
+  };
+  const palco = Palco.Palco({ cielo: $('cielo'), svg: $('fondali'), aria: $('aria') }); palco.colori = ['#1f0d2e', '#94466c', '#ffcf94', '#5b2350', '#e0b050', '#12060f'].map(rgb); palco.umori = [1, 0, 3, 0]; palco.folla = .7;
+  let largo = null; function misura() { const w = $('teatro').clientWidth, h = $('teatro').clientHeight, ora = w > h; palco.misura(w, h, { x: 0, y: 0, w, h }); if (ora !== largo) { const s = castello(largo = ora); palco.monta(s); palco.luce({ sole: s.sole }, 1); palco.entra(); } }
+  misura(); addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2)); ciclo(palco.passo);
 
   $('sipario').innerHTML = Sipario.svg(caso); $('anno').textContent = new Date().getFullYear();
   const carte = QUIZ.map((q, i) => {
@@ -40,7 +56,7 @@
   }
   $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
   Lingua.selettore($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', scrivi); document.fonts?.ready.then(dipingi);
-  let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(dipingi, 60); });
+  let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { misura(); dipingi(); }, 60); });
   addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') Lingua.altra(); else if (!Pannello.aperto) carte[+e.key - 1]?.click(); });
   requestAnimationFrame(() => $('locandine').classList.add('viva'));
 })();

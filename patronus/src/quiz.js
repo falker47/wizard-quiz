@@ -3,25 +3,25 @@
   const { DOMANDE } = Dati, { PATRONUS } = Nomi, F = Forbici, { anima, ridotto, misto, E } = Motore, OMBRA = '#14060f';
   const classifica = (date, versione) => Punteggio.quote(date, versione).map(([n, quota]) => ({ nome: PATRONUS[n].nome, quota }));
 
-  // Un lume d'argento sospeso sopra la bacchetta: è ancora senza forma.
+  // Un lume d'argento sospeso sopra la bacchetta: è ancora senza forma. Alla fine nasce dalla punta.
   const giro = n => Array.from({ length: n }, (_, i) => `<path fill="none" stroke="#7fb2e6" stroke-width="${9 - i * 2}" stroke-linecap="round" d="M${F.ricciolo(0, 0, 128, 1, i * 2.094, 70).slice(1)}"/>`).join('');
-  const svg = `<path fill="${OMBRA}" transform="translate(300 598) scale(1.9)" d="${F.ragazzo(0, 0, 1).d}"/><path d="M357 512L400 452" stroke="${OMBRA}" stroke-width="8" stroke-linecap="round"/>
+  const svg = `<g transform="translate(300 598) scale(1.9)" fill="${OMBRA}">${F.conBacchetta(F.ragazzo, 0, 0, 1).map(p => `<path d="${p.d}"${p.s ? ` stroke="${OMBRA}" stroke-width="${p.s}"` : ''}/>`).join('')}</g>
     <g id="lume"><g id="vortice">${giro(3)}</g><circle r="52" fill="#a9d4f7"/><circle r="38" fill="#e4f3ff"/><path id="nucleo" fill="#fff" d="${F.stella(0, 0, 46)}"/></g>`;
   function prepara($) {
-    const lume = $('lume'), vortice = $('vortice'), nucleo = $('nucleo'), c = { y: 262, s: 1, luce: 1 };
+    const lume = $('lume'), vortice = $('vortice'), nucleo = $('nucleo'), c = { x: 300, y: 262, s: 1, luce: 1 }, [X, Y] = F.punta(300, 598, 1.9), va = k => { c.x = X + (300 - X) * k; c.y = Y + (262 - Y) * k; c.s = .001 + k; };
     return {
-      inizio() { c.y = 262; c.s = 1; }, attesa() { c.y = -260; },
-      arriva: () => anima(-260, 262, 1100, y => c.y = y, { curva: E.va }),
+      inizio() { va(1); }, attesa() { va(0); },
+      arriva: () => anima(0, 1, 1200, va, { ritardo: 250, curva: E.va }),
       passo(ora, parla) {
         const k = ridotto.matches ? 0 : 1, bersaglio = parla ? 1 + .35 * Math.abs(Math.sin(ora * 9.5) * Math.sin(ora * 4.3 + 1)) : 1; c.luce += (bersaglio - c.luce) * .3;
-        lume.setAttribute('transform', `translate(${(300 + k * Math.sin(ora * .7) * 10).toFixed(1)} ${(c.y + k * Math.sin(ora * 1.1) * 8).toFixed(1)}) scale(${c.luce.toFixed(3)})`); vortice.setAttribute('transform', `rotate(${(k * ora * 24 % 360).toFixed(1)})`); nucleo.setAttribute('transform', `rotate(${(k * ora * -16 % 360).toFixed(1)})`);
+        lume.setAttribute('transform', `translate(${(c.x + k * c.s * Math.sin(ora * .7) * 10).toFixed(1)} ${(c.y + k * c.s * Math.sin(ora * 1.1) * 8).toFixed(1)}) scale(${(c.luce * c.s).toFixed(3)})`); vortice.setAttribute('transform', `rotate(${(k * ora * 24 % 360).toFixed(1)})`); nucleo.setAttribute('transform', `rotate(${(k * ora * -16 % 360).toFixed(1)})`);
       },
     };
   }
 
   window.Quiz = {
     id: 'patronus', chiave: 'wizard-quiz-patronus', lampade: 27,
-    titolo: { it: ['La radura', 'del Patronus'], en: ['The Patronus', 'Glade'] },
+    titolo: { it: ['Il tuo', 'Patronus'], en: ['Your', 'Patronus'] },
     credito: { it: 'Parole e percorsi da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
     // La completissima fa anche le undici domande che di solito toccano a pochi: la regola è la stessa, quindi l'esito non cambia.
     versioni: [

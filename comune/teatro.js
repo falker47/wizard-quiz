@@ -65,7 +65,7 @@
   // ---- Finestre ----
   function finestra(v, i) {
     const c = T[v.c], b = document.createElement('button'), testo = c[2]; let terra = misto(c[0], c[5], .3); while (contrasto(terra, testo) < 5.4) terra = misto(terra, c[5], .12);
-    b.type = 'button'; b.className = 'finestra'; b._c = c; b._seme = i; b._t = v.t; b.style.cssText = `--i:${i};--terra:${hex(terra)};--testo:${hex(testo)};--dosso:${hex(misto(terra, c[3], .55))};--ombra:${hex(c[5])};--velina:${hex(misto(c[1], c[2], .4))};--mezza:${hex(misto(c[5], misto(c[1], c[2], .4), .36))}`;
+    b.type = 'button'; b.className = 'finestra'; b._c = c; b._seme = i; b._t = v.t; b.style.cssText = `--i:${i};${c === T.latte ? "--riposo:.93;" : ""}--terra:${hex(terra)};--testo:${hex(testo)};--dosso:${hex(misto(terra, c[3], .55))};--ombra:${hex(c[5])};--velina:${hex(misto(c[1], c[2], .4))};--mezza:${hex(misto(c[5], misto(c[1], c[2], .4), .36))}`;
     b.innerHTML = `<span class="carta"><canvas></canvas><span class="velo">${v.k ? icona(v.k) : ''}</span><span class="terra"><span></span></span></span>`; b.querySelector('.terra span').textContent = t(v.t); b.onclick = v.fai;
     b.onpointerenter = e => { if (e.pointerType === 'mouse') { guarda(i); if (!occupato) Suono.passa(i); } }; b.onfocus = () => b.matches(':focus-visible') && guarda(i); b.onpointerleave = b.onblur = () => guarda(-1); return b;
   }
@@ -210,7 +210,7 @@
     // A sipario buio si monta l'ultima scena; poi si accende la sua luce.
     fase = 'esito'; esito.hidden = false; svelato = e; esito.style.setProperty('--terreno', e.terreno || ''); scriviEsito();
     palco.colori = T.buio; palco.buio = 1; disponi(); palco.monta(e.scena); montata = null; palco.luce({ sole: e.scena.sole }, 1); await aspetta(350); posaTelo(1); sipario.style.filter = ''; await aspetta(250);
-    accendiTitoli(T[e.tinta]); Suono.rivela(e.suono); palco.folla = 1; palco.entra(); palco.luce({ colori: T[e.tinta], buio: 0 }, 1900); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 700 + Math.abs(i - centro) * 40)); await aspetta(900);
+    accendiTitoli(T[e.tinta]); Suono.rivela(e.suono); palco.folla = 1; palco.entra(); palco.luce({ colori: T[e.tinta], buio: 0 }, 1200); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 700 + Math.abs(i - centro) * 40)); await aspetta(ridotto.matches ? 300 : e.scena.svela || 1500);
     esito.classList.add('svelato'); scorda(); freccia(false); $('casa').focus({ preventScroll: true }); occupato = false;
   }
   $('ricomincia').onclick = async () => { if (occupato) return; occupato = true; await muoviTelo(0, 1200); Suono.riposo(); fase = 'intro'; Object.assign(stato, { ordine: null, scelte: {}, n: 0 }); esito.hidden = true; umori(); lampade(); disponi(); inizio(); occupato = false; };

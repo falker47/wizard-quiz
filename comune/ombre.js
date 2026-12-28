@@ -10,8 +10,8 @@
   // Una penna: lama arrotondata con una tacca.
   const penna = (x, y, l, w, a) => { const X = (r, o) => `${f1(x + Math.cos(a) * r - Math.sin(a) * o)} ${f1(y + Math.sin(a) * r + Math.cos(a) * o)}`; return `M${X(0, -w * .5)}C${X(l * .4, -w * 1.1)} ${X(l * .8, -w)} ${X(l, -w * .1)}C${X(l * .96, w * .5)} ${X(l * .84, w * .7)} ${X(l * .74, w * .72)}L${X(l * .7, w * .42)}L${X(l * .64, w * .86)}C${X(l * .4, w)} ${X(l * .2, w * .8)} ${X(0, w * .5)}Z`; };
   // La lanterna e il ragazzo, uguali per tutti.
-  const lanterna = c => ({ z: .5, p: [{ d: tondo(500, 800, 176), luce: c[1], f: .32 }, { d: tondo(500, 800, 144), luce: c[1], f: .6 }, { d: tondo(500, 800, 112), luce: c[2] }, { d: raggi(500, 800, 118, 214, 25, -Math.PI, Math.PI, .02), luce: c[2], f: .6, vivo: 1 }] });
-  const platea = (seme, luce) => ({ z: .8, p: [terra(872, seme, 20), seduto(500, 874, 1.2), { t: 'translate(500 706) scale(.37)', d: CAPPELLO }].map(p => luce ? { ...p, luce } : p) });
+  const lanterna = c => ({ z: .5, dopo: 160, dura: 700, p: [{ d: tondo(500, 800, 176), luce: c[1], f: .32 }, { d: tondo(500, 800, 144), luce: c[1], f: .6 }, { d: tondo(500, 800, 112), luce: c[2] }, { d: raggi(500, 800, 118, 214, 25, -Math.PI, Math.PI, .02), luce: c[2], f: .6, vivo: 1 }] });
+  const platea = (seme, luce) => ({ z: .8, dopo: 0, dura: 650, p: [terra(872, seme, 20), seduto(500, 874, 1.2), { t: 'translate(500 706) scale(.37)', d: CAPPELLO }].map(p => luce ? { ...p, luce } : p) });
   const ORIGINE = [500, 800];
 
   const LEONE = c => { const y = 480, l = { luce: c[2] }; return [
@@ -58,7 +58,7 @@
   // segni: tavolozza dei particolari, se diversa da quella della luce; terreno: colore fisso di terra e ragazzo.
   function ombra(animale, tinta, { segni, terreno } = {}) {
     const [l, disegna] = ANIMALI[animale], c = TINTE[tinta];
-    return { q: [205, 905, l], sole: [500, 790, .05], p: () => [...disegna(segni || c).map((d, i) => ({ z: .1 + i * .05, cresce: ORIGINE, p: d })), lanterna(c), platea(170, terreno)] };
+    return { q: [205, 905, l], sole: [500, 790, .05], p: () => [...disegna(segni || c).map((d, i) => ({ z: .1 + i * .05, cresce: ORIGINE, dopo: 520 + i * 70, p: d })), lanterna(c), platea(170, terreno)] };
   }
   window.Ombre = { ombra, lanterna, platea };
 })();

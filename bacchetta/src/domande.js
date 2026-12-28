@@ -14,8 +14,8 @@
       ['Azzurri', 'Blue', 'occhio3', 'cielo'],
       ['Grigio-azzurri', 'Blue-grey', 'occhio4', 'argento'],
       ['Verde-azzurri', 'Blue-green', 'occhio5', 'petrolio'],
-      ['Verdi', 'Green', 'occhio6', 'viale'],
-      ['Grigi', 'Grey', 'occhio7', 'pietra'],
+      ['Verdi', 'Green', 'occhio6', 'foresta'],
+      ['Grigi', 'Grey', 'occhio7', 'cenere'],
       ['Un altro colore', 'Another colour', 'occhio8', 'viola']]),
     D('birth', ['Il tuo compleanno cade in un giorno pari o dispari?', 'Were you born on an even or an odd day of the month?'], [
       ['Pari', 'Even', 'pari', 'indaco'],

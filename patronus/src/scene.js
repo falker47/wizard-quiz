@@ -1,7 +1,7 @@
 // I fondali del patronus: sette luoghi di notte, uno per gruppo di domande, con una luce ancora senza forma che cresce strada facendo.
 // In fondo, la rivelazione: ogni patronus nel suo luogo, sciolto dalla punta della bacchetta. Le figure vengono da src/bestiario.js.
 (function () {
-  const { caso, f1, albero, abete, colle, erba, terra, cespuglio, felci, fiamma, foglia, guglia, merli, casa, arco, tondo, ovale, rett, stella, raggi, ricciolo, ragazzo } = Forbici, LUME = '#f4fbff', ALONE = '#cfe6ff';
+  const { caso, f1, albero, abete, colle, erba, terra, cespuglio, felci, fiamma, foglia, guglia, merli, casa, arco, tondo, ovale, rett, stella, raggi, ricciolo, ragazzo, conBacchetta, punta } = Forbici, LUME = '#f4fbff', ALONE = '#cfe6ff';
   const tanti = (seme, n, f) => { const r = caso(seme); return Array.from({ length: n }, () => f(r)).join(''); };
   const astri = (seme, n, y0 = 180, y1 = 560) => ({ d: tanti(seme, n, r => stella(f1(-300 + r() * 1600), f1(y0 + r() * (y1 - y0)), f1(3 + r() * r() * 11))), luce: LUME, f: .9, vivo: 1 });
   const lucciole = (seme, n, x0, x1, y0, y1) => ({ d: tanti(seme, n, r => tondo(f1(x0 + r() * (x1 - x0)), f1(y0 + r() * (y1 - y0)), f1(2 + r() * 4))), luce: LUME, f: .85, vivo: 1 });
@@ -16,11 +16,11 @@
   const acacia = (x, y, h) => `M${x - h * .03} ${y}Q${x - h * .01} ${y - h * .4} ${x - h * .16} ${y - h * .74}L${x - h * .12} ${y - h * .75}Q${x} ${y - h * .5} ${x + h * .02} ${y - h * .5}Q${x + h * .06} ${y - h * .6} ${x + h * .2} ${y - h * .76}L${x + h * .23} ${y - h * .74}Q${x + h * .06} ${y - h * .4} ${x + h * .04} ${y}Z` + ovale(x - h * .14, y - h * .8, h * .3, h * .07) + ovale(x + h * .18, y - h * .84, h * .32, h * .08) + ovale(x, y - h * .92, h * .26, h * .06);
   const frasca = (x, y, l, a, n = 5) => Array.from({ length: n }, (_, i) => foglia(x, y, l * (.7 + (i % 2) * .3), a + (i - (n - 1) / 2) * .38)).join('');
 
-  // Chi gioca: in piedi, con la bacchetta alzata. La punta è l'origine della luce.
-  const punta = (x, y, s) => [f1(x + 54 * s), f1(y - 82 * s)];
-  const mago = (x, y, s, altro) => { const [a, b] = punta(x, y, s); return [ragazzo(x, y, s, 1, altro), { d: `M${f1(x + 30 * s)} ${f1(y - 45 * s)}L${a} ${b}`, s: 5, ...altro }, { d: tondo(a, b, 26), luce: ALONE, f: .3 }, { d: stella(a, b, 21), luce: '#ffffff', vivo: 1 }]; };
-  // La scia che unisce la bacchetta all'animale, con qualche scintilla.
-  const scia = ([a, b], [x, y], seme) => { const u = f1(a + (x - a) * .2), v = f1(y + (b - y) * .1 + 60), r = caso(seme); return [{ d: `M${a} ${b}C${u} ${v} ${f1(a + (x - a) * .5)} ${f1(b + 40)} ${x} ${y}`, s: 13, luce: ALONE, f: .22 }, { d: `M${a} ${b}C${u} ${v} ${f1(a + (x - a) * .5)} ${f1(b + 40)} ${x} ${y}`, s: 4, luce: LUME, f: .8, vivo: 1 }, { d: Array.from({ length: 9 }, () => { const t = r(); return stella(f1(a + (x - a) * t + (r() - .5) * 60), f1(b + (y - b) * t + (r() - .5) * 70), f1(3 + r() * 8)); }).join(''), luce: LUME, vivo: 1 }]; };
+  // Chi gioca: in piedi, con la bacchetta alzata. La punta è l'origine della luce, e il suo chiarore stacca la figura dal bosco.
+  const chiarore = (x, y, s) => { const [a, b] = punta(x, y, s); return [{ d: tondo(a, b, f1(s * 104)), luce: ALONE, f: .1 }, { d: tondo(a, b, f1(s * 66)), luce: ALONE, f: .15 }]; };
+  const mago = (x, y, s, altro) => { const [a, b] = punta(x, y, s); return [...conBacchetta(ragazzo, x, y, s, 1, altro), { d: tondo(a, b, 26), luce: ALONE, f: .3 }, { d: stella(a, b, 21), luce: '#ffffff', vivo: 1 }]; };
+  // La scia lanciata dalla bacchetta: parte nella direzione della verga e arriva alla luce, con qualche scintilla. Si disegna dopo che è salito il mago.
+  const scia = ([a, b], [x, y], seme) => { const l = Math.hypot(x - a, y - b), d = `M${a} ${b}C${f1(a + l * .3)} ${f1(b - l * .35)} ${f1(x - l * .3)} ${f1(y - l * .24)} ${x} ${y}`, r = caso(seme), su = t => (1 - t) ** 3 * b + 3 * (1 - t) ** 2 * t * (b - l * .35) + 3 * (1 - t) * t * t * (y - l * .24) + t ** 3 * y; return [{ d, s: 13, luce: ALONE, f: .22, traccia: 1 }, { d, s: 4.5, luce: LUME, f: .85, traccia: 1 }, { d: Array.from({ length: 9 }, () => { const t = r(); return stella(f1(a + (x - a) * t + (r() - .5) * 40), f1(su(t) + (r() - .5) * 60), f1(3 + r() * 8)); }).join(''), luce: LUME }]; };
 
   // ---- Le domande ----
   // posto = il centro della luce; mago = [x, piedi, scala]; dietro e davanti = i fogli fissi del luogo.
@@ -64,7 +64,7 @@
   function scena(d) {
     if (!pronte.has(d.id)) {
       const L = LUOGHI[d.gruppo], [x, y] = L.posto, r = 78 + d.gruppo * 20, giro = +d.id.split('-')[1] * .9, n = d.risposte.length, [a, b, raggio] = L.sole;
-      pronte.set(d.id, { q: L.q, sole: L.sole, sfondo: d.gruppo, luci: d.risposte.map((_, i) => [n < 2 ? a : f1(270 + 460 * i / (n - 1)), n === 3 && i === 1 ? b - 50 : b, raggio]), p: () => [...L.dietro(), { z: .42, ospite: 1, p: [...scia(punta(...L.mago), [f1(x - r * .8), f1(y + r * .5)], d.gruppo * 7 + 5), ...bagliore(x, y, r, giro)] }, ...L.davanti(), { z: .84, p: mago(...L.mago) }] });
+      pronte.set(d.id, { q: L.q, sole: L.sole, sfondo: d.gruppo, luci: d.risposte.map((_, i) => [n < 2 ? a : f1(270 + 460 * i / (n - 1)), n === 3 && i === 1 ? b - 50 : b, raggio]), p: () => [...L.dietro(), { z: .84, ospite: 1, traccia: 1, dopo: 700, dura: 520, p: scia(punta(...L.mago), [f1(x - r * .5), f1(y - r * .1)], d.gruppo * 7 + 5) }, { z: .42, ospite: 1, cresce: [x, y], dopo: 1020, dura: 800, p: bagliore(x, y, r, giro) }, { z: .84, dopo: 120, dura: 700, p: chiarore(...L.mago) }, ...L.davanti(), { z: .84, dopo: 120, dura: 700, p: mago(...L.mago) }] });
     }
     return pronte.get(d.id);
   }
@@ -91,9 +91,11 @@
   const MAGO = [196, 876, 1.55], PUNTA = punta(...MAGO);
   function rivela(nome) {
     const { luogo, vola, forma } = Bestiario.patronus(nome), y = vola ? 716 : 786, [dietro, davanti] = AMBIENTI[luogo]();
-    return { q: [205, 905, 780], sole: [520, 520, .08], p: () => [...dietro,
-      { z: .3, cresce: PUNTA, p: [{ d: raggi(520, y - 250, 200, 440, 31, -Math.PI, 2 * Math.PI, .016), luce: ALONE, f: .16, vivo: 1 }, ...scia(PUNTA, [330, y - 150], 71), ...forma({ x: 520, y })] }, ...davanti,
-      { z: .85, p: [{ ...terra(872, 170, 20), luce: TERRENO }, ...mago(...MAGO, { luce: TERRENO })] }] };
+    // Prima il mago, poi la scia, poi il patronus che ne nasce: solo allora arriva il nome (svela).
+    return { q: [205, 905, 780], sole: [520, 520, .08], svela: 1750, p: () => [...dietro,
+      { z: .85, traccia: 1, dopo: 520, dura: 420, p: scia(PUNTA, [430, y - 190], 71) },
+      { z: .3, cresce: PUNTA, dopo: 820, dura: 1200, p: [{ d: raggi(520, y - 250, 200, 440, 31, -Math.PI, 2 * Math.PI, .016), luce: ALONE, f: .16, vivo: 1 }, ...forma({ x: 520, y })] }, ...davanti,
+      { z: .85, dopo: 60, dura: 620, p: [...chiarore(...MAGO), { ...terra(872, 170, 20), luce: TERRENO }, ...mago(...MAGO, { luce: TERRENO })] }] };
   }
   window.Scene = { scena, rivela, TERRENO, AMBIENTI };
 })();

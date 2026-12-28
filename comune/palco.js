@@ -2,6 +2,8 @@
 (function () {
   const { rgb, hex, misto, caso, anima, ridotto, E } = Motore, N = 'http://www.w3.org/2000/svg', f1 = v => v.toFixed(1), stringi = v => Math.max(0, Math.min(1, v));
 
+  // Quanto resta accesa una luce legata a una risposta finché non la si indica: si riconosce, ma è spenta e prende il colore del luogo.
+  const SPENTA = .5;
   let conta = 0; // i ritagli hanno un nome unico in tutta la pagina
   // Cera e sabbia sulla carta.
   const grana = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = caso(77); for (let i = 0; i < 2600; i++) { const s = r() * r() * 9 + .5; g.fillStyle = r() > .5 ? `rgba(255,255,255,${r() * .07})` : `rgba(0,0,0,${r() * .08})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, s, s * (.4 + r() * .6), r() * 3, 0, 7); g.fill(); } return c; })();
@@ -22,7 +24,7 @@
   function Palco({ cielo, svg, aria }) {
     const g = cielo.getContext('2d'), v = aria && aria.getContext('2d'), mira = { x: 0, y: 0, tx: 0, ty: 0 };
     const io = { colori: null, accesa: -1, buio: 0, umori: [0, 0, 0, 0], folla: .2, regione: { x: 0, y: 0, w: 1, h: 1 } };
-    let W = 1, H = 1, dpr = 1, sporco = true, piani = [], forme = [], vive = [], def = null, vb = { x: 0, y: 0, k: 1 }, sole = [500, 500, .1], onda = null, giroLuce = 0;
+    let W = 1, H = 1, dpr = 1, sporco = true, piani = [], forme = [], vive = [], legate = [], def = null, vb = { x: 0, y: 0, k: 1 }, sole = [500, 500, .1], onda = null, giroLuce = 0;
     const el = (n, a) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
 
     // Adatta l'inquadratura alla parte libera dello schermo, senza mai tagliare i soggetti.
@@ -37,14 +39,17 @@
       const colore = k => { let c = onda ? misto(sfuma(onda.da, k), sfuma(onda.a, k), stringi(onda.p * 2.1 - k * 1.1)) : sfuma(io.colori, k); return io.buio ? misto(c, [.02, .015, .035], io.buio) : c; };
       anelli(g, W, H, X, Y, sole[2], colore, { sabbia: 1 - io.buio });
     }
-    // Ogni foglio prende il colore dal buio della tavolozza (tinte: un colore intero per ogni risposta, luce a riposo); le parti accese seguono la risposta indicata.
+    // Ogni foglio prende il colore dal buio della tavolozza (tinte: un colore intero per ogni risposta, luce a riposo).
+    // Le luci legate a una risposta sono spente finché non la si indica; i pezzi "solo" compaiono soltanto allora.
+    const meta = p => p.voce === io.accesa ? 1 : p.solo ? 0 : p.riposo ?? SPENTA;
     function tinge() {
       const c = io.colori, scuro = c[5], lontano = misto(c[0], c[3], .45), nero = [.02, .015, .035];
       for (const e of forme) {
         const p = e._p; let q;
         if (p.tinte) { const t = p.tinte[io.accesa] || p.luce; q = p._t === t ? p._q : (p._t = t, p._q = rgb(t)); }
-        else if (p.luce) { const su = p.voce === undefined ? 1 : io.accesa < 0 ? p.riposo || 1 : p.voce === io.accesa ? 1 : .3; q = misto(scuro, p._l || (p._l = rgb(p.luce)), p.bordo ? (p.voce === io.accesa ? 1 : .16) : su); }
+        else if (p.luce) { q = p._l || (p._l = rgb(p.luce)); if (p.voce !== undefined && !p.solo) { const r = p.riposo ?? SPENTA; q = misto(misto(scuro, misto(q, c[3], .9 * (1 - r)), r), q, (e._su - r) / (1 - r)); } }
         else q = misto(scuro, lontano, 1 - (p.v ?? 1));
+        if (p.solo) e.setAttribute('opacity', e._su.toFixed(2));
         if (io.buio && !p.veglia) q = misto(q, nero, io.buio); const h = hex(q); if (e._h !== h) { e._h = h; e.setAttribute(p.s ? 'stroke' : 'fill', h); }
       }
       io.scuro = io.buio ? misto(scuro, nero, io.buio) : scuro; io.alCambio?.(io.scuro);
@@ -55,14 +60,19 @@
       def = d; svg.replaceChildren(); forme = []; const tagli = new Map();
       // ritaglio: { d, t } tiene un pezzo dentro una sagoma; i pezzi con lo stesso oggetto stanno sotto la stessa forbice.
       const sotto = (q, r) => { if (!r) return q; let g = tagli.get(r); if (!g || g.parentNode !== q || g !== q.lastChild) { const id = 'taglio' + ++conta, c = el('clipPath', { id }), f = el('path', { d: r.d }); if (r.t) f.setAttribute('transform', r.t); c.append(f); g = el('g', { 'clip-path': `url(#${id})` }); q.append(c, g); tagli.set(r, g); } return g; };
-      piani = d.p().map(s => { const q = el('g', {}); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); if (p.s) { e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); } if (p.f) e.setAttribute(p.s ? 'stroke-opacity' : 'fill-opacity', p.f); if (p.tinte && !ridotto.matches) e.style.transition = 'fill .4s, stroke .4s'; e._p = p; forme.push(e); sotto(q, p.ritaglio).append(e); }); svg.append(q); return { g: q, z: s.z, y: ridotto.matches || (tieni && !s.ospite) ? 0 : 1, cresce: s.cresce, ospite: s.ospite }; });
-      vive = forme.filter(e => e._p.vivo); io.accesa = -1; inquadra(); tinge(); muovi();
+      piani = d.p().map(s => { const q = el('g', {}); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); if (p.s) { e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); } if (p.f) e.setAttribute(p.s ? 'stroke-opacity' : 'fill-opacity', p.f); if (p.traccia) e.setAttribute('pathLength', 1); if (p.tinte && !ridotto.matches) e.style.transition = 'fill .4s, stroke .4s'; e._p = p; forme.push(e); sotto(q, p.ritaglio).append(e); }); svg.append(q); return { ...s, g: q, y: ridotto.matches || (tieni && !s.ospite) ? 0 : 1, via: 0, giro: 0 }; });
+      vive = forme.filter(e => e._p.vivo); io.accesa = -1; legate = forme.filter(e => e._p.voce !== undefined); for (const e of legate) e._su = meta(e._p); inquadra(); tinge(); muovi();
     };
-    io.accendi = i => { if (io.accesa !== i) { io.accesa = i; tinge(); } };
-    // I cartoni salgono dal palco, prima i lontani; per uscire scendono al contrario.
-    io.entra = () => Promise.all(piani.map((p, i) => anima(1, 0, p.cresce ? 2600 : 950, k => p.y = k, { ritardo: p.cresce ? 0 : i * 75, curva: E.esce })));
-    io.passa = verso => Promise.all(piani.filter(p => p.ospite).map(p => anima(verso ? 1 : 0, verso ? 0 : 1, verso ? 900 : 380, k => p.y = k, { curva: verso ? E.esce : E.entra })));
-    io.esce = () => Promise.all([...piani].reverse().map((p, i) => anima(0, 1, 480, k => p.y = k, { ritardo: i * 45, curva: E.entra })));
+    io.accendi = i => { if (io.accesa !== i) { io.accesa = i; if (ridotto.matches) scalda(1); tinge(); } };
+    // Una luce si accende e si spegne in un attimo, senza scatti.
+    function scalda(k) { let mossa = false; for (const e of legate) { const m = meta(e._p), d = m - e._su; if (!d) continue; e._su = Math.abs(d) < .01 ? m : e._su + d * k; mossa = true; } return mossa; }
+    // I cartoni salgono dal palco, prima i lontani; per uscire scendono al contrario. Un piano può avere il suo momento (dopo, dura):
+    // prima chi fa la magia, poi quello che ne nasce, che cresce da un punto (cresce) o si disegna come un tratto (traccia).
+    const muove = (p, cosa, a, ms, opzioni) => { const id = ++p.giro; return anima(p[cosa], a, ms, k => { if (p.giro === id) p[cosa] = k; }, opzioni); };
+    const quando = (p, i) => p.dopo ?? (p.cresce ? 500 : i * 75), quanto = p => p.dura || (p.cresce ? 1500 : 950);
+    io.entra = () => Promise.all(piani.map((p, i) => muove(p, 'y', 0, quanto(p), { ritardo: quando(p, i), curva: E.esce })));
+    io.passa = verso => { const q = piani.filter(p => p.ospite), da = Math.min(...q.map(p => p.dopo || 0)); return Promise.all(q.map(p => verso ? muove(p, 'y', 0, quanto(p), { ritardo: 120 + (p.dopo || 0) - da, curva: E.esce }) : muove(p, 'via', 1, 380, { curva: E.entra }))); };
+    io.esce = () => Promise.all([...piani].reverse().map((p, i) => muove(p, 'y', 1, 480, { ritardo: i * 45, curva: E.entra })));
 
     // Cambia luce: la nuova tavolozza si allarga dal centro verso i bordi, anello dopo anello.
     io.luce = ({ colori, sole: s, buio }, ms = 1100) => {
@@ -86,10 +96,18 @@
       }
       v.globalAlpha = 1;
     }
-    function muovi() { for (const p of piani) if (p.ospite) { p.g.setAttribute('transform', `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 34 - mira.y * 9 * p.z)})`); p.g.style.opacity = (1 - p.y).toFixed(2); } else p.g.setAttribute('transform', p.cresce ? `translate(${f1(p.cresce[0] - mira.x * 26 * p.z)} ${p.cresce[1]}) scale(${Math.max(.001, 1 - p.y).toFixed(3)}) translate(${-p.cresce[0]} ${-p.cresce[1]})` : `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 1150 - mira.y * 9 * p.z)})`); }
+    function muovi() {
+      for (const p of piani) {
+        const x = -mira.x * 26 * p.z, y = p.via * 34 - mira.y * 9 * p.z, fermo = p.ospite || p.traccia;
+        p.g.setAttribute('transform', p.cresce ? `translate(${f1(p.cresce[0] + x)} ${f1(p.cresce[1] + y)}) scale(${Math.max(.001, 1 - p.y).toFixed(3)}) translate(${-p.cresce[0]} ${-p.cresce[1]})` : `translate(${f1(x)} ${f1(fermo ? y : p.y * 1150 + y)})`);
+        if (fermo) p.g.style.opacity = ((1 - p.via) * (p.cresce ? 1 : p.traccia ? +(p.y < 1) : 1 - p.y)).toFixed(2);
+        // Un tratto si disegna dall'inizio alla fine; quello che lo accompagna si accende strada facendo.
+        if (p.traccia && p._y !== p.y) { p._y = p.y; for (const e of p.g.children) if (e._p?.traccia) { e.style.strokeDasharray = p.y ? '1 1' : 'none'; e.style.strokeDashoffset = p.y.toFixed(3); } else e.style.fillOpacity = ((1 - p.y) * (e._p?.f ?? 1)).toFixed(2); }
+      }
+    }
     io.guarda = (x, y) => { mira.tx = x; mira.ty = y; };
     io.passo = (ora, dt) => {
-      if (sporco) { dipingi(); sporco = false; } const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; muovi(); if (aria) vola(ora, dt);
+      if (sporco) { dipingi(); sporco = false; } if (legate.length && scalda(Math.min(1, dt * 11))) tinge(); const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; muovi(); if (aria) vola(ora, dt);
       if (!ridotto.matches) vive.forEach((e, i) => { e.style.opacity = (.84 + .16 * Math.sin(ora * 5 + i * 1.3) * Math.sin(ora * 2.3 + i)).toFixed(2); });
     };
     return io;

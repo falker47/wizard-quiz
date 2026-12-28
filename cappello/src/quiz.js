@@ -24,7 +24,7 @@
 
   window.Quiz = {
     id: 'cappello', chiave: 'teatro-del-cappello', lampade: 28,
-    titolo: { it: ['Il teatro', 'del Cappello'], en: ['The Hat’s', 'Theatre'] },
+    titolo: { it: ['Il Cappello', 'Parlante'], en: ['The Sorting', 'Hat'] },
     credito: { it: 'Domande e punteggio da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
     domande: DOMANDE, mescola: () => Punteggio.mescola(DOMANDE), scena: d => Scene.SCENE[d.id],
     aria(date) { const t = somma(date), m = Math.max(1, ...t); return { umori: t.map(v => (v / m) ** 3), folla: .18 + .82 * date.length / 28 }; },

@@ -8,7 +8,7 @@
   // Le risposte come lumi in punti scelti a mano, fuori dai comandi in alto.
   const posti = (id, r, punti) => Dati.DOMANDE.find(d => d.id === id).risposte.flatMap((v, i) => disco(v.k, ...punti[i], r, [tinta(id, i)[3], tinta(id, i)[1]], i));
   // L'occhio: l'iride è una sola e prende intera il colore della risposta indicata. Ogni riga: [orlo, fondo, chiaro, corona].
-  const IRIDI = [['#1d100b', '#4a2c1e', '#6d4530', '#8a5a3c'], ['#3b1d0e', '#8a4f2b', '#b9764a', '#d99a63'], ['#46330f', '#a5803a', '#8fa34e', '#d9a441'], ['#123c66', '#4a9bd8', '#8ccbf2', '#d8f0ff'], ['#2b3f58', '#7f9cba', '#b4cadd', '#e4edf5'], ['#0d4048', '#2f9a9c', '#74cdbf', '#e2dc90'], ['#1f3d15', '#5a9b3f', '#97c767', '#e3c65a'], ['#363c44', '#8b96a1', '#bcc5cd', '#edf1f3'], ['#33154f', '#9450b8', '#e08fc9', '#ffd36b']];
+  const IRIDI = [['#1d100b', '#4a2c1e', '#6d4530', '#8a5a3c'], ['#3b1d0e', '#8a4f2b', '#b9764a', '#d99a63'], ['#46330f', '#a5803a', '#8fa34e', '#d9a441'], ['#123c66', '#4a9bd8', '#8ccbf2', '#d8f0ff'], ['#2b3f58', '#7f9cba', '#b4cadd', '#e4edf5'], ['#0d4048', '#2f9a9c', '#74cdbf', '#e2dc90'], ['#1f3d15', '#5a9b3f', '#97c767', '#e3c65a'], ['#3a3a3a', '#8f8f90', '#c4c4c4', '#f2f2f2'], ['#33154f', '#9450b8', '#e08fc9', '#ffd36b']];
   const strato = j => ({ luce: ['#5c5148', '#cfc4b0', '#e6dcc9', '#f6eedd'][j], tinte: IRIDI.map(c => c[j]) });
   const corolla = (x, y, r, n, h, seme) => { const g = caso(seme); return Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n, q = i % 2 ? r : r + h * (.5 + g() * .8); return `${i ? 'L' : 'M'}${f1(x + Math.cos(a) * q)} ${f1(y + Math.sin(a) * q)}`; }).join('') + 'Z'; };
   const ciglia = [[196, 424, -2.52, 60], [250, 372, -2.32, 74], [314, 330, -2.1, 84], [384, 302, -1.86, 92], [458, 288, -1.66, 96], [534, 287, -1.46, 96], [608, 300, -1.26, 92], [678, 326, -1.04, 86], [742, 366, -.84, 78], [796, 414, -.64, 66]].map(([x, y, a, l]) => { const s = a < -1.57 ? -1 : 1, X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l, u = Math.cos(a + 1.57) * 10, v = Math.sin(a + 1.57) * 10, mx = x + Math.cos(a - s * .34) * l * .6, my = y + Math.sin(a - s * .34) * l * .6; return `M${f1(x - u)} ${f1(y - v)}Q${f1(mx - u * .5)} ${f1(my - v * .5)} ${f1(X)} ${f1(Y)}Q${f1(mx + u * .5)} ${f1(my + v * .5)} ${f1(x + u)} ${f1(y + v)}Z`; }).join('');
@@ -20,8 +20,8 @@
   const SCENE = {
     height: { tinta: 'terra', q: [225, 890, 780], sole: [500, 520, .1], p: () => [
       { z: .1, p: [{ d: scatole(-160, 280, [330, 440, 550, 660, 770], 3) + scatole(880, 300, [330, 440, 550, 660, 770], 31), v: .5 }] },
-      { z: .3, p: [250, 500, 750].map((x, i) => ({ d: arco(x, 860, 206, 580), luce: tinta('height', i)[1], voce: i, f: .92 })) },
-      { z: .4, p: [{ d: parete(archi([250, 500, 750], 860, 206, 580)), v: .72, buco: 1 }, { d: [372, 628].map(x => rett(x - 7, 300, 14, 560) + Array.from({ length: 13 }, (_, i) => rett(x - (i % 2 ? 16 : 24), 330 + i * 42, i % 2 ? 32 : 48, 5)).join('')).join('') }] },
+      { z: .3, p: [250, 500, 750].map((x, i) => ({ d: arco(x, 860, 206, 580), luce: tinta('height', i)[1], voce: i, riposo: .62 })) },
+      { z: .4, p: [{ d: parete(archi([250, 500, 750], 860, 206, 580)), v: .46, buco: 1 }, { d: [372, 628].map(x => rett(x - 7, 300, 14, 560) + Array.from({ length: 13 }, (_, i) => rett(x - (i % 2 ? 16 : 24), 330 + i * 42, i % 2 ? 32 : 48, 5)).join('')).join('') }] },
       { z: .8, p: [piano(868), ragazzo(250, 872, 2.5), bimbo(500, 872, 1.75), maga(750, 872, 3.6, -1)] }] },
     eyes: { tinta: 'sabbia', q: [205, 890, 800], sole: [490, 552, .12], p: () => { const t = 'translate(490 552) scale(.84) translate(-500 -484)', dentro = { d: BULBO, t }; return [
       { z: .1, p: [{ d: 'M168 330C262 222 392 190 520 196C640 202 752 244 838 330C740 268 634 244 514 240C392 236 268 262 168 330Z', v: .7 }] },
@@ -40,11 +40,11 @@
       { z: .85, p: [terra(872, 233, 24), maga(500, 876, 1.95)] }] },
     road: { tinta: 'prima', q: [235, 890, 790], sole: [500, 470, .12], p: () => [
       { z: .1, p: [
-        ...[236, 500, 764].map((x, i) => ({ d: rett(x - 124, 240, 248, 620), luce: ['#a8e0e4', '#d8e39a', '#ffc9a0'][i], voce: i })),
-        { d: tondo(262, 420, 34), luce: '#fffdf0', voce: 0 }, { d: 'M100 560Q140 540 180 560T260 560T340 560T420 560V860H100Z', luce: '#3f97a0', voce: 0 }, { d: 'M100 640Q140 622 180 640T260 640T340 640V860H100Z', luce: '#1f6674', voce: 0 }, ...posa('veliero', 214, 540, 2.2),
-        ...[{ d: 'M376 690Q440 668 500 684T624 676V860H376Z', luce: '#8fb04e', voce: 1 }, { d: [404, 440, 560, 596].map((x, i) => abete(x, 704, 130 + (i * 53) % 70, i + 3)).join(''), v: .5 }, { d: 'M412 860C432 800 552 782 520 738C504 716 494 702 502 688H512C512 702 536 716 548 738C578 790 560 810 598 860Z', luce: '#fbf6d4', voce: 1 }, { d: abete(396, 862, 300, 4) + abete(612, 866, 340, 6), v: .92 }].map(p => ({ ...p, ritaglio: BOSCO })),
-        { d: guglia(700, 640, 40, 90) + guglia(764, 570, 60, 130) + guglia(826, 630, 44, 100) + merli(690, 690, 150, 5) + rett(650, 760, 240, 100) }, { d: [[764, 620], [764, 670], [700, 690], [826, 690]].map(([x, y]) => rett(x - 6, y, 12, 22)).join(''), luce: '#ffd06b', voce: 2, vivo: 1 }] },
-      { z: .5, p: [{ d: parete(archi([236, 500, 764], 850, 214, 560)), v: .86, buco: 1 }] },
+        ...[236, 500, 764].map((x, i) => ({ d: rett(x - 124, 240, 248, 620), luce: ['#a8e0e4', '#d8e39a', '#ffc9a0'][i], voce: i, riposo: .62 })),
+        { d: tondo(262, 420, 34), luce: '#fffdf0', voce: 0, riposo: .62 }, { d: 'M100 560Q140 540 180 560T260 560T340 560T420 560V860H100Z', luce: '#3f97a0', voce: 0, riposo: .62 }, { d: 'M100 640Q140 622 180 640T260 640T340 640V860H100Z', luce: '#1f6674', voce: 0, riposo: .62 }, ...posa('veliero', 214, 540, 2.2),
+        ...[{ d: 'M376 690Q440 668 500 684T624 676V860H376Z', luce: '#8fb04e', voce: 1, riposo: .62 }, { d: [404, 440, 560, 596].map((x, i) => abete(x, 704, 130 + (i * 53) % 70, i + 3)).join(''), v: .5 }, { d: 'M412 860C432 800 552 782 520 738C504 716 494 702 502 688H512C512 702 536 716 548 738C578 790 560 810 598 860Z', luce: '#fbf6d4', voce: 1, riposo: .62 }, { d: abete(396, 862, 300, 4) + abete(612, 866, 340, 6), v: .92 }].map(p => ({ ...p, ritaglio: BOSCO })),
+        { d: guglia(700, 640, 40, 90) + guglia(764, 570, 60, 130) + guglia(826, 630, 44, 100) + merli(690, 690, 150, 5) + rett(650, 760, 240, 100) }, { d: [[764, 620], [764, 670], [700, 690], [826, 690]].map(([x, y]) => rett(x - 6, y, 12, 22)).join(''), luce: '#ffd06b', voce: 2, riposo: .62, vivo: 1 }] },
+      { z: .5, p: [{ d: parete(archi([236, 500, 764], 850, 214, 560)), v: .56, buco: 1 }] },
       { z: .85, p: [terra(860, 241, 20), ragazzo(500, 878, 1.15)] }] },
     fear: { tinta: 'notte', q: [205, 890, 760], sole: [500, 400, .1], p: () => [
       { z: .1, p: [{ d: [-200, -80, 40, 160, 280, 400, 520, 640, 760, 880, 1000, 1120].map(x => rett(x, -300, 7, 1200)).join(''), v: .24 }] },

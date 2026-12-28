@@ -10,6 +10,7 @@ Aggiornato il 28/12/2026.
 - Immagini di qualità più alta. Lo stile, la tipografia e l'interazione del cappello gli piacciono così come sono.
 - Dopo la prova dell'MVP (28/12/2026): animali e dettagli disegnati meglio, l'occhio della bacchetta che cambia colore per intero, il patronus senza domande scritte e con immagini su misura, tutti gli animali visibili, la scelta della lunghezza, testi rivisti nel loro contesto, un'uscita durante il quiz, spiegazioni finali, quadretto da condividere e profilo locale.
 - Dopo la terza prova (28/12/2026): niente figure sospese nel vuoto, giardino più solenne, foresta che si illumina di verde e onde dentro il fiume, musi degli animali riconoscibili (la lontra non lo era), coerenza di immagini e colori in tutto il sito.
+- Dopo la quarta prova (28/12/2026): nel patronus prima il mago e poi la magia, colori che corrispondono alle parole (nero, bianco, grigio), «codardo» al posto di «vile», luci spente finché non si indica una risposta, gatto poggiato sul muretto, proporzioni tra le persone, bacchette impugnate, voce ridicola riconoscibile, titolo italiano sensato, favicon, sfondo della pagina iniziale.
 - Dopo la seconda prova (28/12/2026): Tassofrasso, lingua con le due scelte in vista, animali del patronus solo alla fine, frase dell'esito coerente con la spiegazione, finale più rapido con battute semplici, oggetti e creature da scegliere disegnati bene ma sempre come ombre, una scena per ogni specie di animale, testi inglesi controllati e poi adattati in italiano, il suo footer.
 
 ## Decisioni
@@ -21,9 +22,12 @@ Aggiornato il 28/12/2026.
 | Figure delle risposte | sagome d'ombra dettagliate, con intagli di luce e carta a mezzo tono, le stesse sulla carta e nella scena (`comune/oggetti.js`). La versione a colori è stata scartata da Maurizio: faceva perdere il teatro d'ombre. Nel patronus sono a un tono solo, senza animali |
 | Luce delle scene | nel cappello e nella bacchetta ogni scena ha la tavolozza del suo luogo e della sua ora (`tinta`), così la notte è notte. Prima prendeva quella della risposta precedente. La risposta scelta colora la scena solo per un attimo e resta nelle luci di ribalta. Nel patronus la notte cambia ancora con le parole scelte |
 | Colori delle figure | la figura resta d'ombra; gli intagli prendono il colore di cui parla la risposta (mele d'oro, calice viola, gatto rosso). Le tavolozze delle risposte corrispondono al loro nome |
+| Luci delle risposte | spente finché non se ne indica una, poi se ne accende una sola, nella scena e sulla carta. Dove la scena non ha cose da accendere compare una nuvoletta sopra chi pensa |
+| Titoli dei quiz | Il Cappello Parlante, La bottega delle Bacchette, Il tuo Patronus. «Il teatro del Cappello» in italiano non voleva dire niente |
+| Pagina iniziale | sipario aperto sul castello di sera, con candele e torri (28/12/2026). Prima era il sipario chiuso |
 | Case in italiano | Grifondoro, Corvonero, Tassofrasso, Serpeverde: Tassofrasso l'ha chiesto Maurizio |
 | Frase dell'esito | nel patronus è l'inizio della spiegazione «Che cosa dice di te», così esito, quadretto e dettagli dicono la stessa cosa |
-| Finale | circa 7 secondi, due battute brevi e la figura |
+| Finale | circa 8 secondi: due battute brevi, chi lancia, la scia, la figura e infine il nome |
 | Nome e sito | Wizard Quiz, repository pubblica con GitHub Pages dal 28/12/2026 |
 | Patronus, gruppi 6 e 7 | si chiedono tutte le loro domande (6 e 5) con la stessa regola dei primi cinque gruppi, così escono tutti i 142 patronus |
 | Bacchetta, percentuali | nessuna percentuale durante il quiz. A fine quiz la rarità della bacchetta ottenuta, dentro la modalità facoltativa |
@@ -44,7 +48,7 @@ Aggiornato il 28/12/2026.
 
 **Spiegazioni, quadretto e profilo.** Fatti il 28/12/2026. I fatti sugli animali, sui legni e sulla saga sono scritti a memoria: non sono stati confrontati con una fonte.
 
-**Collaudo da utente nuovo.** Fatto il 28/12/2026 sul computer: partite intere nelle due lingue, anche da tastiera, uscita e ripresa, quadretto e profilo. In alcune domande del cappello (troll, ponte, compiti copiati, difficoltà, vanità, babbano, strada) la scena non cambia quando si indica una risposta: si capisce solo dal cartoncino.
+**Collaudo da utente nuovo.** Fatto il 28/12/2026 sul computer: partite intere nelle due lingue, anche da tastiera, uscita e ripresa, quadretto e profilo.
 
 **Da provare**, per tutti e tre: un telefono vero, l'ascolto dell'audio e la condivisione dalle app del telefono.
 
@@ -57,4 +61,4 @@ Il sito rifiuta le richieste automatiche: si legge da Chrome, con poche richiest
 ## Prossimi passi
 
 1. **Correzioni di Maurizio** su grafica, testi e spiegazioni, dopo averli provati sul sito.
-2. **Icone più deboli** del patronus: «a volte», «grigio».
+2. **Figure più deboli** del patronus: «levigato» (un vaso lucido) e «brina» (ghiaccioli); «sopra» e «sotto» si capiscono solo accanto a «intorno».
