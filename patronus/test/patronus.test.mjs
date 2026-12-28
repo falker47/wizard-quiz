@@ -9,7 +9,7 @@ test('gruppi, categorie e percorsi uguali a quelli letti da WizardMore', () => {
   assert.deepEqual(D, { precedenza: dati.tieBreak, gruppi: dati.groups, percorsi: dati.paths });
   assert.deepEqual(dati.groups.map((_, g) => DOMANDE.filter(d => d.gruppo === g).map(d => d.risposte.map(r => r.categoria))), dati.groups.map(g => g.map(q => q.map(p => p[1])))); assert.equal(DOMANDE.length, 38);
 });
-test('ogni patronus ha nome e frase, e nessuno è di troppo', () => { const visti = [...new Set(dati.paths.flatMap(p => p[1]))].sort(); assert.equal(visti.length, 142); assert.deepEqual(Object.keys(PATRONUS).sort(), visti); assert.equal(new Set(Object.values(PATRONUS).map(p => p.nome.it)).size, 142); });
+test('ogni patronus ha un nome, e nessuno è di troppo', () => { const visti = [...new Set(dati.paths.flatMap(p => p[1]))].sort(); assert.equal(visti.length, 142); assert.deepEqual(Object.keys(PATRONUS).sort(), visti); assert.equal(new Set(Object.values(PATRONUS).map(p => p.nome.it)).size, 142); });
 test('stesse prove, stesso patronus di WizardMore', () => {
   const { prove } = leggi('./vettori-wizardmore.json'); assert.ok(prove.length >= 38);
   for (const p of prove) {

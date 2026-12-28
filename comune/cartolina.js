@@ -16,7 +16,7 @@
   const pannello = el('div'); pannello.id = 'pannello'; pannello.hidden = true;
   for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-labelledby', 'pannello-titolo']]) pannello.setAttribute(k, v);
   pannello.innerHTML = `<div class="pergamena">
-    <header><h2 id="pannello-titolo" tabindex="-1"></h2><button type="button" class="tondino" id="pannello-lingua"></button><button type="button" class="tondino" id="pannello-chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header>
+    <header><h2 id="pannello-titolo" tabindex="-1"></h2><div id="pannello-lingua"></div><button type="button" class="tondino" id="pannello-chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header>
     <div id="pannello-linguette" role="tablist" hidden></div><div id="pannello-corpo"></div><footer id="pannello-piede"></footer></div>`;
   document.body.append(pannello);
   const [titolo, linguette, corpo, piede, chiudiB] = ['titolo', 'linguette', 'corpo', 'piede', 'chiudi'].map(i => document.getElementById('pannello-' + i)), sotto = document.getElementById('teatro');
@@ -42,7 +42,7 @@
   addEventListener('popstate', nascondi); // il tasto indietro chiude il pannello, non la pagina
   chiudiB.onclick = Pannello.chiudi; pannello.addEventListener('click', e => { if (e.target === pannello) Pannello.chiudi(); });
   addEventListener('keydown', e => { if (voce && e.key === 'Escape') { e.preventDefault(); Pannello.chiudi(); } });
-  Lingua.pulsante(document.getElementById('pannello-lingua')); Lingua.alCambio(Pannello.ridisegna);
+  Lingua.selettore(document.getElementById('pannello-lingua')); Lingua.alCambio(Pannello.ridisegna);
 
   // ---- Disegnare la scena fuori dallo schermo ----
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -129,14 +129,14 @@
     Pannello.apri({
       titolo, tinta, tipo: 'condividi', chiuso() { giro++; libera(); },
       async disegna(corpo, piede) {
-        const mio = ++giro, avviso = el('p', 'avviso', t({ it: 'Ritaglio la carta…', en: 'Cutting the paper…' })); avviso.setAttribute('role', 'status'); corpo.append(avviso);
-        let blob; try { blob = await crea(); } catch { if (mio === giro) avviso.textContent = t({ it: 'L’immagine non è riuscita. Chiudi e riprova.', en: 'The picture did not come out. Close this and try again.' }); return; }
+        const mio = ++giro, avviso = el('p', 'avviso', t({ it: 'Ritaglio la tua immagine…', en: 'Cutting out your picture…' })); avviso.setAttribute('role', 'status'); corpo.append(avviso);
+        let blob; try { blob = await crea(); } catch { if (mio === giro) avviso.textContent = t({ it: 'L’immagine non è venuta. Chiudi e riprova.', en: 'The picture didn’t come out. Close this and try again.' }); return; }
         if (mio !== giro) return; libera(); indirizzo = URL.createObjectURL(blob);
         const img = el('img', 'quadretto'); img.src = indirizzo; img.width = L; img.height = A; img.alt = t(vale(testo)); corpo.replaceChildren(img, avviso); avviso.textContent = '';
         const foglio = new File([blob], file, { type: 'image/png' }), dati = { files: [foglio], title: 'Wizard Quiz', text: `${t(vale(testo))} https://${INDIRIZZO}/` }, tasti = [];
         if (navigator.canShare?.({ files: [foglio] })) { const b = el('button', 'biglietto', t({ it: 'Condividi', en: 'Share' })); b.onclick = () => navigator.share(dati).catch(() => { }); tasti.push(b); }
         const a = el('a', tasti.length ? 'filo' : 'biglietto', t({ it: 'Scarica', en: 'Download' })); a.href = indirizzo; a.download = file; tasti.push(a);
-        if (window.ClipboardItem && navigator.clipboard?.write) { const b = el('button', 'filo', t({ it: 'Copia', en: 'Copy' })); b.onclick = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => avviso.textContent = t({ it: 'Immagine copiata.', en: 'Picture copied.' }), () => avviso.textContent = t({ it: 'Il browser non lo permette: usa Scarica.', en: 'Your browser won’t allow it: use Download.' })); tasti.push(b); }
+        if (window.ClipboardItem && navigator.clipboard?.write) { const b = el('button', 'filo', t({ it: 'Copia', en: 'Copy' })); b.onclick = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => avviso.textContent = t({ it: 'Immagine copiata.', en: 'Picture copied.' }), () => avviso.textContent = t({ it: 'Il browser non permette di copiarla: usa Scarica.', en: 'Your browser won’t let us copy it. Use Download instead.' })); tasti.push(b); }
         tasti.forEach(b => { if (b.tagName === 'BUTTON') b.type = 'button'; }); piede.replaceChildren(...tasti); piede.hidden = false;
       },
     });

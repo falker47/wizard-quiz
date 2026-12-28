@@ -22,7 +22,7 @@ Le frasi sono riscritte con parole nuove in tutte e due le lingue, con lo stesso
 
 Non è un prodotto ufficiale e non è collegato a chi detiene i diritti di Harry Potter. I nomi delle case e del mondo magico appartengono ai rispettivi titolari. Non ci sono stemmi, loghi, immagini, musiche o font ufficiali:
 
-- scene e icone sono disegnate da zero in SVG e canvas
+- scene, oggetti e creature sono disegnati da zero in SVG e canvas
 - le sagome degli animali vengono in gran parte da [PhyloPic](https://www.phylopic.org/), con licenze libere: autori, licenze e modifiche sono in `docs/crediti-sagome.md`. Le creature fantastiche sono composte o disegnate per questo progetto
 - musica ed effetti sono generati dal browser mentre si gioca, senza file audio
 - il font è [Federo](https://fonts.google.com/specimen/Federo), con licenza SIL Open Font License 1.1 (testo in `comune/fonts/OFL-federo.txt`)
@@ -56,7 +56,7 @@ Risposte, preferenze e profilo restano solo nel browser (`localStorage`). Le imm
 
 ## Come si decide il risultato
 
-- **Cappello.** Ogni risposta aggiunge punti fissi a una o più case e vince il totale più alto. A pari merito vale l'ordine Grifondoro, Tassorosso, Corvonero, Serpeverde. Di casuale c'è solo l'ordine delle domande, che non cambia il risultato.
+- **Cappello.** Ogni risposta aggiunge punti fissi a una o più case e vince il totale più alto. A pari merito vale l'ordine Grifondoro, Tassofrasso, Corvonero, Serpeverde. Di casuale c'è solo l'ordine delle domande, che non cambia il risultato.
 - **Bacchetta.** Nessun punteggio: quattro tabelle fisse danno legno, nucleo, lunghezza e flessibilità.
 - **Patronus.** Le domande sono divise in gruppi e in ogni gruppo vince il tipo di risposta più scelto. I tipi vincenti, in fila, portano al patronus. Quando il percorso ne ha più di uno, si sceglie a caso. La versione breve fa una domanda per gruppo; la completa è quella di WizardMore e aggiunge gli ultimi due gruppi solo per i patronus rari; la completissima li chiede sempre.
 
@@ -89,7 +89,7 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `<quiz>/src/punteggio.js` | regole del risultato |
 | `<quiz>/src/scene.js` | le scene |
 | `<quiz>/src/guida.js` | le spiegazioni finali |
-| `<quiz>/src/icone.js` | icone di quel quiz (cappello e patronus) |
+| `patronus/src/icone.js` | immagini delle parole del patronus |
 | `patronus/src/bestiario.js` | la figura di ognuno dei 142 patronus |
 | `<quiz>/src/quiz.js` | titolo, apertura, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
@@ -97,6 +97,7 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `comune/profilo.js`, `cartolina.js` | profilo, pannelli e immagini da condividere |
 | `comune/forbici.js`, `icone.js`, `ombre.js`, `sagome.js` | figure ritagliate, icone e animali |
 | `comune/palco.js`, `motore.js`, `tinte.js`, `suono.js` | luce, animazioni, colori, musica ed effetti |
+| `comune/oggetti.js` | figure d'ombra delle risposte, per le carte e per le scene |
 | `comune/lingua.js`, `quote.js` | lingua e percentuali |
 | `docs/` | piano, analisi, crediti delle sagome e le tre proposte grafiche iniziali (è stata scelta la C) |
 | `strumenti/` | controlli automatici in Chrome e generatore delle tabelle |

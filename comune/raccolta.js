@@ -5,7 +5,7 @@
   const giri = [0, 1, 2].map(i => ({ d: 'M' + F.ricciolo(100, 96, 96, 1, i * 2.094, 70).slice(1), s: 3.5, luce: '#cfe6ff', f: .75 }));
   // Figure in un riquadro 200×200.
   const QUIZ = [
-    { id: 'cappello', chiave: 'teatro-del-cappello', tinta: 'oro', nome: { it: 'Il Cappello', en: 'The Hat' }, sotto: { it: '28 domande, quattro case', en: '28 questions, four houses' },
+    { id: 'cappello', chiave: 'teatro-del-cappello', tinta: 'oro', nome: { it: 'Il Cappello Parlante', en: 'The Sorting Hat' }, sotto: { it: '28 domande, quattro case', en: '28 questions, four houses' },
       figura: [{ t: 'translate(98 176) scale(.86)', d: F.CAPPELLO }, { t: 'translate(98 176) scale(.86)', d: F.PIEGHE, s: 2.500, luce: '#a5533f' }, { t: 'translate(98 176) scale(.86)', d: F.OCCHI + F.BOCCA, luce: '#ffd68a' }] },
     { id: 'bacchetta', chiave: 'wizard-quiz-bacchetta', tinta: 'petrolio', nome: { it: 'La Bacchetta', en: 'The Wand' }, sotto: { it: '7 domande, 38 legni', en: '7 questions, 38 woods' },
       figura: [...Disegno.forme({ colore: 'chiaro', impugnatura: 'intagliata', lunga: 372 }, 'translate(100 104) rotate(-42) scale(.56) translate(-186 0)'), { d: F.stella(178, 34, 24), luce: '#ffffff' }] },
@@ -15,7 +15,7 @@
   // Un quiz lasciato a metà si riprende dalla sua pagina: qui lo si ricorda soltanto.
   const aMeta = q => { try { const s = JSON.parse(localStorage.getItem(q.chiave)); return s?.n > 0 && s.n < s.ordine.length ? s.n + 1 : 0; } catch { return 0; } };
 
-  $('sipario').innerHTML = Sipario.svg(caso);
+  $('sipario').innerHTML = Sipario.svg(caso); $('anno').textContent = new Date().getFullYear();
   const carte = QUIZ.map((q, i) => {
     const c = TINTE[q.tinta].map(rgb), notte = q.tinta === 'patrono', scuro = notte ? c[0] : c[5]; let terra = misto(c[0], scuro, .3); const testo = notte ? c[5] : c[2]; while (contrasto(terra, testo) < 6) terra = misto(terra, scuro, .12);
     const a = document.createElement('a'); a.className = 'finestra locandina'; a.href = `${q.id}/index.html`; a._c = c;
@@ -33,14 +33,14 @@
   }
   function scrivi() {
     $('locandine').setAttribute('aria-label', t({ it: 'Scegli un quiz', en: 'Choose a quiz' }));
-    $('credito').textContent = t({ it: 'Domande e punteggi dai quiz di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from WizardMore quizzes. A fan project, not official.' });
-    carte.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q); a.querySelector('strong').textContent = t(q.nome); const r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('small').textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume at question ${n}` }) : r ? `${t(p.tuo)}: ${t(r.nome)}` : t(q.sotto); });
+    $('credito').textContent = t({ it: 'Domande e punteggi dai quiz di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from WizardMore quizzes. An unofficial fan project.' });
+    carte.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q); a.querySelector('strong').textContent = t(q.nome); const r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('small').textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }) : r ? `${t(p.tuo)}: ${t(r.nome)}` : t(q.sotto); });
     const fatti = Profilo.fatti(), b = $('profilo'); b.firstElementChild.textContent = t({ it: 'Il tuo profilo', en: 'Your profile' }); b.lastElementChild.textContent = t({ it: `${fatti} di 3`, en: `${fatti} of 3` });
     dipingi();
   }
   $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
-  Lingua.pulsante($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', scrivi); document.fonts?.ready.then(dipingi);
+  Lingua.selettore($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', scrivi); document.fonts?.ready.then(dipingi);
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(dipingi, 60); });
-  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') $('lingua').click(); else if (!Pannello.aperto) carte[+e.key - 1]?.click(); });
+  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') Lingua.altra(); else if (!Pannello.aperto) carte[+e.key - 1]?.click(); });
   requestAnimationFrame(() => $('locandine').classList.add('viva'));
 })();

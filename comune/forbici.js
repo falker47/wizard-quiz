@@ -19,7 +19,7 @@
     ramo(x, y, -Math.PI / 2 + piega * .25, h * .27, h * .026, 6);
     return d + `M${f1(x - h * .07)} ${y + 6}Q${f1(x - h * .02)} ${f1(y - h * .02)} ${f1(x - h * .022)} ${f1(y - h * .08)}H${f1(x + h * .022)}Q${f1(x + h * .02)} ${f1(y - h * .02)} ${f1(x + h * .08)} ${y + 6}Z`;
   }
-  const abete = (x, y, h, seme) => { const r = caso(seme), n = 7; let s = '', q = ''; for (let i = 0; i < n; i++) { const a = h * (1 - i * .125), w = h * (.05 + i * .038) * (1 + r() * .25), w2 = h * (.05 + i * .038) * (1 + r() * .25); s += `L${f1(x - w)} ${f1(y - a + h * .15)}L${f1(x - w * .5)} ${f1(y - a + h * .125)}`; q = `L${f1(x + w2 * .5)} ${f1(y - a + h * .125)}L${f1(x + w2)} ${f1(y - a + h * .15)}` + q; } return `M${x} ${f1(y - h)}${s}L${f1(x - h * .02)} ${y}h${f1(h * .04)}${q}Z`; };
+  const abete = (x, y, h, seme) => { const r = caso(seme), n = 7; let s = '', q = ''; for (let i = 0; i < n; i++) { const a = h * (1 - i * .125), w = h * (.05 + i * .038) * (1 + r() * .25), w2 = h * (.05 + i * .038) * (1 + r() * .25); s += `L${f1(x + w)} ${f1(y - a + h * .15)}L${f1(x + w * .5)} ${f1(y - a + h * .125)}`; q = `L${f1(x - w2 * .5)} ${f1(y - a + h * .125)}L${f1(x - w2)} ${f1(y - a + h * .15)}` + q; } return `M${x} ${f1(y - h)}${s}L${f1(x + h * .02)} ${y}h${f1(-h * .04)}${q}Z`; };
   const colle = (y, a, seme, passo = 100) => { const r = caso(seme); let d = `M-3400 2600V${y}H-900`, px = -900, py = y; for (let x = -900 + passo; x <= 1900; x += passo) { const ny = y + (r() - .5) * a; d += `Q${px + passo / 2} ${f1(py + (r() - .5) * a * .5)} ${x} ${f1(ny)}`; px = x; py = ny; } return d + 'H4400V2600Z'; };
   const erba = (y, seme, h = 26, da = -900, a = 1900) => { const r = caso(seme); let d = ''; for (let x = da; x < a; x += 6 + r() * 11) { const l = h * (.4 + r()), k = (r() - .5) * l * .9; d += `M${f1(x - 2)} ${y + 8}Q${f1(x + k * .2)} ${f1(y - l * .5)} ${f1(x + k)} ${f1(y - l)}Q${f1(x + k * .2 + 3)} ${f1(y - l * .4)} ${f1(x + 3)} ${y + 8}Z`; } return d; };
   const terra = (y, seme, h = 22) => ({ d: colle(y, 8, seme) + erba(y - 2, seme + 1, h) }), piano = y => ({ d: `M-3400 ${y}H4400V2600H-3400Z` });
@@ -61,9 +61,6 @@
     G(x, y, s, verso, 'M-92-300Q-30-268 0-300Q30-268 92-300M-26-226q26 20 52 0', { s: 7, v: .74 }), G(x, y, s, verso, 'M0 -560l-16 1-11 3-9 4-8 6-6 8-8 12-2 10-1 15-1 3-2 2-3 0-5-3-15-12-9-5-6 0-6 3-3 4-1 6 2 13 6 12 8 5 21 9 5 5 4 19 8 17 6 8 9 6 13 5 15 3 15 1 15-1 15-3 13-5 9-6 6-8 8-17 4-19 5-5 21-9 8-5 6-12 2-13-1-6-3-4-6-3-6 0-9 5-15 12-5 3-3 0-2-2-1-3-1-15-2-10-8-12-6-8-8-6-9-4-11-3z', { v: .84 }), G(x, y, s, verso, 'M-10 -492l-8 11-7 15-1 7 1 8 7 6 12 4 12 0 12-4 7-6 1-8-1-7-7-15-8-11-6-3-8 0z', { v: .62 }),
     G(x, y, s, verso, 'M-44-506L-14-492L-18-484Q-36-484-44-506ZM44-506L14-492L18-484Q36-484 44-506Z', { luce: '#ffd98a', vivo: 1 }), G(x, y, s, verso, 'M-38-428Q0-444 38-428L34-420Q0-432-34-420Z'), G(x, y, s, verso, 'M-30-426l7-20l7 18zM30-426l-7-20l-7 18z', { luce: '#ffe9c0' }),
     G(x, y, s, verso, 'M-136 -196l6-1 9 1 34 12 13 4 14 2 32 2 37 0 36-1 29-3 49-16 9-1 6 1 4 4 1 7 0 8-11 46-6 19-7 18-7 10-3 0-3-4-8-19-3-4-3-1-3 3-4 7-11 27-4 6-4 3-4-1-4-5-13-22-5-5-4-1-4 3-5 7-12 29-5 6-4 3-4-2-5-7-14-27-5-7-4-3-4 2-5 5-13 22-4 5-4 2-4-3-4-6-12-27-4-7-4-3-4 1-4 5-13 20-3 4-4 0-3-4-7-16-17-70-2-18 1-6z', { luce: '#a8703c' }), G(x, y, s, verso, 'M-90-168l10 46M-40-160l4 50M30-160l-2 52M84-166l-8 50', { s: 5, v: .8 })];
-  const centauro = (x, y, s, verso = 1) => [
-    G(x, y, s, verso, 'M-128 0l4-12l14-64C-122-100-126-122-118-138C-134-120-142-90-136-50C-160-80-160-130-128-156C-100-170-40-164 4-160C6-190 4-214 14-232C24-244 34-250 42-252C34-262 34-280 44-288C54-296 70-292 74-280C76-272 80-268 82-264L76-261C76-254 72-248 64-248C82-240 92-226 92-210L140-222L142-214L90-196C84-204 80-210 76-212C78-190 78-170 70-150C74-130 70-112 60-98L84-56L70 0H54L64-54L30-94C24-92 20-90 14-90L20-44L10 0H-6L2-46L-10-92C-40-86-66-88-84-96L-92-60L-104-10V0Z'),
-    G(x, y, s, verso, 'M118-292Q178-218 118-140', { s: 7 }), G(x, y, s, verso, 'M118-292L70-212L118-140M60-214L176-218', { s: 2.5 })];
   const volante = (x, y, s, giro = 0, altro) => { const t = `translate(${x} ${y}) rotate(${giro}) scale(${s})`; return [{ t, s: 7, d: 'M-84 22L128-16', ...altro }, { t, d: 'M-78 14C-110 4-150 14-196 52C-150 60-104 52-74 30ZM-44 14C-42-16-22-46 8-60C4-66 2-72 4-78L-12-74C-8-82-2-86 2-88C0-104-10-116-28-122C-8-128 14-118 20-94C28-96 34-96 40-94L26-86C30-82 32-78 34-74L30-71C30-65 26-61 20-61C34-54 46-34 60-10L52-2L26-24C22-10 14 2 2 12C14 22 28 30 40 40L56 36L54 44L36 52C18 44-8 30-22 18ZM4-58C-40-60-84-50-126-18C-92-24-56-16-34 8Z', ...altro }]; };
 
   // ---- Lumi e oggetti ----
@@ -75,7 +72,7 @@
     if (t) q.push({ d: t, t: T, s: 3, ...altro, ...v }); if (c && taglio) q.push({ d: c, t: T, s: 2.2, luce: taglio, voce }); return q;
   }
   // Un disco di luce con dentro una sagoma, legato a una risposta.
-  const disco = (nome, x, y, r, c, voce, s = r / 34) => [{ d: tondo(x, y, r), luce: c[0], f: .8, voce }, { d: tondo(x, y, r * .8), luce: c[1], voce }, ...posa(nome, x, y, s, { taglio: c[1], voce })];
+  const disco = (nome, x, y, r, c, voce, s = r / 34) => [{ d: tondo(x, y, r), luce: c[0], f: .8, voce }, { d: tondo(x, y, r * .8), luce: c[1], voce }, ...(window.Oggetti?.esiste(nome) ? Oggetti.posa(nome, x, y + r * .8, r * 1.62, voce) : posa(nome, x, y, s, { taglio: c[1], voce }))];
 
   // ---- Animali: una sagoma in rilievo, come tre fogli di carta sovrapposti ----
   // toni: [orlo, medio, chiaro, segno, occhio], colori accesi oppure numeri (quanto buio). Le misure dei manti sono quelle della sagoma.
@@ -101,16 +98,10 @@
   }
   // Solo l'ombra di una sagoma, con gli occhi accesi: per gli animali piccoli o lontani.
   const ombraDi = (nome, x, y, alto, { verso = 1, occhi, voce, ...altro } = {}) => { const S = Sagome[nome], k = alto / S.h, t = `translate(${x} ${y}) scale(${(k * verso).toFixed(4)} ${k.toFixed(4)}) translate(${f1(-S.w / 2)} ${-S.h})`; return [{ d: S.d, t, ...altro }, ...(occhi && S.o ? [{ d: S.o.map(([a, b, r = 15]) => tondo(a, b, f1(r * 1.25))).join(''), t, luce: occhi, voce, vivo: 1 }] : [])]; };
-  // La stessa sagoma ridotta a icona 48×48: solo contorno, con gli occhi ritagliati.
-  function sagomina(nome, { verso = 1, lato = 46, occhi = true } = {}) {
-    const S = Sagome[nome], k = lato / Math.max(S.w, S.h), ox = 24 - S.w * k / 2 * verso, oy = 24 + S.h * k / 2 - S.h * k; let d = '';
-    for (const s of S.d.split('M').filter(Boolean)) { const n = s.match(/-?\d+/g).map(Number); let x = n[0], y = n[1]; const P = [[x, y]]; for (let i = 2; i < n.length; i += 2) P.push([x += n[i], y += n[i + 1]]); d += 'M' + P.map(([u, v]) => `${f1(ox + u * k * verso)} ${f1(oy + v * k)}`).join('L') + 'Z'; }
-    return d + (occhi ? (S.o || []).map(([u, v, r = 15]) => tondo(ox + u * k * verso, oy + v * k, f1(Math.max(1, r * k * 1.15)))).join('') : '');
-  }
 
   // Il Cappello: tesa a y 0, punta a y -190.
   const CAPPELLO = 'M-102 4C-96-14-66-22-52-25C-49-58-43-90-27-121C-15-149 6-172 35-187C53-195 67-187 74-170C62-177 52-174 46-163C36-146 37-126 41-102C47-74 50-48 54-25C70-21 98-14 104 5C74 21 42 25 0 25C-42 25-78 21-102 4Z';
   const OCCHI = 'M-33-70Q-21-85-5-73Q-17-64-33-70ZM11-73Q25-85 37-69Q23-63 11-73Z', BOCCA = 'M-40-36Q-22-30-2-29Q18-29 39-38Q24-14-2-13Q-26-14-40-36Z', PIEGHE = 'M-36-88Q-20-98-4-88M12-88Q26-98 40-86M-30-104Q0-116 30-108M-6-140Q8-150 26-146';
 
-  window.Forbici = { caso, f1, foglia, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, G, ragazzo, bimbo, maga, seduto, professore, signore, troll, centauro, volante, candela, lampione, posa, disco, bestia, ombraDi, sagomina, ARGENTO, ARGENTO_SCURO, ARGENTO_CANDIDO, ARGENTO_PEZZATO, ARGENTO_GRIGIO, CAPPELLO, OCCHI, BOCCA, PIEGHE };
+  window.Forbici = { caso, f1, foglia, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, G, ragazzo, bimbo, maga, seduto, professore, signore, troll, volante, candela, lampione, posa, disco, bestia, ombraDi, ARGENTO, ARGENTO_SCURO, ARGENTO_CANDIDO, ARGENTO_PEZZATO, ARGENTO_GRIGIO, CAPPELLO, OCCHI, BOCCA, PIEGHE };
 })();

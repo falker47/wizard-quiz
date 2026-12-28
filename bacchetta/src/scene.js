@@ -5,6 +5,8 @@
   const tinta = (id, i) => TINTE[Dati.DOMANDE.find(d => d.id === id).risposte[i].c], archi = (xs, y, w, h) => xs.map(x => arco(x, y, w, h)).join('');
   // Le risposte come lumi disposti ad arco, ognuna con la sua sagoma.
   const lumi = (id, cx, cy, rx, ry, r, da, a) => { const R = Dati.DOMANDE.find(d => d.id === id).risposte, n = R.length; return R.flatMap((v, i) => { const t = Math.PI * (da + (a - da) * i / (n - 1)); return disco(v.k, f1(cx + Math.cos(t) * rx), f1(cy + Math.sin(t) * ry), r, [tinta(id, i)[3], tinta(id, i)[1]], i, r / 36); }); };
+  // Le risposte come lumi in punti scelti a mano, fuori dai comandi in alto.
+  const posti = (id, r, punti) => Dati.DOMANDE.find(d => d.id === id).risposte.flatMap((v, i) => disco(v.k, ...punti[i], r, [tinta(id, i)[3], tinta(id, i)[1]], i));
   // L'occhio: l'iride è una sola e prende intera il colore della risposta indicata. Ogni riga: [orlo, fondo, chiaro, corona].
   const IRIDI = [['#1d100b', '#4a2c1e', '#6d4530', '#8a5a3c'], ['#3b1d0e', '#8a4f2b', '#b9764a', '#d99a63'], ['#46330f', '#a5803a', '#8fa34e', '#d9a441'], ['#123c66', '#4a9bd8', '#8ccbf2', '#d8f0ff'], ['#2b3f58', '#7f9cba', '#b4cadd', '#e4edf5'], ['#0d4048', '#2f9a9c', '#74cdbf', '#e2dc90'], ['#1f3d15', '#5a9b3f', '#97c767', '#e3c65a'], ['#363c44', '#8b96a1', '#bcc5cd', '#edf1f3'], ['#33154f', '#9450b8', '#e08fc9', '#ffd36b']];
   const strato = j => ({ luce: ['#5c5148', '#cfc4b0', '#e6dcc9', '#f6eedd'][j], tinte: IRIDI.map(c => c[j]) });
@@ -21,19 +23,19 @@
       { z: .3, p: [250, 500, 750].map((x, i) => ({ d: arco(x, 860, 206, 580), luce: tinta('height', i)[1], voce: i, f: .92 })) },
       { z: .4, p: [{ d: parete(archi([250, 500, 750], 860, 206, 580)), v: .72, buco: 1 }, { d: [372, 628].map(x => rett(x - 7, 300, 14, 560) + Array.from({ length: 13 }, (_, i) => rett(x - (i % 2 ? 16 : 24), 330 + i * 42, i % 2 ? 32 : 48, 5)).join('')).join('') }] },
       { z: .8, p: [piano(868), ragazzo(250, 872, 2.5), bimbo(500, 872, 1.75), maga(750, 872, 3.6, -1)] }] },
-    eyes: { q: [176, 890, 800], sole: [500, 480, .12], p: () => { const dentro = { d: BULBO }; return [
+    eyes: { q: [205, 890, 800], sole: [490, 552, .12], p: () => { const t = 'translate(490 552) scale(.84) translate(-500 -484)', dentro = { d: BULBO, t }; return [
       { z: .1, p: [{ d: 'M168 330C262 222 392 190 520 196C640 202 752 244 838 330C740 268 634 244 514 240C392 236 268 262 168 330Z', v: .7 }] },
       { z: .2, p: [{ d: ciglia }, { d: 'M104 508C206 344 356 278 500 278S800 340 896 494C806 646 654 698 500 698S198 644 104 508Z' }, { d: BULBO, luce: '#fff8ea' }, { d: 'M150 500C172 470 196 446 222 426C236 470 230 522 206 550C184 536 166 520 150 500Z', luce: '#f0a08c', f: .75, ritaglio: dentro }] },
       { z: .24, p: [{ d: tondo(500, 484, 168), ...strato(0) }, { d: tondo(500, 484, 154), ...strato(1) }, { d: corolla(500, 484, 96, 46, 44, 4), ...strato(2) }, { d: raggi(500, 484, 64, 150, 62, -Math.PI, Math.PI, .012), ...strato(0), f: .3 }, { d: raggi(500, 484, 70, 138, 38, -Math.PI, Math.PI, .01), ...strato(3), f: .5 }, { d: corolla(500, 484, 68, 30, 20, 9), ...strato(3) }, { d: tondo(500, 484, 64) },
         { d: 'M150 500C236 372 372 318 500 318S764 372 850 494C764 412 636 366 500 366S236 416 150 500Z', f: .3 }, { d: 'M536 404q34-8 48 26q6 30-22 40q-34 6-44-24q-6-32 18-42z', luce: '#ffffff', f: .95 }, { d: tondo(444, 546, 13), luce: '#ffffff', f: .8 }].map(p => ({ ...p, ritaglio: dentro })) },
-      { z: .85, p: [terra(872, 221, 22), ragazzo(500, 876, 1.2)] }]; } },
+      { z: .85, p: [terra(872, 221, 22), ragazzo(500, 876, 1.2)] }].map((f, i) => i < 3 ? { ...f, p: f.p.map(p => ({ ...p, t })) } : f); } },
     birth: { q: [215, 890, 680], sole: [500, 470, .13], p: () => [
       { z: .1, p: [{ d: parete(archi([110, 890], 800, 220, 560)), v: .4, buco: 1 }] },
       { z: .3, p: [{ d: `M236 262H764V790H236Z${rett(330, 238, 16, 60)}${rett(654, 238, 16, 60)}` }, { d: rett(256, 330, 488, 440), luce: '#fff3d6' }, ...[0, 1].map(i => ({ d: Array.from({ length: 31 }, (_, k) => k).filter(k => (k + 1) % 2 === i).map(k => rett(270 + k % 7 * 67, 344 + Math.floor(k / 7) * 84, 58, 74)).join(''), luce: tinta('birth', i)[i ? 0 : 3], voce: i })), { d: stella(500, 296, 20) + stella(420, 296, 11) + stella(580, 296, 11), luce: '#ffd98a' }] },
       { z: .85, p: [piano(872), bimbo(500, 874, 1.75), ...candela(262, 870, 46, '#ffd98a'), ...candela(742, 870, 66, '#ffd98a')] }] },
     pride: { q: [215, 890, 800], sole: [500, 700, .1], p: () => [
       { z: .1, p: [{ d: colle(700, 60, 231) + [40, 130, 880, 970].map((x, i) => abete(x, 740, 250 - i * 14, i + 80)).join(''), v: .34 }] },
-      { z: .4, p: lumi('pride', 500, 652, 330, 340, 60, 1.03, 1.97) },
+      { z: .4, p: posti('pride', 72, [[182, 664], [242, 516], [352, 402], [494, 356], [634, 402], [716, 526], [812, 660]]) },
       { z: .6, p: [{ d: raggi(500, 700, 34, 150, 15, -Math.PI, 2 * Math.PI, .06), luce: '#fff3c4', f: .85, vivo: 1 }] },
       { z: .85, p: [terra(872, 233, 24), maga(500, 876, 1.95)] }] },
     road: { q: [235, 890, 790], sole: [500, 470, .12], p: () => [
@@ -46,15 +48,15 @@
       { z: .85, p: [terra(860, 241, 20), ragazzo(500, 878, 1.15)] }] },
     fear: { q: [205, 890, 760], sole: [500, 400, .1], p: () => [
       { z: .1, p: [{ d: [-200, -80, 40, 160, 280, 400, 520, 640, 760, 880, 1000, 1120].map(x => rett(x, -300, 7, 1200)).join(''), v: .24 }] },
-      { z: .3, p: lumi('fear', 500, 640, 312, 330, 76, 1.04, 1.96) },
+      { z: .3, p: posti('fear', 86, [[204, 640], [306, 458], [488, 348], [672, 452], [796, 632]]) },
       { z: .5, p: [{ d: tondo(452, 640, 11) + tondo(468, 604, 16), luce: '#fff3d6', f: .8 }] },
       { z: .7, p: [{ d: 'M270 880V650c0-26 40-26 40 0v84H760v-34c0-22 36-22 36 0V880H766V850H300V880zM310 752C390 704 500 720 580 742C650 712 716 720 760 748V804H310z' }, bimbo(402, 776, 1.7)] }, { z: .9, p: [piano(872)] }] },
     artefact: { q: [205, 890, 800], sole: [500, 690, .1], p: () => [
       { z: .1, p: [{ d: scaffale(-150, 230, [330, 460, 590, 720], 9, 5) + scaffale(920, 230, [330, 460, 590, 720], 9, 70), v: .5 }, { d: ali(500, 250, 20) + ali(560, 280, 13), v: .6 }] },
       { z: .3, p: [{ d: raggi(500, 730, 60, 520, 19, -Math.PI, Math.PI, .03), luce: '#fff3c4', f: .4, vivo: 1 }] },
-      { z: .4, p: lumi('artefact', 500, 650, 336, 342, 62, 1.03, 1.97) },
-      { z: .7, p: [{ d: 'M342 700L322 610Q500 560 678 610L658 700Z' }, { d: 'M356 700Q500 660 644 700V730H356Z', luce: '#fff3c4' }, { d: 'M330 722H670V872H330Z' }, { d: 'M330 762H670M404 722V872M596 722V872', s: 4, luce: '#c9a13c' }, { d: rett(482, 746, 36, 42), luce: '#ffd65c' }] },
-      { z: .85, p: [piano(870), ragazzo(238, 872, 1.6), ...candela(790, 870, 74, '#ffd98a')] }] },
+      { z: .4, p: [[206, 690], [246, 540], [356, 424], [500, 378], [644, 424], [754, 556], [794, 706]].flatMap(([x, y], i) => [{ d: tondo(x, y - 66, 84), luce: tinta('artefact', i)[1], f: .5, voce: i }, ...Oggetti.posa(['specchio', 'bottiglia', 'chiave', 'pugnale', 'rotolo', 'gemma', 'guanto'][i], x, y, 148, i)]) },
+      { z: .7, p: Oggetti.posa('baule', 500, 876, 330) },
+      { z: .85, p: [piano(872), ragazzo(262, 874, 1.35), bimbo(742, 874, 1.35)] }] },
   };
   window.Scene = { SCENE };
 })();

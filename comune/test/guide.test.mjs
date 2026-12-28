@@ -25,4 +25,6 @@ test('guida della bacchetta: ogni legno, nucleo, lunghezza e flessibilità', () 
 test('guida del patronus: tutti i 142, ognuno con il suo testo', () => {
   const { PATRONUS } = src('patronus', 'nomi'), Guida = src('patronus', 'guida'), nomi = Object.keys(PATRONUS); assert.equal(nomi.length, 142);
   const c = nomi.map(n => [n, Guida.di(n).capitoli]); for (const [n, x] of c) capitoli(x, n); diversi(c.map(([n, x]) => [n, x[0].testo]), 'animali'); diversi(c.map(([n, x]) => [n, x[1].testo]), 'che cosa dice di te');
+  // La frase dell'esito e del quadretto è l'inizio della spiegazione: chi apre i dettagli ritrova le stesse parole.
+  for (const [n, x] of c) { const f = Guida.frase(n); testo(f, 165, n + ' frase'); for (const l of LINGUE) assert.ok(x[1].testo[l].startsWith(f[l]), `${n} ${l}: ${f[l]}`); } diversi(nomi.map(n => [n, Guida.frase(n)]), 'frasi');
 });

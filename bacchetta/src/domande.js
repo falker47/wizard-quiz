@@ -3,47 +3,47 @@
 (function (radice) {
   const D = (id, [it, en], risposte) => ({ id, testo: { it, en }, risposte: risposte.map(([it, en, k, c]) => ({ t: { it, en }, k, c })) });
   const DOMANDE = [
-    D('height', ['Che statura hai?', 'How tall are you?'], [
+    D('height', ['Che statura hai per la tua età?', 'How tall are you for your age?'], [
       ['Media', 'Average', 'statura1', 'sabbia'],
       ['Bassa', 'Short', 'statura0', 'menta'],
       ['Alta', 'Tall', 'statura2', 'prugna']]),
     D('eyes', ['Di che colore hai gli occhi?', 'What colour are your eyes?'], [
-      ['Neri o castano scuro', 'Dark brown or black', 'occhio', 'ebano'],
-      ['Castani', 'Brown', 'occhio', 'terra'],
-      ['Nocciola', 'Hazel', 'occhio', 'tacere'],
-      ['Azzurri', 'Blue', 'occhio', 'cielo'],
-      ['Grigio-azzurri', 'Blue-grey', 'occhio', 'argento'],
-      ['Verde-azzurri', 'Blue-green', 'occhio', 'petrolio'],
-      ['Verdi', 'Green', 'occhio', 'viale'],
-      ['Grigi', 'Grey', 'occhio', 'pietra'],
-      ['Un altro colore', 'Another colour', 'occhio', 'viola']]),
-    D('birth', ['Il tuo giorno di nascita è un numero…', 'Was the day you were born an even or an odd number?'], [
+      ['Neri o castano scuro', 'Dark brown or black', 'occhio0', 'ebano'],
+      ['Castani', 'Brown', 'occhio1', 'terra'],
+      ['Nocciola', 'Hazel', 'occhio2', 'tacere'],
+      ['Azzurri', 'Blue', 'occhio3', 'cielo'],
+      ['Grigio-azzurri', 'Blue-grey', 'occhio4', 'argento'],
+      ['Verde-azzurri', 'Blue-green', 'occhio5', 'petrolio'],
+      ['Verdi', 'Green', 'occhio6', 'viale'],
+      ['Grigi', 'Grey', 'occhio7', 'pietra'],
+      ['Un altro colore', 'Another colour', 'occhio8', 'viola']]),
+    D('birth', ['Il tuo compleanno cade in un giorno pari o dispari?', 'Were you born on an even or an odd day of the month?'], [
       ['Pari', 'Even', 'pari', 'indaco'],
       ['Dispari', 'Odd', 'dispari', 'corallo']]),
     D('pride', ['Qual è la tua qualità migliore?', 'Which of your qualities are you proudest of?'], [
       ['Gentilezza', 'Kindness', 'cuore', 'rosa'],
       ['Ottimismo', 'Optimism', 'sole', 'oro'],
-      ['Determinazione', 'Determination', 'arcofreccia', 'corallo'],
+      ['Determinazione', 'Determination', 'bersaglio', 'corallo'],
       ['Resilienza', 'Resilience', 'scudo', 'oliva'],
-      ['Immaginazione', 'Imagination', 'veliero', 'menta'],
+      ['Immaginazione', 'Imagination', 'nave-nuvole', 'menta'],
       ['Intelligenza', 'Intelligence', 'mente', 'indaco'],
-      ['Originalità', 'Originality', 'maschera', 'viola']]),
-    D('road', ['Un incrocio, e nessuno in vista. Da che parte vai?', 'A crossroads, and no one in sight. Which way do you go?'], [
+      ['Originalità', 'Originality', 'piumapavone', 'viola']]),
+    D('road', ['Arrivi a un incrocio e non c’è nessuno. Da che parte vai?', 'You’re alone at a crossroads. Which way do you go?'], [
       ['A sinistra, verso il mare', 'Left, towards the sea', 'mare', 'petrolio'],
       ['Dritto, verso la foresta', 'Straight on, towards the forest', 'foresta', 'bosco'],
       ['A destra, verso il castello', 'Right, towards the castle', 'castello', 'prugna']]),
-    D('fear', ['Che cosa ti fa più paura?', 'What frightens you most?'], [
+    D('fear', ['Che cosa ti fa più paura?', 'Which of these frightens you most?'], [
       ['Il fuoco', 'Fire', 'fuoco', 'corallo'],
-      ['Il buio', 'Darkness', 'pipistrello', 'notte'],
+      ['Il buio', 'Darkness', 'buio', 'notte'],
       ['La solitudine', 'Isolation', 'solo', 'pietra'],
-      ['Gli spazi stretti', 'Small spaces', 'serratura', 'terra'],
+      ['Gli spazi stretti', 'Small spaces', 'stretto', 'terra'],
       ['L’altezza', 'Heights', 'torre', 'cielo']]),
-    D('artefact', ['Un baule pieno di oggetti magici. Quale prendi?', 'A chest of magical objects. Which one do you take?'], [
+    D('artefact', ['Apri un baule pieno di oggetti magici. Quale prendi?', 'You open a chest full of magical objects. Which one do you take?'], [
       ['Lo specchio decorato', 'The ornate mirror', 'specchio', 'argento'],
-      ['La bottiglia impolverata', 'The dusty bottle', 'fiala', 'oliva'],
+      ['La bottiglia impolverata', 'The dusty bottle', 'bottiglia', 'oliva'],
       ['La chiave d’oro', 'The golden key', 'chiave', 'oro'],
-      ['Il pugnale d’argento', 'The silver dagger', 'spada', 'pietra'],
-      ['La pergamena arrotolata', 'The bound scroll', 'pergamena', 'sabbia'],
+      ['Il pugnale d’argento', 'The silver dagger', 'pugnale', 'pietra'],
+      ['La pergamena arrotolata', 'The bound scroll', 'rotolo', 'sabbia'],
       ['Il gioiello scintillante', 'The glittering jewel', 'gemma', 'viola'],
       ['Il guanto nero', 'The black glove', 'guanto', 'nero']]),
   ];

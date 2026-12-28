@@ -13,7 +13,7 @@
     return {
       inizio() { $('allievo').style.display = 'none'; $('scatola').style.display = ''; c.y = 330; c.giro = -38; },
       attesa() { $('allievo').style.display = ''; $('scatola').style.display = 'none'; c.y = -260; c.giro = -18; },
-      arriva: () => anima(-260, 268, 1700, y => c.y = y, { curva: E.va }),
+      arriva: () => anima(-260, 268, 1100, y => c.y = y, { curva: E.va }),
       passo(ora, parla) {
         const bersaglio = parla ? 1 + .8 * Math.abs(Math.sin(ora * 9.5) * Math.sin(ora * 4.3 + 1)) : .85; c.luce += (bersaglio - c.luce) * .3; const k = ridotto.matches ? 0 : 1;
         b.setAttribute('transform', `translate(300 ${(c.y + k * Math.sin(ora * 1.1) * 7).toFixed(1)}) rotate(${(c.giro + k * Math.sin(ora * .8) * 2).toFixed(2)})`); scintilla.setAttribute('transform', `rotate(${(k * ora * 14 % 360).toFixed(1)}) scale(${c.luce.toFixed(3)})`);
@@ -24,7 +24,7 @@
   window.Quiz = {
     id: 'bacchetta', chiave: 'wizard-quiz-bacchetta', lampade: 7,
     titolo: { it: ['La bottega', 'delle Bacchette'], en: ['The Wand', 'Shop'] },
-    credito: { it: 'Domande e tabelle da un quiz di WizardMore, riscritte per questo teatro. Progetto amatoriale, non ufficiale.', en: 'Questions and tables from a WizardMore quiz, reworded for this theatre. A fan project, not official.' },
+    credito: { it: 'Domande e tabelle da un quiz di WizardMore, con testi nuovi. Progetto amatoriale, non ufficiale.', en: 'Questions and result tables from a WizardMore quiz, with new wording. An unofficial fan project.' },
     domande: DOMANDE, mescola: () => DOMANDE.map(d => d.id), scena: d => Scene.SCENE[d.id],
     aria: date => ({ umori: [date.length, 0, 7 - date.length, 0], folla: .2 + .8 * date.length / 7 }),
     // Durante il quiz le percentuali non avrebbero senso: ogni risposta sceglie una casella, non accumula punti.
@@ -36,13 +36,11 @@
       return {
         id: e, nome: { it: legno, en: e.legno },
         frase: { it: `Con ${nucleo}, ${e.lunghezza} pollici, ${flessibile}.`, en: `${e.nucleo} core, ${e.lunghezza} inches, ${minuscolo(e.flessibilita)}.` },
-        nota: { it: `Rispondendo a caso, questa bacchetta esatta esce una volta su ${volte('it')}; questo legno ${Quote.nel(parte('it'))} dei casi.`, en: `Answering at random, this exact wand turns up once in ${volte('en')}; this wood ${parte('en')} of the time.` },
-        scena: Disegno.scena({ colore, impugnatura, pollici: pollici(e.lunghezza), tinta }), tinta, suono: 'bacchetta', guida: Guida.di(e), invito: { it: 'Conosci la tua bacchetta', en: 'Get to know your wand' },
+        nota: { it: `Rispondendo a caso, una bacchetta identica esce una volta su ${volte('it')}, e questo legno ${Quote.nel(parte('it'))} dei casi.`, en: `With random answers, this exact wand comes up once in ${volte('en')} tries, and this wood ${parte('en')} of the time.` },
+        scena: Disegno.scena({ colore, impugnatura, pollici: pollici(e.lunghezza), tinta }), tinta, suono: 'bacchetta', guida: Guida.di(e), invito: { it: 'Tutto sulla tua bacchetta', en: 'Read about your wand' },
         battute: [
-          { it: 'Sette risposte.\nNessuna era sbagliata.', en: 'Seven answers.\nNone of them was wrong.' },
-          { it: 'Qui non scegli tu.\nÈ lei che sceglie.', en: 'You don’t choose here.\nIt chooses you.' },
-          { it: 'In fondo alla bottega\nqualcosa si è mosso.', en: 'At the back of the shop\nsomething has stirred.' },
-          { it: 'Allunga la mano.', en: 'Hold out your hand.' },
+          { it: 'Vediamo quale bacchetta\nsceglie te…', en: 'Let’s see which wand\nchooses you…' },
+          { it: 'Eccola!', en: 'Here it is!' },
         ],
       };
     },

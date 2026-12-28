@@ -47,7 +47,13 @@ export async function pilota(piano, scrivi = console.log) {
       if (d.id) { attese.get(d.id)?.(d); attese.delete(d.id); }
       else if (d.method === 'Runtime.exceptionThrown') errori.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
     };
-    const cdp = (method, params = {}) => new Promise(r => { const n = ++id; attese.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+    // Se Chrome si chiude (di solito per poca memoria) le attese finiscono con un errore, invece di restare appese.
+    let chiuso = false;
+    const cdp = (method, params = {}) => new Promise((si, no) => {
+      if (chiuso) return no(new Error('Chrome si è chiuso'));
+      const n = ++id; attese.set(n, Object.assign(si, { no })); ws.send(JSON.stringify({ id: n, method, params }));
+    });
+    ws.onclose = () => { chiuso = true; for (const a of attese.values()) a.no(new Error('Chrome si è chiuso')); attese.clear(); };
     await cdp('Runtime.enable');
     await cdp('Page.enable');
     for (const v of piano.viste) {
@@ -75,7 +81,7 @@ export async function pilota(piano, scrivi = console.log) {
         }
       }
     }
-    await cdp('Browser.close');
+    await cdp('Browser.close').catch(() => { });
   } finally {
     try { ws?.close(); } catch { }
     chrome.kill();

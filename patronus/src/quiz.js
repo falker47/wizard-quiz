@@ -11,7 +11,7 @@
     const lume = $('lume'), vortice = $('vortice'), nucleo = $('nucleo'), c = { y: 262, s: 1, luce: 1 };
     return {
       inizio() { c.y = 262; c.s = 1; }, attesa() { c.y = -260; },
-      arriva: () => anima(-260, 262, 1700, y => c.y = y, { curva: E.va }),
+      arriva: () => anima(-260, 262, 1100, y => c.y = y, { curva: E.va }),
       passo(ora, parla) {
         const k = ridotto.matches ? 0 : 1, bersaglio = parla ? 1 + .35 * Math.abs(Math.sin(ora * 9.5) * Math.sin(ora * 4.3 + 1)) : 1; c.luce += (bersaglio - c.luce) * .3;
         lume.setAttribute('transform', `translate(${(300 + k * Math.sin(ora * .7) * 10).toFixed(1)} ${(c.y + k * Math.sin(ora * 1.1) * 8).toFixed(1)}) scale(${c.luce.toFixed(3)})`); vortice.setAttribute('transform', `rotate(${(k * ora * 24 % 360).toFixed(1)})`); nucleo.setAttribute('transform', `rotate(${(k * ora * -16 % 360).toFixed(1)})`);
@@ -22,12 +22,12 @@
   window.Quiz = {
     id: 'patronus', chiave: 'wizard-quiz-patronus', lampade: 27,
     titolo: { it: ['La radura', 'del Patronus'], en: ['The Patronus', 'Glade'] },
-    credito: { it: 'Parole e percorsi da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz, animal shapes from PhyloPic. A fan project, not official.' },
+    credito: { it: 'Parole e percorsi da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
     // La completissima fa anche le undici domande che di solito toccano a pochi: la regola è la stessa, quindi l'esito non cambia.
     versioni: [
-      { id: 'breve', nome: { it: 'Breve', en: 'Short' }, nota: { it: 'Da 5 parole', en: 'From 5 words' }, lampade: 5 },
-      { id: 'completa', nome: { it: 'Completa', en: 'Full' }, nota: { it: 'Da 27 parole', en: 'From 27 words' }, lampade: 27 },
-      { id: 'completissima', nome: { it: 'Completissima', en: 'Everything' }, nota: { it: 'Tutte e 38', en: 'All 38' }, lampade: 38 },
+      { id: 'breve', nome: { it: 'Breve', en: 'Short' }, nota: { it: 'Da 5 a 7 parole', en: '5 to 7 words' }, lampade: 5 },
+      { id: 'completa', nome: { it: 'Completa', en: 'Full' }, nota: { it: 'Da 27 a 38 parole', en: '27 to 38 words' }, lampade: 27 },
+      { id: 'completissima', nome: { it: 'Completissima', en: 'Every word' }, nota: { it: 'Tutte e 38', en: 'All 38' }, lampade: 38 },
     ],
     domande: DOMANDE, mescola: versione => Punteggio.inizio(versione), prosegui: (date, versione) => Punteggio.prosegui(date, versione), taglia: Punteggio.taglia, scena: Scene.scena,
     aria: date => ({ umori: [0, 0, 3, 1], folla: .2 + .8 * Math.min(1, date.length / 27) }),
@@ -36,16 +36,14 @@
     percentuali: { etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, posto: 64, valori: classifica, monta: el => Quote.strisce(el, 3) },
     figura: { svg, prepara },
     esito(date, versione) {
-      const n = Punteggio.esito(date, versione), p = PATRONUS[n], q = Punteggio.quote([], versione).find(([x]) => x === n)[1], raro = q < .003;
+      const n = Punteggio.esito(date, versione), p = PATRONUS[n], q = Punteggio.quote([], versione).find(([x]) => x === n)[1];
       return {
-        id: n, nome: p.nome, frase: p.frase, scena: Scene.rivela(n), guida: Guida.di(n), invito: { it: 'Leggi che cosa dice di te', en: 'Read what it says about you' }, tinta: 'patrono', terreno: Scene.TERRENO, suono: 'patronus',
-        nota: q < .001 ? { it: 'Rispondendo a caso, questo patronus esce in meno di un caso su mille.', en: 'Answering at random, this Patronus turns up less than once in a thousand.' }
-          : { it: `Rispondendo a caso, questo patronus esce ${Quote.nel(Quote.cifra(q, 'it'))} dei casi.`, en: `Answering at random, this Patronus turns up ${Quote.cifra(q, 'en')} of the time.` },
+        id: n, nome: p.nome, frase: Guida.frase(n), scena: Scene.rivela(n), guida: Guida.di(n), invito: { it: 'Tutto sul tuo Patronus', en: 'Read about your Patronus' }, tinta: 'patrono', terreno: Scene.TERRENO, suono: 'patronus',
+        nota: q < .001 ? { it: 'Rispondendo a caso, questo Patronus esce meno di una volta su mille.', en: 'With random answers, this Patronus comes up less than once in a thousand tries.' }
+          : { it: `Rispondendo a caso, questo Patronus esce ${Quote.nel(Quote.cifra(q, 'it'))} dei casi.`, en: `With random answers, this Patronus comes up ${Quote.cifra(q, 'en')} of the time.` },
         battute: [
-          { it: 'Hai risposto\nsenza pensare.', en: 'You answered\nwithout thinking.' },
-          { it: 'Meglio così: la luce\nnon ama i ragionamenti.', en: 'Good. Light does not care\nfor reasoning.' },
-          raro ? { it: 'È uno di quelli rari.\nPiano, adesso.', en: 'This is one of the rare ones.\nGently, now.' } : { it: 'Adesso pensa\na qualcosa di felice.', en: 'Now think of\nsomething happy.' },
-          { it: 'Eccolo.', en: 'Here it comes.' },
+          { it: 'Pensa a un ricordo felice.', en: 'Think of a happy memory.' },
+          { it: 'Expecto Patronum!', en: 'Expecto Patronum!' },
         ],
       };
     },

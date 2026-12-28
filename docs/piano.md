@@ -9,6 +9,7 @@ Aggiornato il 28/12/2026.
 - Una modalità facoltativa che mostra come si distribuiscono le percentuali mentre si risponde. Vale per case e patronus; per la bacchetta solo se ha senso.
 - Immagini di qualità più alta. Lo stile, la tipografia e l'interazione del cappello gli piacciono così come sono.
 - Dopo la prova dell'MVP (28/12/2026): animali e dettagli disegnati meglio, l'occhio della bacchetta che cambia colore per intero, il patronus senza domande scritte e con immagini su misura, tutti gli animali visibili, la scelta della lunghezza, testi rivisti nel loro contesto, un'uscita durante il quiz, spiegazioni finali, quadretto da condividere e profilo locale.
+- Dopo la seconda prova (28/12/2026): Tassofrasso, lingua con le due scelte in vista, animali del patronus solo alla fine, frase dell'esito coerente con la spiegazione, finale più rapido con battute semplici, oggetti e creature da scegliere disegnati bene ma sempre come ombre, una scena per ogni specie di animale, testi inglesi controllati e poi adattati in italiano, il suo footer.
 
 ## Decisioni
 
@@ -16,6 +17,10 @@ Aggiornato il 28/12/2026.
 |---|---|
 | Direzione grafica | C, teatro d'ombre (`docs/direzioni/`), con le risposte in riquadri grandi, di norma 2×2 |
 | Immagini | vettoriali, disegnate e composte nel codice. Animali da sagome libere di PhyloPic, scaricate con il sì di Maurizio (`docs/crediti-sagome.md`) |
+| Figure delle risposte | sagome d'ombra dettagliate, con intagli di luce e carta a mezzo tono, le stesse sulla carta e nella scena (`comune/oggetti.js`). La versione a colori è stata scartata da Maurizio: faceva perdere il teatro d'ombre. Nel patronus sono a un tono solo, senza animali |
+| Case in italiano | Grifondoro, Corvonero, Tassofrasso, Serpeverde: Tassofrasso l'ha chiesto Maurizio |
+| Frase dell'esito | nel patronus è l'inizio della spiegazione «Che cosa dice di te», così esito, quadretto e dettagli dicono la stessa cosa |
+| Finale | circa 7 secondi, due battute brevi e la figura |
 | Nome e sito | Wizard Quiz, repository pubblica con GitHub Pages dal 28/12/2026 |
 | Patronus, gruppi 6 e 7 | si chiedono tutte le loro domande (6 e 5) con la stessa regola dei primi cinque gruppi, così escono tutti i 142 patronus |
 | Bacchetta, percentuali | nessuna percentuale durante il quiz. A fine quiz la rarità della bacchetta ottenuta, dentro la modalità facoltativa |
@@ -32,9 +37,11 @@ Aggiornato il 28/12/2026.
 
 **Cappello.** Giocabile. 64 percorsi su 64 danno la stessa casa di WizardMore.
 
-**Bacchetta e patronus.** Giocabili, con la stessa regia del cappello. Stessi esiti di WizardMore su 200 percorsi della bacchetta e 38 prove del patronus. Ognuno dei 142 patronus ha la sua figura, e ogni domanda ha la sua scena con un animale d'argento diverso.
+**Bacchetta e patronus.** Giocabili, con la stessa regia del cappello. Stessi esiti di WizardMore su 200 percorsi della bacchetta e 38 prove del patronus. Ognuno dei 142 patronus ha la sua figura, e si vede solo alla fine: nelle domande c'è una spirale di luce che cresce di gruppo in gruppo.
 
 **Spiegazioni, quadretto e profilo.** Fatti il 28/12/2026. I fatti sugli animali, sui legni e sulla saga sono scritti a memoria: non sono stati confrontati con una fonte.
+
+**Collaudo da utente nuovo.** Fatto il 28/12/2026 sul computer: partite intere nelle due lingue, anche da tastiera, uscita e ripresa, quadretto e profilo. In alcune domande del cappello (troll, ponte, compiti copiati, difficoltà, vanità, babbano, strada) la scena non cambia quando si indica una risposta: si capisce solo dal cartoncino.
 
 **Da provare**, per tutti e tre: un telefono vero, l'ascolto dell'audio e la condivisione dalle app del telefono.
 
@@ -47,4 +54,4 @@ Il sito rifiuta le richieste automatiche: si legge da Chrome, con poche richiest
 ## Prossimi passi
 
 1. **Correzioni di Maurizio** su grafica, testi e spiegazioni, dopo averli provati sul sito.
-2. **Icone più deboli** del patronus: «a volte», «grigio», «brillare».
+2. **Icone più deboli** del patronus: «a volte», «grigio».

@@ -1,4 +1,4 @@
-// I fondali del patronus: sette luoghi di notte, uno per gruppo di domande, e a ogni domanda ci passa un animale d'argento diverso.
+// I fondali del patronus: sette luoghi di notte, uno per gruppo di domande, con una luce ancora senza forma che cresce strada facendo.
 // In fondo, la rivelazione: ogni patronus nel suo luogo, sciolto dalla punta della bacchetta. Le figure vengono da src/bestiario.js.
 (function () {
   const { caso, f1, albero, abete, colle, erba, terra, cespuglio, felci, fiamma, foglia, guglia, merli, casa, arco, tondo, ovale, rett, stella, raggi, ricciolo, ragazzo } = Forbici, LUME = '#f4fbff', ALONE = '#cfe6ff';
@@ -23,48 +23,48 @@
   const scia = ([a, b], [x, y], seme) => { const u = f1(a + (x - a) * .2), v = f1(y + (b - y) * .1 + 60), r = caso(seme); return [{ d: `M${a} ${b}C${u} ${v} ${f1(a + (x - a) * .5)} ${f1(b + 40)} ${x} ${y}`, s: 13, luce: ALONE, f: .22 }, { d: `M${a} ${b}C${u} ${v} ${f1(a + (x - a) * .5)} ${f1(b + 40)} ${x} ${y}`, s: 4, luce: LUME, f: .8, vivo: 1 }, { d: Array.from({ length: 9 }, () => { const t = r(); return stella(f1(a + (x - a) * t + (r() - .5) * 60), f1(b + (y - b) * t + (r() - .5) * 70), f1(3 + r() * 8)); }).join(''), luce: LUME, vivo: 1 }]; };
 
   // ---- Le domande ----
-  // posto = [x, piedi, largo, alto] dell'animale; mago = [x, piedi, scala]; dietro e davanti = i fogli fissi del luogo.
+  // posto = il centro della luce; mago = [x, piedi, scala]; dietro e davanti = i fogli fissi del luogo.
   const LUOGHI = [
     // 1. La radura.
-    { q: [215, 890, 720], sole: [560, 430, .1], posto: [600, 846, 430, 350], mago: [270, 876, 1.7],
+    { q: [215, 890, 720], sole: [560, 430, .1], posto: [610, 640], mago: [270, 876, 1.7],
       dietro: () => [{ z: .06, p: [...luna(676, 326, 50), astri(3, 26)] }, { z: .14, p: [{ d: selva(690, 301, [-160, -80, 10, 100, 190, 830, 900, 980, 1070, 1160], 240), v: .34 }] }, { z: .3, p: [{ d: selva(772, 311, [-120, -20, 80, 930, 1020, 1130], 330), v: .58 }] }, { z: .38, p: [{ d: albero(985, 1010, 560, 47, { chioma: .4, piega: .1 }), v: .8 }] }],
       davanti: () => [{ z: .82, p: [terra(872, 303, 26), { d: [[432, 876, 1], [456, 880, .7], [792, 878, 1.1], [820, 882, .7]].map(([x, y, s]) => `M${x - 5 * s} ${y}l${3 * s} ${-20 * s}h${4 * s}l${3 * s} ${20 * s}z`).join('') }, { d: [[432, 876, 1], [456, 880, .7], [792, 878, 1.1], [820, 882, .7]].map(([x, y, s]) => `M${x - 17 * s} ${y - 17 * s}q${17 * s} ${-28 * s} ${34 * s} 0z`).join(''), luce: ALONE, f: .8, vivo: 1 }] }, { z: 1, p: [{ d: albero(30, 1010, 660, 44, { chioma: .4, piega: -.1 }) }, lucciole(9, 16, 150, 860, 520, 850)] }] },
     // 2. Il lago.
-    { q: [225, 895, 720], sole: [600, 470, .11], posto: [608, 748, 420, 300], mago: [262, 846, 1.55],
+    { q: [225, 895, 720], sole: [600, 470, .11], posto: [610, 590], mago: [262, 846, 1.55],
       dietro: () => [{ z: .06, p: [...luna(420, 330, 44), astri(5, 24, 180, 480)] }, { z: .1, p: [{ d: vetta(180, 640, 300, 210, 3) + vetta(800, 640, 330, 250, 8) + vetta(500, 640, 260, 130, 5), v: .26 }, { d: cappuccio(180, 640, 300, 210) + cappuccio(800, 640, 330, 250), luce: ALONE, f: .7 }, { d: colle(655, 40, 322) + Array.from({ length: 16 }, (_, i) => abete(-80 + i * 76, 674, 70 + (i * 37) % 60, i + 330)).join(''), v: .48 }] },
         { z: .28, p: [{ d: 'M-3400 690H4400V2600H-3400Z', v: .68 }, { d: [0, 1, 2, 3, 4, 5].map(k => ovale(420, 706 + k * 22, 62 - k * 8, 4)).join(''), luce: LUME, f: .8, vivo: 1 }, { d: 'M120 740q40-9 80 0t80 0M700 706q40-9 80 0t80 0M90 800q40-9 80 0t80 0', s: 3.5, luce: ALONE, f: .4 }] }],
       davanti: () => [{ z: .5, p: [{ d: [[600, 752, 190, 11], [630, 774, 150, 9], [590, 796, 110, 7]].map(a => ovale(...a)).join(''), luce: ALONE, f: .5, vivo: 1 }, { d: 'M-3400 812Q300 800 500 816T1200 808T4400 812V2600H-3400Z', v: .84 }] }, { z: .8, p: [{ d: 'M-900 846H372v16H-900zM330 862h16v80h-16zM210 862h16v80h-16z' }] }, { z: 1, p: [{ d: canne(12, 26, 700, 1000, 910, 230) + canne(13, 12, 380, 520, 912, 90) + erba(898, 325, 26) + 'M-3400 896H4400V2600H-3400Z' }] }] },
-    // 3. Il folto: qualcosa si muove.
-    { q: [225, 890, 720], sole: [580, 480, .09], posto: [610, 836, 440, 340], mago: [262, 876, 1.6],
-      dietro: () => [{ z: .1, p: [{ d: selva(690, 331, [-60, 40, 130, 220, 320, 690, 790, 880, 970, 1060], 330), v: .34 }] }, { z: .28, p: [{ d: cespuglio(180, 860, 200, 330, 332) + cespuglio(880, 860, 200, 380, 334), v: .62 }, { d: [[196, 640], [880, 560]].map(([x, y]) => ovale(x - 15, y, 9, 7) + ovale(x + 15, y, 9, 7)).join(''), luce: LUME, vivo: 1 }] }],
+    // 3. Il folto.
+    { q: [225, 890, 720], sole: [580, 480, .09], posto: [600, 620], mago: [262, 876, 1.6],
+      dietro: () => [{ z: .1, p: [{ d: selva(690, 331, [-60, 40, 130, 220, 320, 690, 790, 880, 970, 1060], 330), v: .34 }] }, { z: .28, p: [{ d: cespuglio(180, 860, 200, 330, 332) + cespuglio(880, 860, 200, 380, 334), v: .62 }] }],
       davanti: () => [{ z: .6, p: [{ d: cespuglio(850, 890, 130, 130, 336) + cespuglio(420, 892, 90, 74, 339), v: .88 }] }, { z: .85, p: [terra(872, 337, 28)] }, { z: 1, p: [{ d: felci(120, 965, 200, -1.2) + felci(100, 965, 180, -1.9) + felci(900, 965, 230, -1.9) + felci(925, 965, 200, -1.2) + felci(910, 965, 190, -2.4) + colle(960, 22, 338) }, lucciole(19, 12, 180, 830, 380, 760)] }] },
     // 4. Il ramo.
-    { q: [215, 890, 700], sole: [620, 440, .12], posto: [604, 592, 330, 270], mago: [270, 872, 1.5],
+    { q: [215, 890, 700], sole: [620, 440, .12], posto: [600, 420], mago: [270, 872, 1.5],
       dietro: () => [{ z: .06, p: [...luna(352, 336, 46), astri(7, 24, 190, 520)] }, { z: .12, p: [{ d: colle(700, 80, 341), v: .28 }, { d: guglia(130, 650, 34, 76) + guglia(176, 616, 42, 92) + guglia(222, 660, 28, 60) + merli(110, 670, 130, 5), v: .36 }] }, { z: .3, p: [{ d: colle(790, 30, 342) + [60, 120, 400, 460].map((x, i) => abete(x, 800, 110 + i * 14, i + 71)).join(''), v: .56 }] }],
       davanti: () => [{ z: .6, p: [{ d: 'M900 2600C872 1200 880 820 846 640C836 588 838 520 860 430L900 200H990L960 2600ZM860 640C760 584 640 580 466 610C450 612 448 600 462 596C560 566 700 540 780 556C830 566 870 590 900 620ZM622 598C588 640 532 662 478 656C520 650 556 628 590 590ZM748 566C738 612 700 644 650 650C684 632 706 604 716 566Z' }, { d: tanti(17, 34, r => foglia(440 + r() * 480, 566 + r() * 60, 9 + r() * 9, 1.2 + (r() - .5) * 2)) + tanti(18, 60, r => foglia(760 + r() * 260, 190 + r() * 190, 12 + r() * 14, r() * 6.3)) }] }, { z: .85, p: [terra(866, 343, 26)] }] },
     // 5. La rupe e il cielo.
-    { q: [205, 890, 720], sole: [580, 450, .13], posto: [606, 640, 430, 330], mago: [250, 812, 1.45],
-      dietro: () => [{ z: .05, p: [astri(11, 46, 170, 700)] }, { z: .16, p: [{ d: nuvola(180, 420, .8) + nuvola(860, 360, .9) + nuvola(900, 640, 1.2), luce: ALONE, f: .3 }] }, { z: .24, p: [{ d: vetta(120, 860, 330, 200, 21) + vetta(900, 860, 360, 260, 22) + vetta(560, 880, 330, 130, 23), v: .4 }] }, { z: .34, p: [0, 1, 2].map(i => ({ d: 'M' + ricciolo(606, 480, 268, 1, i * 2.094, 80).slice(1), s: 7 - i * 1.5, luce: ALONE, f: .5, vivo: 1 })) }],
+    { q: [205, 890, 720], sole: [580, 450, .13], posto: [606, 490], mago: [250, 812, 1.45],
+      dietro: () => [{ z: .05, p: [astri(11, 46, 170, 700)] }, { z: .16, p: [{ d: nuvola(180, 420, .8) + nuvola(860, 360, .9) + nuvola(900, 640, 1.2), luce: ALONE, f: .3 }] }, { z: .24, p: [{ d: vetta(120, 860, 330, 200, 21) + vetta(900, 860, 360, 260, 22) + vetta(560, 880, 330, 130, 23), v: .4 }] }],
       davanti: () => [{ z: .7, p: [{ d: nuvola(640, 850, 1.3) + nuvola(880, 880, 1.2) + nuvola(470, 886, 1), luce: ALONE, f: .34 }, { d: 'M-900 2600V806H180C250 802 330 808 372 818C392 824 384 838 356 846C340 870 350 900 318 930C300 1000 310 1100 270 2600Z' + erba(810, 47, 20, -900, 360) }] }] },
     // 6. La neve.
-    { q: [215, 890, 710], sole: [580, 470, .1], posto: [604, 852, 410, 330], mago: [258, 876, 1.5],
+    { q: [215, 890, 710], sole: [580, 470, .1], posto: [600, 600], mago: [258, 876, 1.5],
       dietro: () => [{ z: .06, p: [astri(13, 26, 180, 480)] }, { z: .12, p: [{ d: vetta(240, 760, 380, 330, 31) + vetta(780, 760, 420, 410, 32), v: .24 }, { d: cappuccio(240, 760, 380, 330) + cappuccio(780, 760, 420, 410), luce: LUME, f: .9 }] }, { z: .3, p: [{ d: selva(780, 362, [-110, -20, 70, 150, 870, 950, 1040], 250), v: .52 }, { d: [70, 150, 870, 950].map((x, i) => `M${x - 26} ${700 - i * 8}q26-60 52 0q-14 12-26 0q-12 12-26 0z`).join(''), luce: LUME, f: .8 }] }],
       davanti: () => [{ z: .8, p: [{ d: colle(858, 14, 363), luce: '#e4eefb' }, { d: colle(896, 12, 364), luce: '#b9cdea', f: .9 }] }, { z: 1, p: [fiocchi(5, 90)] }] },
     // 7. La soglia.
-    { q: [205, 890, 720], sole: [540, 560, .14], posto: [548, 846, 360, 370], mago: [246, 876, 1.6],
+    { q: [205, 890, 720], sole: [540, 560, .14], posto: [548, 600], mago: [246, 876, 1.6],
       dietro: () => [{ z: .1, p: [{ d: colle(700, 60, 371) + guglia(90, 640, 44, 110) + guglia(910, 640, 44, 110) + guglia(960, 600, 54, 130), v: .34 }, astri(15, 24, 180, 480)] }, { z: .28, p: [{ d: raggi(548, 600, 150, 520, 27, -Math.PI, Math.PI, .022), luce: ALONE, f: .42, vivo: 1 }] },
         { z: .36, p: [{ d: arco(548, 866, 500, 640), v: .9 }, { d: arco(548, 866, 424, 572), luce: '#2b549e' }, { d: arco(548, 866, 350, 500), luce: '#3a6bb8' }, { d: arco(548, 866, 270, 420), luce: '#5389d2', vivo: 1 }, { d: Array.from({ length: 9 }, (_, i) => { const a = -2.75 + i * .295; return stella(f1(548 + Math.cos(a) * 229), f1(520 + Math.sin(a) * 236), 11); }).join(''), luce: ALONE, vivo: 1 }] }],
       davanti: () => [{ z: .7, p: [{ d: 'M330 868V846H766V868ZM296 890V866H800V890Z', v: .9 }] }, { z: .85, p: [terra(880, 373, 18)] }] },
   ];
-  // Chi passa a ogni domanda.
-  const OSPITI = { '1-1': 'Stag', '1-2': 'Fox', '1-3': 'Hedgehog', '1-4': 'Badger', '1-5': 'Wild Rabbit', '2-1': 'Otter', '2-2': 'White Swan', '2-3': 'Dolphin', '2-4': 'Heron', '2-5': 'Black Swan', '2-6': 'Salmon', '3-1': 'Wild Boar', '3-2': 'Wolf', '3-3': 'Wildcat', '3-4': 'Brown Bear', '3-5': 'Peacock', '4-1': 'Magpie', '4-2': 'Raven', '4-3': 'Eagle Owl', '4-4': 'Red Squirrel', '4-5': 'Scops Owl', '4-6': 'Robin',
-    '5-1': 'Swallow', '5-2': 'Eagle', '5-3': 'Albatross', '5-4': 'Hummingbird', '5-5': 'Granian Winged Horse', '6-1': 'Mountain Hare', '6-2': 'Lynx', '6-3': 'Snowy Owl', '6-4': 'Seal', '6-5': 'Stoat', '6-6': 'Polar Bear', '7-1': 'Thestral', '7-2': 'Doe', '7-3': 'Dragon', '7-4': 'Unicorn', '7-5': 'Hippogriff' };
+  // La luce che esce dalla bacchetta: tre volute attorno a un punto acceso. L'animale si vede solo alla fine.
+  const bagliore = (x, y, r, giro) => [{ d: tondo(x, y, f1(r * 1.12)), luce: ALONE, f: .1 }, { d: tondo(x, y, f1(r * .66)), luce: ALONE, f: .14 }, ...[0, 1, 2].map(i => ({ d: 'M' + ricciolo(x, y, r, 1, giro + i * 2.094, 80).slice(1), s: f1(r * (.075 - i * .017)), luce: i === 1 ? ALONE : LUME, f: .85 - i * .14, vivo: 1 })), { d: tondo(x, y, f1(r * .17)), luce: LUME }, { d: stella(x, y, f1(r * .34)), luce: '#ffffff', vivo: 1 },
+    { d: tanti(Math.round(giro * 100) + 7, 12, c => { const a = c() * 6.28, q = r * (.75 + c() * .6); return stella(f1(x + Math.cos(a) * q), f1(y + Math.sin(a) * q), f1(4 + c() * 8)); }), luce: LUME, vivo: 1 }];
   const pronte = new Map();
   // La luce va dove sta la risposta indicata: a sinistra, in mezzo, a destra.
   function scena(d) {
     if (!pronte.has(d.id)) {
-      const L = LUOGHI[d.gruppo], [x, y, largo, alto] = L.posto, n = d.risposte.length, [a, b, r] = L.sole;
-      pronte.set(d.id, { q: L.q, sole: L.sole, sfondo: d.gruppo, luci: d.risposte.map((_, i) => [n < 2 ? a : f1(270 + 460 * i / (n - 1)), n === 3 && i === 1 ? b - 50 : b, r]), p: () => [...L.dietro(), { z: .42, ospite: 1, p: [...scia(punta(...L.mago), [f1(x - largo * .3), f1(y - alto * .45)], d.gruppo * 7 + 5), ...Bestiario.patronus(OSPITI[d.id]).forma({ x, y, largo, alto })] }, ...L.davanti(), { z: .84, p: mago(...L.mago) }] });
+      const L = LUOGHI[d.gruppo], [x, y] = L.posto, r = 78 + d.gruppo * 20, giro = +d.id.split('-')[1] * .9, n = d.risposte.length, [a, b, raggio] = L.sole;
+      pronte.set(d.id, { q: L.q, sole: L.sole, sfondo: d.gruppo, luci: d.risposte.map((_, i) => [n < 2 ? a : f1(270 + 460 * i / (n - 1)), n === 3 && i === 1 ? b - 50 : b, raggio]), p: () => [...L.dietro(), { z: .42, ospite: 1, p: [...scia(punta(...L.mago), [f1(x - r * .8), f1(y + r * .5)], d.gruppo * 7 + 5), ...bagliore(x, y, r, giro)] }, ...L.davanti(), { z: .84, p: mago(...L.mago) }] });
     }
     return pronte.get(d.id);
   }
@@ -95,5 +95,5 @@
       { z: .3, cresce: PUNTA, p: [{ d: raggi(520, y - 250, 200, 440, 31, -Math.PI, 2 * Math.PI, .016), luce: ALONE, f: .16, vivo: 1 }, ...scia(PUNTA, [330, y - 150], 71), ...forma({ x: 520, y })] }, ...davanti,
       { z: .85, p: [{ ...terra(872, 170, 20), luce: TERRENO }, ...mago(...MAGO, { luce: TERRENO })] }] };
   }
-  window.Scene = { scena, rivela, TERRENO, OSPITI, AMBIENTI };
+  window.Scene = { scena, rivela, TERRENO, AMBIENTI };
 })();

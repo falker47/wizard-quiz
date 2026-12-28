@@ -16,7 +16,6 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 | cobra | *Ophiophagus hannah* | V. Deepak | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/7d7ef734-8a79-4dcf-ad8e-f2cbcd1bf43e) |
 | cinghiale | *Sus scrofa* | Gabriela Palomo-Munoz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/48d65919-38f6-4bd0-bb8a-57872900ed18) |
 | bufalo | *Syncerus caffer caffer* | Jan A. Venter, Herbert H. T. Prins, David A. Balfour & Rob Slotow (vectorized by T. Michael Keesey) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/414644c7-12c9-4ecd-b336-ac4f8f981b47) |
-| salamandra | *Salamandra salamandra* | Luca Leicht | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/9dbd1574-23da-4a0c-be17-679b0461ea91) |
 | rospo-schiena | *Bufo bufo* | Luca Leicht | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/c934ff38-4006-436f-93a2-3f8a78f42bf3) |
 | raganella-due | *Hyla arborea* | Luca Leicht | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/14cabf9a-8f66-47e5-a5f1-9692f65e3619) |
 
@@ -81,7 +80,6 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 | aquila | *Aquila chrysaetos* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/20f92e20-e65b-4efd-b40f-b3aa8fde6011) |
 | corvo | *Corvus corax* | Caleb M. Gordon | CC0 | [immagine](https://www.phylopic.org/images/73ae2599-c13c-45a9-811d-5c75ef7c8037) |
 | avvoltoio | *Gyps fulvus* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/609b0780-ac19-45a6-93e4-d50c0f7809ac) |
-| albatro | *Diomedea exulans* | Alexandre Vong | CC0 | [immagine](https://www.phylopic.org/images/d1e7e88d-20fb-4d4c-8a3e-b3417c392291) |
 | poiana | *Buteo buteo* | ChrBar | CC0 | [immagine](https://www.phylopic.org/images/ffc0b03a-9606-4d5a-9b2e-4eda2d63c85b) |
 | martin | *Alcedo atthis* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/75458c84-36a3-4182-879b-105b1ccbc849) |
 | rondine | *Hirundo rustica* | Matt Wilkins | CC0 | [immagine](https://www.phylopic.org/images/cf38be70-f0a8-4a47-b387-e797ec16c7c1) |
@@ -91,7 +89,6 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 | delfino | *Tursiops truncatus* | Amy Beauvois | CC0 | [immagine](https://www.phylopic.org/images/4ac248c2-da47-4c20-ad5a-30c45dc38fa0) |
 | lontra | *Lutra sumatrana* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/31412d3c-4661-4a83-8b3e-b8ace47eb455) |
 | squalo | *Carcharodon carcharias* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/36d54b94-35a6-4a66-a41e-b8f28534e70c) |
-| foca | *Phoca vitulina* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/1925a9aa-bf33-4270-824c-b8f781f8ec82) |
 | salmone | *Salmo salar* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/f6c6590d-8aa1-4d08-a25f-e6c90727c071) |
 | orca | *Orcinus orca* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/c8cbec13-a69c-40d8-836b-902a6b1defcf) |
 | scoiattolo-rosso | *Sciurus vulgaris* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/23c700c9-e695-404a-8d0c-146e1fc4bada) |
@@ -130,20 +127,6 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 
 ## Disegnate per questo progetto
 
-Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo.
+Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo.
 
-Le icone degli animali del cappello (`cappello/src/icone.js`) sono le stesse sagome in piccolo. Il troll, la moneta e tutte le altre figure sono disegnati da zero.
-
-## Icone delle parole del patronus
-
-In `patronus/src/icone.js`, tutte CC0:
-
-| Parola | Autore | Originale |
-|---|---|---|
-| prowl | Kai Caspar | [immagine](https://www.phylopic.org/images/a8be3867-83d4-4614-9fed-9bcd2546dd5b) |
-| advise | Ferran Sayol | [immagine](https://www.phylopic.org/images/4e35207e-a75a-4518-8eca-1d574eebfbb4) |
-| together, alone, safe | Anthony Caravaggi | [immagine](https://www.phylopic.org/images/b0d54194-4105-4694-b670-b693df1640cf) |
-| awake | Margot Michaud | [immagine](https://www.phylopic.org/images/17b7a839-9b29-4783-b381-4e5478202bc5) |
-| sleek | Amy Beauvois | [immagine](https://www.phylopic.org/images/4ac248c2-da47-4c20-ad5a-30c45dc38fa0) |
-| free | non indicato | [immagine](https://www.phylopic.org/images/a7c18cef-c5d8-4cf9-95b3-83c166ac8259) |
-| play | Margot Michaud | [immagine](https://www.phylopic.org/images/6f3ebbc6-be53-4216-b45b-946f7984669b) |
+Gli animali e le creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.

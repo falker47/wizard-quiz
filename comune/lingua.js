@@ -1,5 +1,5 @@
 // Lingua dell'app: italiano o inglese. Ogni testo è un oggetto { it, en }.
-// Si sceglie con il pulsante, vale per tutta la raccolta e resta solo in questo browser. ?lang=en la forza dall'indirizzo.
+// Si sceglie dalle due caselle, vale per tutta la raccolta e resta solo in questo browser. ?lang=en la forza dall'indirizzo.
 (function () {
   const CHIAVE = 'wizard-quiz-lingua', VALIDE = ['it', 'en'], ascolti = [];
   const chiesta = new URLSearchParams(location.search).get('lang');
@@ -13,11 +13,12 @@
     try { localStorage.setItem(CHIAVE, l); } catch { }
     ascolti.forEach(f => f());
   }
-  // Il pulsante mostra la lingua a cui si passa.
-  function pulsante(b) {
-    const scrivi = () => { const a = ora === 'it' ? 'en' : 'it'; b.textContent = a.toUpperCase(); b.lang = a; b.title = a === 'en' ? 'Switch to English' : 'Passa all’italiano'; b.setAttribute('aria-label', b.title); };
-    b.onclick = e => { e.stopPropagation(); cambia(ora === 'it' ? 'en' : 'it'); };
-    ascolti.push(scrivi); scrivi();
+  // Le due lingue una accanto all'altra: quella in uso è accesa.
+  function selettore(el) {
+    const caselle = VALIDE.map(l => { const b = document.createElement('button'); b.type = 'button'; b.lang = l; b.textContent = l.toUpperCase(); b.title = { it: 'Italiano', en: 'English' }[l]; b.setAttribute('aria-label', b.title); b.onclick = e => { e.stopPropagation(); cambia(l); }; return b; });
+    const scrivi = () => { el.setAttribute('aria-label', t({ it: 'Lingua', en: 'Language' })); caselle.forEach(b => b.setAttribute('aria-pressed', String(b.lang === ora))); };
+    el.classList.add('lingue'); el.setAttribute('role', 'group'); el.replaceChildren(...caselle); ascolti.push(scrivi); scrivi();
   }
-  window.Lingua = { get ora() { return ora; }, t, cambia, pulsante, alCambio: f => ascolti.push(f) };
+  const altra = () => cambia(ora === 'it' ? 'en' : 'it');
+  window.Lingua = { get ora() { return ora; }, t, cambia, altra, selettore, alCambio: f => ascolti.push(f) };
 })();

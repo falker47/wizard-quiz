@@ -2,6 +2,7 @@
 // niente scroll, niente testi tagliati, niente controlli fuori o coperti. Guarda anche il pannello: spiegazione, quadretto e profilo.
 // Uso: node strumenti/layout.mjs                        tutto (circa 15 minuti)
 //      node strumenti/layout.mjs patronus 390x664       solo le pagine e i formati indicati
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import { pilota } from './pilota.mjs';
 
@@ -48,7 +49,7 @@ function controlla(nome) {
     if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa');
     if (visibile($('quote'))) for (const li of [...$('quote').children].filter(visibile)) { const q = box(li), b = box(li.querySelector('b')); if (q.left < 0 || q.right > W || comandi.some(c => tocca(c, q))) no('percentuali coperte'); if (b.bottom > q.bottom + 1 || b.right > q.right + 1) no('percentuale tagliata'); }
   }
-  guarda(); $('lingua').click(); guarda();
+  guarda(); Lingua.altra(); guarda();
   return difetti.length ? 'DIFETTO ' + nome + ': ' + [...new Set(difetti)].join('; ') : undefined;
 }
 // Il pannello aperto: testata, linguette e tasti sempre in vista; la pagina non scorre mai, il corpo solo in verticale e solo se serve.
@@ -66,7 +67,7 @@ async function controllaPannello(nome, tipo) {
     if (tipo === 'condividi') { const i = corpo.querySelector('img'), q = i && box(i); if (!i?.naturalWidth) return no('immagine mancante'); if (i.naturalWidth !== 1080 || i.naturalHeight !== 1350) no('immagine di misura sbagliata'); if (q.height < H * .4 || Math.abs(q.width / q.height - .8) > .01) no('anteprima piccola o deformata'); if (q.bottom > box($('pannello-piede')).top || q.top < box(corpo).top) no('anteprima tagliata'); }
     if (tipo === 'profilo') { if (corpo.scrollHeight > corpo.clientHeight + 1) no('il profilo scorre'); for (const a of corpo.querySelectorAll('.ritratto')) { const q = box(a), t = box(a.querySelector('.didascalia')), s = largoTesto(a.querySelector('strong')); if (a.scrollWidth > a.clientWidth + 1 || s.left < q.left || s.right > q.right || t.bottom > q.bottom + 1 || q.bottom > box(corpo).bottom + .5) no(a.textContent.slice(0, 22) + ': tagliato'); } }
   }
-  await guarda(); $('pannello-lingua').click(); await guarda();
+  await guarda(); Lingua.altra(); await guarda();
   return difetti.length ? 'DIFETTO ' + nome + ': ' + [...new Set(difetti)].join('; ') : undefined;
 }
 const esame = nome => ({ js: `(${controlla})(${JSON.stringify(nome)})` }), pannello = (nome, tipo) => ({ js: `(${controllaPannello})(${JSON.stringify(nome)}, '${tipo}')` }), fai = (js, ms = 120) => [{ js: js + '; 0', zitto: true }, { attendi: ms }], tocco = q => fai(`document.querySelector('${q}').click()`), chiudi = fai('Pannello.chiudi()', 200), ricarica = [...fai('location.reload()', 1000)];
@@ -77,11 +78,11 @@ const finale = (nome, trucco, tutto) => [{ js: `${trucco}; Teatro.finale(Object.
 const FINALI = {
   cappello: () => [...'GRHS'].map(c => [c, `Punteggio.esito = () => ({ casa: '${c}', pari: true })`]),
   bacchetta: () => [['Silver Lime', 'Dragon heartstring', '14 ½', 'Surprisingly Swishy'], ['English Oak', 'Dragon heartstring', '10', 'Slightly Springy'], ['Fir', 'Unicorn hair', '9 ½', 'Hard']].map(([legno, nucleo, lunghezza, flessibilita]) => [legno, `Punteggio.esito = () => (${JSON.stringify({ legno, nucleo, lunghezza, flessibilita })})`]),
-  patronus: () => ['Tortoiseshell Cat', 'Dapple Grey Stallion', 'Granian Winged Horse', 'West Highland Terrier', 'Fire-dwelling Salamander', 'Bat'].map(n => [n, `Punteggio.esito = () => ${JSON.stringify(n)}`]),
+  patronus: () => ['Tortoiseshell Cat', 'Dapple Grey Stallion', 'Granian Winged Horse', 'West Highland Terrier', 'Fire-dwelling Salamander', 'Goshawk', 'Field Mouse', 'Bat'].map(n => [n, `Punteggio.esito = () => ${JSON.stringify(n)}`]),
 };
 // Un profilo pieno con i nomi più lunghi, senza rifare i tre test. La figura è un rettangolo colorato.
 const PIENO = `(() => { const c = document.createElement('canvas'); c.width = 480; c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#24407f'; g.fillRect(0, 0, 480, 600); const foto = c.toDataURL('image/jpeg'), r = (id, it, en, tinta, f) => ({ id, nome: { it, en }, frase: { it: f, en: f }, tinta, data: '2026-01-01T00:00:00.000Z', foto }), F = 'Una frase di prova lunga quanto quelle vere, che nel manifesto deve andare a capo senza uscire dal cartoncino.';
-  Profilo.salva('cappello', r('H', 'Tassorosso', 'Hufflepuff', 'H', F)); Profilo.salva('bacchetta', r('Silver Lime', 'Tiglio argentato', 'Silver Lime', 'argento', F)); Profilo.salva('patronus', r('Fire-dwelling Salamander', 'Salamandra del fuoco', 'Fire-dwelling Salamander', 'patrono', F)); const p = Profilo.leggi(); p.nome = 'Wilhelmina Wilhelmsdotter'.slice(0, 24); localStorage.setItem('wizard-quiz-profilo', JSON.stringify(p)); })()`;
+  Profilo.salva('cappello', r('H', 'Tassofrasso', 'Hufflepuff', 'H', F)); Profilo.salva('bacchetta', r('Silver Lime', 'Tiglio argentato', 'Silver Lime', 'argento', F)); Profilo.salva('patronus', r('Fire-dwelling Salamander', 'Salamandra del fuoco', 'Fire-dwelling Salamander', 'patrono', F)); const p = Profilo.leggi(); p.nome = 'Wilhelmina Wilhelmsdotter'.slice(0, 24); localStorage.setItem('wizard-quiz-profilo', JSON.stringify(p)); })()`;
 // Un percorso lasciato alla seconda domanda: l'apertura mostra anche «Ricomincia da capo».
 const META = "(() => { const o = Quiz.mescola(Teatro.stato.versione); localStorage.setItem(Quiz.chiave, JSON.stringify({ ordine: o, scelte: { [o[0]]: 0 }, n: 1, versione: Teatro.stato.versione })); })()";
 function passi(pagina) {
@@ -96,13 +97,16 @@ function passi(pagina) {
   return [...p, { js: "'controllato'" }];
 }
 
-// Quattro finestre di Chrome alla volta.
+// Fino a quattro finestre di Chrome alla volta, meno se la memoria libera è poca. Se Chrome si chiude, quel formato si ritenta.
 const lavori = pagine.flatMap(pagina => formati.map(f => ({ pagina, f }))); let difetti = 0, finiti = 0, rotti = 0; const quanti = lavori.length;
-await Promise.all(Array.from({ length: 4 }, async (_, k) => {
+await Promise.all(Array.from({ length: Math.max(1, Math.min(4, Math.floor(os.freemem() / 1e9))) }, async (_, k) => {
   await new Promise(r => setTimeout(r, k * 700));
   for (let l; (l = lavori.shift());) {
     const [w, h] = l.f.split('x').map(Number), url = new URL(`../${l.pagina === 'raccolta' ? '' : l.pagina + '/'}index.html?lang=it`, import.meta.url).href;
-    const { righe, errori } = await pilota({ url, avvio: 900, viste: [{ w, h, ridotto: true, mobile: w < 800 }], passi: passi(l.pagina) }, () => { });
+    let esito;
+    try { esito = await pilota({ url, avvio: 900, viste: [{ w, h, ridotto: true, mobile: w < 800 }], passi: passi(l.pagina) }, () => { }); }
+    catch (e) { l.prove = (l.prove || 0) + 1; console.error(`${l.pagina} ${l.f}: ${e.message}${l.prove < 4 ? ', ritento' : ''}`); if (l.prove < 4) lavori.push(l); else rotti++; continue; }
+    const { righe, errori } = esito;
     const male = righe.filter(r => r.includes('DIFETTO')); male.forEach(r => console.log(l.pagina + ' ' + r)); difetti += male.length; finiti += righe.some(r => r.endsWith('controllato'));
     if (errori.length) { rotti++; console.error(`ERRORI ${l.pagina} ${l.f}\n` + [...new Set(errori)].join('\n')); }
   }

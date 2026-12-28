@@ -38,6 +38,7 @@ document.getElementById('teatro').innerHTML = `
       <div id="versioni" role="radiogroup" hidden></div>
       <button type="button" id="mostra" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="foglio" d="M2 3L12 1.500L22.500 2.500L22 12.500L23 21.500L11 22.500L1.500 21.500L2.500 12Z"/><path class="segno" d="M6.500 12.500L10.500 16.500L17.500 7.500"/></svg><span></span></button>
       <p id="credito"></p>
+      <footer id="firma"><a href="https://falker47.github.io/" target="_blank" rel="noopener">© <span id="anno"></span> Maurizio Falconi - falker47</a></footer>
     </div>
   </section>
 
@@ -48,6 +49,6 @@ document.getElementById('teatro').innerHTML = `
     </div>
     <div id="destra">
       <button type="button" id="audio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pieno" d="M3 9h4l6-5v16l-6-5H3z"/><path class="onde" d="M16.500 8.500q2.500 3.500 0 7M19 5.500q5 6.500 0 13"/><path class="barra" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-      <button type="button" id="lingua"></button>
+      <div id="lingua"></div>
     </div>
   </div>`;

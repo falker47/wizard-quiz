@@ -12,7 +12,7 @@
     return {
       inizio() { allievo.style.display = 'none'; c.y = 474; c.s = 1.72; },
       attesa() { allievo.style.display = ''; c.y = -260; c.s = .68; },
-      arriva: () => anima(-260, 329, 1700, y => c.y = y, { curva: E.va }),
+      arriva: () => anima(-260, 329, 1100, y => c.y = y, { curva: E.va }),
       passo(ora, parla) {
         const bersaglio = parla ? .45 + .75 * Math.abs(Math.sin(ora * 9.5) * Math.sin(ora * 4.3 + 1)) : .42; c.apre += (bersaglio - c.apre) * .35;
         const batte = ridotto.matches || (ora % 4.7) > .14 ? 1 : .1, d = ridotto.matches ? 0 : Math.sin(ora * .9) * 1.5 + (parla ? Math.sin(ora * 6) * 1.1 : 0);
@@ -25,7 +25,7 @@
   window.Quiz = {
     id: 'cappello', chiave: 'teatro-del-cappello', lampade: 28,
     titolo: { it: ['Il teatro', 'del Cappello'], en: ['The Hat’s', 'Theatre'] },
-    credito: { it: 'Domande e punteggio da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, animal shapes from PhyloPic. A fan project, not official.' },
+    credito: { it: 'Domande e punteggio da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
     domande: DOMANDE, mescola: () => Punteggio.mescola(DOMANDE), scena: d => Scene.SCENE[d.id],
     aria(date) { const t = somma(date), m = Math.max(1, ...t); return { umori: t.map(v => (v / m) ** 3), folla: .18 + .82 * date.length / 28 }; },
     percentuali: {
@@ -36,12 +36,10 @@
     esito(date) {
       const { casa, pari } = Punteggio.esito(DOMANDE, scelte(date));
       return {
-        ...CASE[casa], id: casa, scena: Ombre.ombra(ANIMALE[casa], casa), tinta: casa, suono: casa, guida: Guida.di(casa), invito: { it: 'Scopri la tua casa', en: 'Discover your house' },
+        ...CASE[casa], id: casa, scena: Ombre.ombra(ANIMALE[casa], casa), tinta: casa, suono: casa, guida: Guida.di(casa), invito: { it: 'Tutto sulla tua casa', en: 'Read about your house' },
         battute: [
-          { it: 'Ventotto risposte.\nLe ho ascoltate tutte.', en: 'Twenty-eight answers.\nI heard every one.' },
-          { it: 'Da sola, nessuna\ndice chi sei.', en: 'On its own, none of them\nsays who you are.' },
-          pari ? { it: 'Due ombre si assomigliano…\nma una si è mossa per prima.', en: 'Two shadows look alike…\nbut one moved first.' } : { it: 'Insieme, però,\nfanno un’ombra.', en: 'Together, though,\nthey cast a shadow.' },
-          { it: 'Spegnete le luci.', en: 'Put out the lights.' },
+          pari ? { it: 'Sei un caso difficile…', en: 'You’re a tricky one…' } : { it: 'Fammi pensare…', en: 'Let me think…' },
+          { it: 'Ho deciso!', en: 'I’ve decided!' },
         ],
       };
     },

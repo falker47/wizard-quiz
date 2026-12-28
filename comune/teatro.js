@@ -1,16 +1,16 @@
 // Regia, uguale per tutti i quiz: introduzione, domande, rivelazione. Ogni quiz si descrive in <quiz>/src/quiz.js (window.Quiz).
 (function () {
-  const { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, E } = Motore, { icona } = Icone, { t } = Lingua, Q = Quiz;
+  const { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, E } = Motore, { icona } = window.Oggetti || Icone, { t } = Lingua, Q = Quiz;
   const $ = i => document.getElementById(i), teatro = $('teatro'), scheda = $('scheda'), domanda = $('domanda'), risposte = $('risposte'), ribalta = $('ribalta'), quinta = $('quinta'), sipario = $('sipario'), proscenio = $('proscenio'), esito = $('esito'), voce = $('voce'), quote = $('quote');
   const ala = matchMedia('(min-aspect-ratio: 6/5)'), basso = matchMedia('(min-aspect-ratio: 6/5) and (max-height: 520px)'), T = Object.fromEntries(Object.entries(TINTE).map(([k, v]) => [k, v.map(rgb)])), perId = Object.fromEntries(Q.domande.map(d => [d.id, d])), NERO = rgb('#0b0a14');
   const palco = Palco.Palco({ cielo: $('cielo'), svg: $('fondali'), aria: $('aria') });
   const PAROLE = {
-    alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Ricomincia', en: 'Play again' },
-    riprendi: n => ({ it: `Riprendi dalla domanda ${n}`, en: `Resume at question ${n}` }), conta: (a, b) => ({ it: `Domanda ${a} di ${b}`, en: `Question ${a} of ${b}` }),
+    alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Rifai il quiz', en: 'Play again' },
+    riprendi: n => ({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }), conta: (a, b) => ({ it: `Domanda ${a} di ${b}`, en: `Question ${a} of ${b}` }),
     raccolta: { it: 'Tutti i quiz', en: 'All quizzes' }, indietro: { it: 'Torna alla domanda precedente', en: 'Back to the previous question' }, suono: { it: 'Suono', en: 'Sound' }, nessuna: { it: 'Percentuali: ancora nessuna risposta', en: 'Percentages: no answers yet' },
-    scegli: { it: 'Scegli una parola', en: 'Choose a word' }, versioni: { it: 'Quanto lungo?', en: 'How long?' }, scopri: { it: 'Leggi che cosa vuol dire', en: 'Read what it means' }, condividi: { it: 'Condividi', en: 'Share' }, profilo: { it: 'Profilo', en: 'Profile' }, altri: { it: 'Guarda anche', en: 'See also' },
+    scegli: { it: 'Scegli una parola', en: 'Choose a word' }, versioni: { it: 'Lunghezza del quiz', en: 'How long a quiz?' }, scopri: { it: 'Leggi che cosa vuol dire', en: 'Read what it means' }, condividi: { it: 'Condividi', en: 'Share' }, profilo: { it: 'Profilo', en: 'Profile' }, altri: { it: 'Guarda anche', en: 'See also' },
   };
-  document.body.dataset.quiz = Q.id;
+  document.body.dataset.quiz = Q.id; $('anno').textContent = new Date().getFullYear();
 
   // ---- Memoria: solo in questo browser ----
   const stato = { ordine: null, scelte: {}, n: 0, quote: false };
@@ -63,7 +63,7 @@
   // ---- Finestre ----
   function finestra(v, i) {
     const c = T[v.c], b = document.createElement('button'), testo = c[2]; let terra = misto(c[0], c[5], .3); while (contrasto(terra, testo) < 5.4) terra = misto(terra, c[5], .12);
-    b.type = 'button'; b.className = 'finestra'; b._c = c; b._seme = i; b._t = v.t; b.style.cssText = `--i:${i};--terra:${hex(terra)};--testo:${hex(testo)};--dosso:${hex(misto(terra, c[3], .55))};--ombra:${hex(c[5])};--velina:${hex(misto(c[1], c[2], .4))}`;
+    b.type = 'button'; b.className = 'finestra'; b._c = c; b._seme = i; b._t = v.t; b.style.cssText = `--i:${i};--terra:${hex(terra)};--testo:${hex(testo)};--dosso:${hex(misto(terra, c[3], .55))};--ombra:${hex(c[5])};--velina:${hex(misto(c[1], c[2], .4))};--mezza:${hex(misto(c[5], misto(c[1], c[2], .4), .36))}`;
     b.innerHTML = `<span class="carta"><canvas></canvas><span class="velo">${v.k ? icona(v.k) : ''}</span><span class="terra"><span></span></span></span>`; b.querySelector('.terra span').textContent = t(v.t); b.onclick = v.fai;
     b.onpointerenter = e => { if (e.pointerType === 'mouse') { guarda(i); if (!occupato) Suono.passa(i); } }; b.onfocus = () => b.matches(':focus-visible') && guarda(i); b.onpointerleave = b.onblur = () => guarda(-1); return b;
   }
@@ -77,7 +77,8 @@
 
   // ---- Percorso ----
   let occupato = true, specie = -1, corrente = null, montata = null, chiesto = null, base = atmosfera(PRIMA);
-  function guarda(i) { if (occupato || fase !== 'gioco') return; const v = specie >= 0 ? specie : i; palco.accendi(v); const s = Q.scena(corrente), l = s.luci; if (l) palco.luce({ sole: i < 0 ? s.sole : l[i], colori: i < 0 ? base : atmosfera(corrente.risposte[i].c) }, 800); }
+  const scenaOra = () => { const s = Q.scena(corrente); return s.specie?.[specie] || s; };
+  function guarda(i) { if (occupato || fase !== 'gioco') return; const s = scenaOra(), l = s.luci, v = specie >= 0 && s === Q.scena(corrente) ? specie : i; palco.accendi(v); if (l) palco.luce({ sole: i < 0 ? s.sole : l[i], colori: i < 0 ? base : atmosfera(corrente.risposte[i + (specie >= 0 ? corrente.specie[specie].da : 0)].c) }, 800); }
   let veste = ''; const vesti = () => { const n = risposte.children.length; risposte.dataset.n = n; risposte.className = veste || (n === 9 ? 'nove' : n > 4 || (n === 4 && basso.matches) ? 'righe' : ''); };
   // Una domanda muta non si legge a schermo: la sentono solo i lettori vocali, e le carte prendono il suo posto.
   const testoDomanda = () => t(chiesto) || t(PAROLE.scegli);
@@ -98,12 +99,12 @@
   }
   // Una domanda può chiedere prima la specie e poi quale: l'animale del Cappello.
   async function scegliSpecie(i) {
-    if (occupato) return; occupato = true; palco.accendi(i); segna(i); Suono.passa(i * 2); await aspetta(260); await abbassa(); specie = i; const s = corrente.specie[i], voci = corrente.risposte.slice(s.da, s.da + 5);
-    riempi(s.chiedi, voci.map((r, k) => ({ ...r, fai: () => scegli(s.da + k, k) }))); freccia(true); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
+    if (occupato) return; occupato = true; palco.accendi(i); segna(i); Suono.passa(i * 2); await aspetta(260); specie = i; const sua = scenaOra(), nuova = sua !== montata; await Promise.all([abbassa(), nuova && palco.esce()]); const s = corrente.specie[i], voci = corrente.risposte.slice(s.da, s.da + 5);
+    riempi(s.chiedi, voci.map((r, k) => ({ ...r, fai: () => scegli(s.da + k, k) }))); freccia(true); disponi(320); veline(); if (nuova) { palco.monta(sua); montata = sua; palco.luce({ sole: sua.sole }, 700); Suono.fogli(); palco.entra(); } alza(); occupato = false; domanda.focus({ preventScroll: true });
   }
   const segna = k => [...risposte.children].forEach((b, j) => { b.disabled = true; b.classList.add(j === k ? 'scelta' : 'spenta'); });
   async function scegli(i, tessera = i) {
-    if (occupato) return; const d = corrente, r = d.risposte[i], c = T[r.c]; if (specie < 0) palco.accendi(i); occupato = true; segna(tessera);
+    if (occupato) return; const d = corrente, r = d.risposte[i], c = T[r.c]; if (specie < 0) palco.accendi(i); else if (montata !== Q.scena(d)) palco.accendi(tessera); occupato = true; segna(tessera);
     stato.scelte[d.id] = i; stato.n++; if (stato.n === stato.ordine.length) stato.ordine.push(...(Q.prosegui?.(date(), stato.versione) || [])); salva(); umori(); lampade(); Suono.scelta(tessera, .2126 * c[0][0] + .7152 * c[0][1] + .0722 * c[0][2]);
     base = atmosfera(r.c); accendiTitoli(c); palco.luce({ colori: base, sole: Q.scena(d).luci?.[i] }, 1250); await aspetta(cambiaScena() && !stessoLuogo() ? 720 : 420);
     await Promise.all([abbassa(), escono()]); if (stato.n < stato.ordine.length) presenta(); else finale();
@@ -111,7 +112,7 @@
   async function indietro() {
     if (occupato || fase !== 'gioco' || (specie < 0 && !stato.n)) return; occupato = true;
     if (specie < 0) { stato.n--; delete stato.scelte[stato.ordine[stato.n]]; if (Q.taglia) stato.ordine.length = Q.taglia(stato.n, stato.versione); salva(); umori(); await Promise.all([abbassa(), escono()]); base = atmosfera(ultima()); accendiTitoli(T[ultima()]); palco.luce({ colori: base }, 900); presenta(); return; }
-    await abbassa(); specie = -1; palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente), corrente.veste, corrente.muta); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
+    const madre = Q.scena(corrente), torna = madre !== montata; await Promise.all([abbassa(), torna && palco.esce()]); specie = -1; if (torna) { palco.monta(madre); montata = madre; palco.luce({ sole: madre.sole }, 700); palco.entra(); } else palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente), corrente.veste, corrente.muta); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
   }
 
   // ---- Sipario ----
@@ -126,7 +127,7 @@
   const figura = Q.figura.prepara($), faro = $('faro');
   const luceFaro = k => faro.setAttribute('transform', `translate(300 330) scale(${Math.max(.001, k)}) translate(-300 -330)`);
   let adesso = 0, salta = null, detto = null, parlaFino = 0; const pausa = ms => Promise.race([aspetta(ms), new Promise(r => salta = r)]); proscenio.addEventListener('click', () => salta?.());
-  async function dice(riga) { detto = riga; const testo = t(riga); voce.textContent = testo; voce.classList.add('detta'); Suono.parola(); parlaFino = adesso + Math.min(2.200, testo.length * .045); await pausa(1100 + testo.length * 46); voce.classList.remove('detta'); await aspetta(420); }
+  async function dice(riga) { detto = riga; const testo = t(riga); voce.textContent = testo; voce.classList.add('detta'); Suono.parola(); parlaFino = adesso + Math.min(2.200, testo.length * .045); await pausa(750 + testo.length * 36); voce.classList.remove('detta'); await aspetta(260); }
 
   // ---- Testi: si riscrivono tutti quando cambia la lingua ----
   let ripresa = null, svelato = null;
@@ -186,7 +187,7 @@
     return () => Cartolina.miniatura(e.scena, e.tinta).then(foto => { if (Profilo.risultato(Q.id)?.data === r.data) Profilo.salva(Q.id, { ...r, foto }); }, () => { });
   }
 
-  Lingua.pulsante($('lingua')); Lingua.alCambio(() => { scrivi(); rimisura(); });
+  Lingua.selettore($('lingua')); Lingua.alCambio(() => { scrivi(); rimisura(); });
 
   // ---- Inizio e fine ----
   function inizio() {
@@ -200,15 +201,14 @@
     const su = presenta(); await muoviTelo(1, 1500); await su;
   }
   async function finale() {
-    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date(), stato.versione), ritrai = ricordaRisultato(e); await muoviTelo(0, 1300);
-    scheda.style.visibility = 'hidden'; proscenio.className = 'dialogo'; proscenio.hidden = false; figura.attesa(); luceFaro(.001); await anima(0, 1, 700, luceFaro); await figura.arriva(); Suono.passa(2);
-    aspetta(300).then(ritrai); for (const riga of e.battute) await dice(riga);
+    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date(), stato.versione), ritrai = ricordaRisultato(e); await muoviTelo(0, 900);
+    scheda.style.visibility = 'hidden'; proscenio.className = 'dialogo'; proscenio.hidden = false; figura.attesa(); luceFaro(.001); await anima(0, 1, 400, luceFaro); const scende = figura.arriva(); aspetta(900).then(ritrai); for (const riga of e.battute) await dice(riga); await scende;
     // Buio in sala: si spengono le luci di ribalta, poi il faro.
-    Suono.buio(); const li = [...ribalta.children], centro = (li.length - 1) / 2; li.forEach((l, i) => setTimeout(() => l.classList.remove('accesa'), ridotto.matches ? 0 : Math.abs(i - centro) * 42)); await anima(1, 0, 900, luceFaro, { curva: E.entra }); proscenio.hidden = true; await anima(1, 0, 500, k => sipario.style.filter = `brightness(${k})`, { curva: E.lin });
+    Suono.buio(); const li = [...ribalta.children], centro = (li.length - 1) / 2; li.forEach((l, i) => setTimeout(() => l.classList.remove('accesa'), ridotto.matches ? 0 : Math.abs(i - centro) * 18)); await anima(1, 0, 450, luceFaro, { curva: E.entra }); proscenio.hidden = true; await anima(1, 0, 250, k => sipario.style.filter = `brightness(${k})`, { curva: E.lin });
     // A sipario buio si monta l'ultima scena; poi si accende la sua luce.
     fase = 'esito'; esito.hidden = false; svelato = e; esito.style.setProperty('--terreno', e.terreno || ''); scriviEsito();
-    palco.colori = T.buio; palco.buio = 1; disponi(); palco.monta(e.scena); montata = null; palco.luce({ sole: e.scena.sole }, 1); await aspetta(1100); posaTelo(1); sipario.style.filter = ''; await aspetta(900);
-    accendiTitoli(T[e.tinta]); Suono.rivela(e.suono); palco.folla = 1; palco.entra(); palco.luce({ colori: T[e.tinta], buio: 0 }, 2600); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 1200 + Math.abs(i - centro) * 60)); await aspetta(1300);
+    palco.colori = T.buio; palco.buio = 1; disponi(); palco.monta(e.scena); montata = null; palco.luce({ sole: e.scena.sole }, 1); await aspetta(350); posaTelo(1); sipario.style.filter = ''; await aspetta(250);
+    accendiTitoli(T[e.tinta]); Suono.rivela(e.suono); palco.folla = 1; palco.entra(); palco.luce({ colori: T[e.tinta], buio: 0 }, 1900); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 700 + Math.abs(i - centro) * 40)); await aspetta(900);
     esito.classList.add('svelato'); scorda(); freccia(false); $('casa').focus({ preventScroll: true }); occupato = false;
   }
   $('ricomincia').onclick = async () => { if (occupato) return; occupato = true; await muoviTelo(0, 1200); Suono.riposo(); fase = 'intro'; Object.assign(stato, { ordine: null, scelte: {}, n: 0 }); esito.hidden = true; umori(); lampade(); disponi(); inizio(); occupato = false; };
@@ -216,7 +216,7 @@
   // ---- Comandi ----
   const audio = $('audio'), icAudio = () => audio.setAttribute('aria-pressed', String(!Suono.muto)); audio.onclick = () => { Suono.muta(!Suono.muto); icAudio(); }; icAudio(); $('indietro').onclick = indietro;
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') { $('lingua').click(); return; } if (e.key === 'm') { audio.click(); return; } if (Pannello.aperto) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') { Lingua.altra(); return; } if (e.key === 'm') { audio.click(); return; } if (Pannello.aperto) return;
     if (fase === 'finale') { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('#comandi')) salta?.(); return; } if (fase !== 'gioco') return; if (e.key === 'Backspace') { indietro(); return; }
     const b = [...risposte.querySelectorAll('button:not(:disabled)')], n = +e.key; if (!b.length) return; if (n >= 1 && n <= b.length) { b[n - 1].click(); return; }
     const col = getComputedStyle(risposte).gridTemplateColumns.split(' ').length, d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: col, ArrowUp: -col }[e.key]; if (!d) return; e.preventDefault(); const i = b.indexOf(document.activeElement); b[i < 0 ? 0 : Math.max(0, Math.min(b.length - 1, i + d))].focus();
