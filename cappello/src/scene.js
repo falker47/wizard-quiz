@@ -83,15 +83,15 @@
       { z: .32, p: [{ d: [[352, 756, 250], [688, 756, 250], [276, 776, 330], [764, 776, 330]].map(a => cipresso(...a)).join('') + rett(-900, 716, 1236, 60) + rett(704, 716, 1200, 60), v: .72 }] },
       { z: .42, p: [{ d: 'M-900 750H1900V2600H-900Z', v: .84 }, { d: 'M474 750H566L770 900H270Z', luce: '#6f86cf', f: .5 }, { d: 'M464 758H576M446 772H594M420 791H620M386 816H654M340 850H700', s: 4, v: .84 }] },
       { z: .5, p: [{ d: cipresso(120, 850, 520) + cipresso(930, 850, 520) + cipresso(30, 870, 560) + cipresso(1020, 870, 560), v: .94 }, { d: tondo(262, 640, 176), luce: '#cfdcff', f: .2, voce: 0 }, ...Oggetti.posa('melo', 262, 872, 392, 0, { M: '#aab9da', L: '#ffc93f' })] },
-      { z: .6, p: [{ d: 'M446 850L470 470H570L594 850Z', luce: '#8ff0e0', f: .22, voce: 2, vivo: 1 }, ...Oggetti.posa('vasca', 520, 884, 196, 2, { M: '#2f8f96', L: '#a5f7e8', S: '#d9fff6' })] },
-      { z: .7, p: [{ d: 'M662 890v-18h14v-14h160v14h14v18zM690 858V716h132v142zM676 716v-10h10v-12h140v12h10v10z' }, { d: 'M708 732h96v110h-96z', s: 3, luce: '#93a4cc', voce: 3 }, { d: 'M724 806q32 26 64 0M730 796q-10-8-8-20q10 6 12 18M782 796q10-8 8-20q-10 6-12 18M742 766h28M736 780h40', s: 4, luce: '#cdd8f0', voce: 3 }, ...Oggetti.posa('busto', 756, 698, 222, 3, { M: '#7f8db0', L: '#eef3ff' })] },
-      { z: .8, p: Oggetti.posa('funghi', 398, 886, 148, 1, { M: '#cf3f35', L: '#fff0d8' }) },
+      { z: .6, p: [{ d: 'M474 850L470 470H570L654 850Z', luce: '#8ff0e0', f: .22, voce: 2, vivo: 1 }, ...Oggetti.posa('vasca', 566, 884, 186, 2, { M: '#2f8f96', L: '#a5f7e8', S: '#d9fff6' })] },
+      { z: .7, p: [{ d: 'M676 890v-18h14v-14h160v14h14v18zM704 858V716h132v142zM690 716v-10h10v-12h140v12h10v10z' }, { d: 'M722 732h96v110h-96z', s: 3, luce: '#93a4cc', voce: 3 }, { d: 'M738 806q32 26 64 0M744 796q-10-8-8-20q10 6 12 18M796 796q10-8 8-20q-10 6-12 18M756 766h28M750 780h40', s: 4, luce: '#cdd8f0', voce: 3 }, ...Oggetti.posa('busto', 770, 698, 222, 3, { M: '#7f8db0', L: '#eef3ff' })] },
+      { z: .8, p: Oggetti.posa('funghi', 390, 886, 148, 1, { M: '#cf3f35', L: '#fff0d8' }) },
       { z: 1, p: [terra(884, 71, 26)] }] },
     boxes: { tinta: 'pietra', q: [260, 890, 750], sole: [500, 440, .12], p: () => [
       { z: .1, p: [{ d: parete(archi([230, 500, 770], 800, 210, 560)), v: .36, buco: 1 }] },
-      { z: .4, p: [[224, 650], [408, 545], [592, 545], [776, 650]].map(([x, y], i) => ({ d: tondo(x, y, 122), luce: tinta('boxes', i)[1], f: .55, voce: i })) },
-      { z: .5, p: [{ d: 'M312 640H688V2600H312ZM326 622h348v20H326z' }, { d: 'M330 632H670M372 664v52M500 664v52M628 664v52', s: 4, luce: '#c9a13c', f: .8 }, ...Oggetti.posa('scatola2', 408, 624, 196, 1, { L: '#e6e9f5' }), ...Oggetti.posa('scatola3', 592, 624, 196, 2, { L: '#ffd24a' })] },
-      { z: .65, p: [{ d: 'M126 748H324V2600H126ZM112 730h226v20H112zM676 748H874V2600H676ZM662 730h226v20H662z' }, { d: 'M118 740H332M668 740H882M160 772v90M290 772v90M710 772v90M840 772v90', s: 4, luce: '#c9a13c', f: .8 }, ...Oggetti.posa('scatola1', 225, 733, 200, 0, { L: '#f0b878' }), ...Oggetti.posa('scatola4', 775, 733, 200, 3, { L: '#cdd6dc' })] },
+      { z: .4, p: [[224, 652], [408, 540], [592, 540], [776, 676]].map(([x, y], i) => ({ d: tondo(x, y, 122), luce: tinta('boxes', i)[1], f: .55, voce: i })) },
+      { z: .5, p: [{ d: 'M312 640H688V2600H312ZM326 622h348v20H326z' }, { d: 'M348 596H652L676 626H324Z', luce: '#56657c' }, { d: 'M330 632H670M372 664v52M500 664v52M628 664v52', s: 4, luce: '#c9a13c', f: .8 }, ...Oggetti.posa('scatola2', 410, 622, 190, 1, { L: '#e6e9f5', M: '#525c74' }), ...Oggetti.posa('scatola3', 590, 622, 196, 2, { L: '#ffd24a', M: '#a8761c' })] },
+      { z: .65, p: [{ d: 'M126 748H324V2600H126ZM112 730h226v20H112zM676 748H874V2600H676ZM662 730h226v20H662z' }, { d: 'M142 704H308L334 734H116ZM692 704H858L884 734H666Z', luce: '#56657c' }, { d: 'M118 740H332M668 740H882M160 772v90M290 772v90M710 772v90M840 772v90', s: 4, luce: '#c9a13c', f: .8 }, ...Oggetti.posa('scatola1', 225, 731, 196, 0, { L: '#f6c878', M: '#a85f2a' }), ...Oggetti.posa('scatola4', 775, 731, 196, 3, { L: '#e9f0f4', M: '#8795a2' })] },
       { z: .9, p: [piano(874)] }] },
 
     // ---- Indole ----
@@ -108,7 +108,7 @@
       { z: 1, p: [{ d: (() => { const r = caso(5); return Array.from({ length: 90 }, () => tondo(-200 + r() * 1400, 230 + r() * 640, f1(2 + r() * 5))).join(''); })(), luce: '#ffffff', f: .95 }] }] },
     vanity: { tinta: 'chiedere', q: [215, 900, 640], sole: [430, 760, .1], p: () => [
       { z: .1, p: [{ d: rett(-900, -300, 2800, 560) + Array.from({ length: 40 }, (_, i) => `M${-900 + i * 70} 258q35 52 70 0z`).join(''), v: .3 }] },
-      { z: .2, p: [bimbo(560, 900, 5.3, 1, { v: .52 }), ...posa('corona', 566, 352, 3.4, { v: .52 }), ...DOMANDE.find(d => d.id === 'vanity').risposte.flatMap(({ k }, i) => [{ d: tondo(560, 706, 76), luce: tinta('vanity', i)[1] }, ...Oggetti.posa(k, 560, 760, 108, i)].map(p => ({ ...p, voce: i, solo: 1 })))] },
+      { z: .2, p: [bimbo(560, 900, 5.3, 1, { v: .52 }), ...posa('corona', 566, 364, 3.4, { v: .52 }), ...DOMANDE.find(d => d.id === 'vanity').risposte.flatMap(({ k }, i) => [{ d: tondo(560, 706, 76), luce: tinta('vanity', i)[1] }, ...Oggetti.posa(k, 560, 760, 108, i)].map(p => ({ ...p, voce: i, solo: 1 })))] },
       { z: .7, p: [piano(872), ...candela(388, 870, 34, '#fff0b0'), bimbo(486, 874, 1.35, -1)] },
       { z: 1, p: [{ d: [160, 236, 316, 690, 768, 850, 930, 70].map((x, i) => tondo(x, 906 + (i % 3) * 8, 27) + `M${x - 50} 2600V${966 + (i % 3) * 8}q0-34 50-34t50 34V2600Z`).join('') }] }] },
 
@@ -123,14 +123,17 @@
       { z: .46, p: [{ d: colle(790, 40, 102), v: .56 }] },
       { z: .5, p: [{ d: `M120 2600V640H480V2600Z${merli(120, 650, 120, 5)}${guglia(150, 560, 62, 130)}${guglia(236, 470, 78, 160)}${guglia(320, 540, 56, 120)}${guglia(396, 600, 70, 120)}${guglia(470, 660, 44, 92)}`, v: .84 }, { d: finestre([[236, 540], [236, 590], [216, 660], [256, 660], [150, 610], [320, 600], [320, 660], [396, 660], [396, 710], [180, 710], [280, 720], [470, 710]], 12, 28), luce: '#ffd06b', voce: 5, vivo: 1 }] },
       { z: .85, p: [terra(870, 104, 28), ragazzo(606, 874, 1.6, -1), maga(704, 874, 1.6, -1), ...pensa('study', 640, 610, 68, [610, 716]).filter(p => p.voce !== 2 && p.voce !== 5)] }, { z: 1, p: [{ d: abete(900, 950, 420, 12) + abete(980, 960, 520, 13) + abete(60, 960, 300, 14) }] }] },
-    'study-2': { tinta: 'notte', q: [225, 895, 920], sole: [450, 430, .15], p: () => [
-      { z: .06, p: [{ d: tondo(450, 430, 150), luce: '#fff6da' }, { d: ali(560, 290, 26) + ali(610, 330, 16) + ali(350, 300, 20) + ali(520, 340, 13) }] },
-      { z: .2, p: [{ d: colle(640, 60, 111) + Array.from({ length: 14 }, (_, i) => abete(-60 + i * 90, 660, 130 + (i * 53) % 90, i + 60)).join(''), v: .16 }] },
-      { z: .34, p: [...Oggetti.posa('fantasma', 708, 606, 242, 3), { d: colle(640, 16, 112) + 'M566 660V596q0-30 30-30t30 30v64zM800 660V604q0-24 24-24t24 24v56zM742 660v-56h-14v-14h14v-16h14v16h14v14h-14v56z', v: .1 }] },
-      { z: .44, p: [...Oggetti.posa('vampiro', 506, 634, 250, 4), { d: 'M-900 2600V640L130 640L178 598L240 588L346 594L386 632L420 652Q500 624 610 660T1900 650V2600Z', v: .16 }, ...Oggetti.posa('lupomannaro', 288, 604, 276, 5)] },
-      { z: .66, p: [{ d: 'M-900 2600V760Q-300 740 40 752T300 770Q420 740 540 772T860 756T1900 748V2600H-900Z', v: .3 }, { d: ovale(396, 862, 158, 40), luce: '#2f8f9a' }, { d: ovale(396, 868, 128, 26), luce: '#7fd6d6' }, { d: 'M300 862q24-8 48 0M450 884q26-8 50 0M330 888q14-5 28 0', s: 4, luce: '#e8fffb' }] },
-      { z: .8, p: [...Oggetti.posa('troll', 640, 866, 266, 6), ...Oggetti.posa('sirena', 398, 864, 254, 2), ...Oggetti.posa('centauro', 162, 866, 260, 0), ...Oggetti.posa('goblin', 844, 870, 206, 1)] },
-      { z: 1, p: [{ d: colle(884, 10, 6) + erba(882, 8, 26) + abete(-90, 980, 560, 14) + abete(1090, 980, 620, 18) }] }] },
+    // Alone di chi è indicato, dietro alla figura.
+    'study-2': { tinta: 'notte', q: [225, 895, 960], sole: [503, 400, .17], p: () => { const alone = (x, y, r, i, k = 1) => [r, r * .72].map(q => ({ d: tondo(x, y, q), luce: tinta('study-2', i)[k], f: .5, voce: i, solo: 1 })); return [
+      { z: .06, p: [{ d: tondo(503, 400, 165), luce: '#fff6da' }, { d: ali(700, 262, 24) + ali(752, 296, 15) + ali(300, 262, 18) + ali(262, 290, 11) }] },
+      { z: .14, p: [{ d: colle(610, 50, 111) + Array.from({ length: 22 }, (_, i) => abete(-420 + i * 90, 640, 120 + (i * 53) % 80, i + 60)).join(''), luce: '#7fa0de' }] },
+      // La cresta: la rupe del lupo, la radura del vampiro, le lapidi sotto il fantasma.
+      { z: .3, p: [...alone(259, 470, 132, 5, 4), ...alone(503, 470, 136, 4), ...alone(731, 456, 132, 3), { d: 'M622 640V572q0-24 24-24t24 24v68zM770 640V586q0-20 20-20t20 20v54zM712 640v-54h-14v-13h14v-17h13v17h14v13h-14v54z', luce: '#3f5fb0' }, { d: 'M-900 2600V640Q-300 600 60 628L128 598L172 588L300 586L386 594L420 606Q520 588 610 604T860 610T1900 600V2600Z', luce: '#5676c6' }, ...Oggetti.posa('lupomannaro', 259, 594, 284, 5), ...Oggetti.posa('vampiro', 503, 602, 250, 4), ...Oggetti.posa('fantasma', 731, 574, 246, 3)] },
+      // Il lago nella foschia: le figure davanti si staccano da qui.
+      { z: .5, p: [{ d: 'M-900 2600V676Q-400 650 0 668T420 664T800 670T1900 656V2600Z', luce: '#c3d8f6', f: .55 }, { d: 'M-900 2600V716Q-300 700 60 712T520 706T940 714T1900 704V2600Z', luce: '#a4cbe6' }, { d: 'M452 726q50-7 106 0q-54 7-106 0M476 742q44-6 78 0q-40 6-78 0M438 759q62-8 128 0q-66 8-128 0M470 777q36-6 88 0q-46 6-88 0M446 796q58-8 116 0q-60 8-116 0', luce: '#fff3d6', f: .85 }] },
+      { z: .7, p: [{ d: 'M-900 2600V838Q-300 806 60 826Q200 834 268 856Q300 884 396 886Q500 884 530 856Q600 826 760 830T1900 812V2600Z', luce: '#3a4f9e' }, { d: 'M282 862q22-7 44 0M330 876q18-6 36 0M476 866q22-7 44 0', s: 4, luce: '#f2fbff' }] },
+      { z: .8, p: [...alone(142, 752, 132, 0), ...alone(396, 760, 132, 2), ...alone(646, 740, 140, 6), ...alone(868, 770, 114, 1), ...Oggetti.posa('centauro', 142, 868, 250, 0), ...Oggetti.posa('sirena', 396, 872, 250, 2), ...Oggetti.posa('troll', 640, 870, 290, 6), ...Oggetti.posa('goblin', 868, 868, 214, 1)] },
+      { z: 1, p: [{ d: colle(890, 8, 6) + erba(888, 8, 20) + abete(-150, 980, 560, 14) + abete(1160, 980, 620, 18) }] }]; } },
 
     // ---- Dilemmi ----
     bridge: { tinta: 'viale', q: [225, 905, 700], sole: [420, 480, .11], p: () => [
@@ -165,7 +168,7 @@
       { z: .1, p: [{ d: colle(690, 70, 131) + guglia(780, 600, 44, 100) + guglia(840, 560, 56, 120) + guglia(900, 620, 40, 90) + merli(770, 650, 150, 6), v: .3 }] }, { z: .3, p: [{ d: colle(800, 30, 132), v: .6 }] },
       { z: .6, p: [{ d: 'M112 872V752h276v120zM206 752v-14q0-10 10-10h68q10 0 10 10v14h-10v-12h-68v12z' }, { d: 'M112 790h276M160 752v120M340 752v120', s: 4, luce: '#ffd98a', f: .6 }, ...Oggetti.posa('gatto', 250, 752, 300, 0)] },
       { z: .7, p: [{ d: 'M500 872V668h16v204zM396 656H620q8 0 8 8t-8 8H396q-8 0-8-8t8-8zM478 872q30-26 60 0z' }, ...Oggetti.posa('gufo', 508, 662, 330, 1)] },
-      { z: .8, p: [{ d: 'M612 872C622 832 684 812 750 812S880 832 890 872Z' }, ...Oggetti.posa('rospo', 746, 824, 262, 2)] }, { z: 1, p: [terra(872, 133, 20)] }],
+      { z: .8, p: [{ d: 'M612 872C622 832 684 812 750 812S880 832 890 872Z', v: .62 }, ...Oggetti.posa('rospo', 746, 836, 262, 2)] }, { z: 1, p: [terra(872, 133, 20)] }],
       // Scelta la specie, la scena diventa la sua, con le cinque varianti.
       specie: [
         // Il salotto della torre, di notte: due sul davanzale, tre sul tappeto.
@@ -189,7 +192,7 @@
           { z: .06, p: [{ d: tondo(480, 290, 96), luce: '#fff6da' }] },
           { z: .16, p: [{ d: colle(560, 60, 91) + cespuglio(80, 590, 190, 130, 5) + cespuglio(900, 590, 210, 150, 6) + cespuglio(420, 590, 120, 60, 7), v: .4 }] },
           { z: .3, p: [{ d: 'M-900 600Q0 586 500 594T1900 596V2600H-900Z', luce: '#2f8f8a' }, { d: ovale(500, 640, 120, 10) + ovale(470, 664, 84, 8) + ovale(520, 688, 54, 6), luce: '#d8fff2', f: .7 }, { d: 'M70 690q40-10 80 0M470 730q34-8 68 0M860 680q40-10 80 0M900 730q30-8 60 0', s: 4, luce: '#8fe0d0' }] },
-          { z: .44, p: [{ d: [88, 338, 358, 626, 880, 904].map((x, i) => `M${x - 4} 620Q${x} 480 ${x + 8 - i * 3} ${330 + (i * 47) % 90}h7Q${x + 6} 500 ${x + 4} 620z` + ovale(x + 11 - i * 3, 340 + (i * 47) % 90, 9, 32)).join('') }, { d: 'M362 626Q374 560 490 554T618 626Q490 656 362 626ZM616 660Q628 572 738 566T866 660Q740 692 616 660Z' }, { d: 'M386 600Q414 572 486 566M642 630Q670 586 730 580', s: 6, v: .5 }, ...Oggetti.posa('raganella', 226, 612, 300, 4, { L: '#a9ecb4' }), ...Oggetti.posa('rospo-drago', 490, 586, 270, 2, { L: '#ffa273' }), ...Oggetti.posa('calamita', 740, 620, 268, 1, { L: '#e9ef7c' })] },
+          { z: .44, p: [{ d: [34, 352, 938, 964].map((x, i) => `M${x - 4} 620Q${x} 480 ${x + 8 - i * 3} ${330 + (i * 47) % 90}h7Q${x + 6} 500 ${x + 4} 620z` + ovale(x + 11 - i * 3, 340 + (i * 47) % 90, 9, 32)).join('') }, { d: 'M362 600Q366 646 490 650T620 600ZM596 600Q610 666 746 670T888 600ZM70 624Q84 652 190 654T318 624Z' }, { d: ovale(491, 598, 130, 24) + ovale(742, 598, 146, 46) + ovale(194, 624, 124, 14), luce: '#5f9a63' }, ...Oggetti.posa('raganella', 226, 622, 296, 4, { L: '#a9ecb4', M: '#7f7a45' }), ...Oggetti.posa('rospo-drago', 490, 604, 276, 2, { L: '#ffa273' }), ...Oggetti.posa('calamita', 740, 630, 272, 1, { L: '#e9ef7c' })] },
           { z: .62, p: [{ d: ovale(320, 874, 190, 30) + ovale(690, 876, 190, 28) + ovale(60, 820, 90, 14) + ovale(940, 800, 84, 13) }, { d: ovale(320, 868, 182, 26) + ovale(60, 816, 84, 11) + ovale(940, 796, 78, 10), luce: '#4f9e4a' }, { d: ovale(690, 870, 182, 24), luce: '#6cb552' }, { d: 'M170 866Q320 846 470 866M540 868Q690 850 840 868', s: 4, luce: '#b9e08a' }] },
           { z: .8, p: [...Oggetti.posa('rospo-comune', 316, 874, 270, 0, { L: '#dcd58c' }), ...Oggetti.posa('arlecchino', 698, 868, 270, 3, { L: '#ecb0f2' }), { d: 'M60 812q-26-6-28-26q18 2 28 18q0-24 16-34q10 20-2 36q16-10 30-2q-14 14-44 8z', luce: '#ff9ec2' }, { d: tondo(62, 806, 6), luce: '#ffe08a' }] },
           { z: 1, p: [{ d: [-10, 1010].map((x, i) => `M${x} 960Q${x + 20 - i * 40} 760 ${x + 10 - i * 20} 600h9Q${x + 32 - i * 40} 780 ${x + 14} 960z` + ovale(x + 14 - i * 20, 610, 13, 46)).join('') + erba(900, 9, 34) }] }] },
@@ -213,7 +216,7 @@
   };
 
   // Animali e creature sono figure intere, non lumi: da spenti restano più leggibili.
-  for (const s of [...SCENE.pet.specie, SCENE.pet, SCENE['study-2']]) { const p = s.p; s.p = () => p().map(f => ({ ...f, p: f.p.map(q => q.voce === undefined ? q : { ...q, riposo: .68 }) })); }
+  for (const s of [...SCENE.pet.specie, SCENE.pet]) { const p = s.p; s.p = () => p().map(f => ({ ...f, p: f.p.map(q => q.voce === undefined ? q : { ...q, riposo: .68 }) })); }
 
   // Stelle forate nella parete, come in una lanterna di latta.
   function fori() { const r = caso(18); let d = ''; for (let gx = -14; gx < 34; gx++) for (let gy = 0; gy < 9; gy++) { const x = gx * 40 + (gy % 2) * 20, y = 150 + gy * 34, a = Math.min(...[260, 420, 580, 740].map(q => Math.abs(q - x))); if (y > 262 + a * 1.5 && x > 170 && x < 830) continue; d += stella(x, y, f1(3 + r() * 5)); } return d; }

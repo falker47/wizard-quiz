@@ -61,7 +61,7 @@ for (const quiz of solo.length ? solo : Object.keys(QUIZ)) {
   const { righe, errori } = await pilota({ url: new URL(`../${quiz}/index.html?lang=it`, import.meta.url).href, avvio: 900, viste: [{ w: 390, h: 664, mobile: true, ridotto: true }], passi }, () => { });
   let giusti = 0;
   scelti.forEach((p, k) => {
-    const r = righe[k] ? JSON.parse(righe[k].slice(righe[k].indexOf('{'))) : {}, ok = p.attesi.includes(r.nome) && r.domande === p.domande && (!p.frase || p.frase === r.frase);
+    const r = righe[k] ? JSON.parse(righe[k].slice(righe[k].indexOf('{'))) : {}, ok = p.attesi.includes(r.nome) && r.domande === p.domande && (!p.frase || p.frase === r.frase?.replaceAll('\u00a0', ' '));
     if (ok) giusti++; else console.log(`DIVERSO ${quiz} ${p.cod}: atteso ${p.attesi.join(' o ')} con ${p.domande} domande, trovato ${JSON.stringify(r)}`);
   });
   if (errori.length) console.error('ERRORI\n' + [...new Set(errori)].join('\n'));

@@ -1,13 +1,13 @@
 # Crediti delle sagome
 
-Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.phylopic.org), una raccolta di profili di specie con licenza libera. Sono **modificate**: contorni semplificati, a volte ruotati, uniti o ritagliati, con occhi, manti e rilievo aggiunti qui. Gli autori non hanno a che fare con questo progetto e non lo approvano.
+Le sagome degli animali in `comune/sagome.js`, e tre figure di `comune/oggetti.js`, partono da [PhyloPic](https://www.phylopic.org), una raccolta di profili di specie con licenza libera. Sono **modificate**: contorni semplificati, a volte ruotati, uniti o ritagliati, con occhi, manti e rilievo aggiunti qui. Gli autori non hanno a che fare con questo progetto e non lo approvano.
 
 ## Con attribuzione richiesta
 
 | Sagoma | Specie | Autore | Licenza | Originale |
 |---|---|---|---|---|
 | orice | *Oryx gazella* | Jan A. Venter, Herbert H. T. Prins, David A. Balfour & Rob Slotow (vectorized by T. Michael Keesey) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/8a6e967b-ff17-416d-9829-58957585b0c9) |
-| cavallo-trotto | *Equus ferus przewalskii* | Mercedes Yrayzoz (vectorized by T. Michael Keesey) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/85d95128-912c-427a-9542-138e1dbf5651) |
+| cavallo-trotto | *Equus ferus przewalskii* | Mercedes Yrayzoz (vectorized by T. Michael Keesey) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/85d95128-912c-427a-9542-138e1dbf5651), anche corpo e zampe del centauro del cappello, specchiato e senza testa, collo e coda |
 | allocco | *Strix aluco* | Caroline Legg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/a9628703-8bc2-4fd6-bf3f-2fa706b380dd) |
 | cornacchia | *Corvus corone* | Stephen James McWilliam | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [immagine](https://www.phylopic.org/images/66050974-e7f8-4b75-9211-6162adccf959) |
 | airone | *Ardea cinerea* | Nina Skinner | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [immagine](https://www.phylopic.org/images/c91c655d-a2d6-485d-8702-b3143e1eaf81) |
@@ -122,11 +122,11 @@ Le sagome degli animali in `comune/sagome.js` partono da [PhyloPic](https://www.
 | oritteropo | *Orycteropus afer* | Pearson Scott Foresman | pubblico dominio | [immagine](https://www.phylopic.org/images/cfee2dca-3767-46b8-8d03-bd8f46e79e9e) |
 | orango | *Pongo* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/3d940099-f674-49bf-b1a1-f5e745db4048) |
 | orango-seduto | *Pongo pygmaeus* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/4a27dce0-012a-41ec-b831-a46e88108f3e) |
-| rospo | *Bufo bufo* | Beth Reinke | CC0 | [immagine](https://www.phylopic.org/images/35ff35a9-fa6c-496f-a279-22908ac7e7ec) |
-| raganella | *Hyla versicolor* | Will Booker | CC0 | [immagine](https://www.phylopic.org/images/c07ce7b7-5fb5-484f-83a0-567bb0795e18) |
+| rospo | *Bufo bufo* | Beth Reinke | CC0 | [immagine](https://www.phylopic.org/images/35ff35a9-fa6c-496f-a279-22908ac7e7ec), anche posa e proporzioni del rospo comune del cappello, con il contorno ripassato |
+| raganella | *Hyla versicolor* | Will Booker | CC0 | [immagine](https://www.phylopic.org/images/c07ce7b7-5fb5-484f-83a0-567bb0795e18), anche la raganella del cappello, girata, senza la mano lontana e con un ramo |
 
 ## Disegnate per questo progetto
 
 Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
 
-Gli animali e le creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.
+Gli altri animali e le altre creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.

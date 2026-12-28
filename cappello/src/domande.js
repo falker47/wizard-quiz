@@ -54,7 +54,7 @@
       ['I grossi funghi rossi che chiacchierano', 'The fat red toadstools, which seem to be chatting', [0, 0, 100, 0], 'funghi', 'chiedere'],
       ['La vasca che ribolle e fa luce', 'The bubbling pool, with something glowing deep down', [0, 0, 0, 100], 'vasca', 'petrolio'],
       ['La statua del mago: ti ha fatto l’occhiolino?', 'The statue of an old wizard, who may have just winked', [100, 0, 0, 0], 'busto', 'pietra']]),
-    D('boxes', 'oggetti', ['Quattro scatole chiuse. Quale provi ad aprire?', 'Four closed boxes. Which one do you try to open?'], [
+    D('boxes', 'oggetti', ['Quattro scatole misteriose. Quale provi ad aprire?', 'Four mysterious boxes. Which one do you try to open?'], [
       ['La scatolina di tartaruga: qualcosa squittisce', 'The small tortoiseshell one: something inside is squeaking', [0, 0, 100, 0], 'scatola1', 'terra'],
       ['Quella nera lucida, con la runa di Merlino', 'The gleaming black one, marked with Merlin’s rune', [0, 0, 0, 100], 'scatola2', 'nero'],
       ['Lo scrigno d’oro: avverte di segreti e tentazioni', 'The golden casket: it warns of secrets and temptation inside', [0, 100, 0, 0], 'scatola3', 'oro'],
@@ -96,7 +96,7 @@
       ['Conoscere creature magiche', 'Making friends with magical creatures', [0, 0, 100, 0], 'uovo', 'oliva'],
       ['Scoprire i segreti del castello', 'The castle’s secrets', [100, 0, 0, 0], 'castello', 'terra'],
       ['Imparare ogni tipo di magia', 'Every kind of magic there is', [0, 100, 0, 0], 'libro', 'verita']]),
-    D('study-2', 'magia', ['Quali creature vorresti studiare?', 'Which of these would you choose to study?'], [
+    D('study-2', 'magia', ['Quale creatura ti interesserebbe studiare di più?', 'Which creature would you be most curious to study?'], [
       ['I centauri', 'Centaurs', [100, 100, 0, 0], 'centauro', 'foresta'],
       ['I goblin', 'Goblins', [0, 100, 0, 50], 'goblin', 'sabbia'],
       ['Le sirene', 'Merpeople', [0, 0, 100, 100], 'sirena', 'petrolio'],

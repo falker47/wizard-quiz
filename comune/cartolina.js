@@ -25,10 +25,11 @@
   function disegna() {
     const c = cartone(vale(voce.tinta)); for (const k in c) pannello.style.setProperty('--' + k, c[k]);
     titolo.textContent = t(vale(voce.titolo)); const chiudi = t({ it: 'Chiudi', en: 'Close' }); chiudiB.setAttribute('aria-label', chiudi); chiudiB.title = chiudi;
-    pannello.dataset.tipo = voce.tipo || ''; corpo.replaceChildren(); piede.replaceChildren(); linguette.replaceChildren(); voce.disegna(corpo, piede, linguette); linguette.hidden = !linguette.children.length; piede.hidden = !piede.children.length;
-    // Un testo che scorre si deve poter scorrere anche da tastiera.
-    if (corpo.scrollHeight > corpo.clientHeight + 1) corpo.tabIndex = 0; else corpo.removeAttribute('tabindex');
+    pannello.dataset.tipo = voce.tipo || ''; corpo.className = ''; corpo.replaceChildren(); piede.replaceChildren(); linguette.replaceChildren(); voce.disegna(corpo, piede, linguette); linguette.hidden = !linguette.children.length; piede.hidden = !piede.children.length;
+    scorribile();
   }
+  // Un testo che scorre si deve poter scorrere anche da tastiera.
+  function scorribile() { if (corpo.scrollHeight > corpo.clientHeight + 1) corpo.tabIndex = 0; else corpo.removeAttribute('tabindex'); }
   function nascondi() { if (!voce) return; const v = voce; voce = null; pannello.hidden = true; if (sotto) sotto.inert = false; (prima?.isConnected ? prima : null)?.focus?.({ preventScroll: true }); prima = null; v.chiuso?.(); }
   const Pannello = {
     get aperto() { return !!voce; }, ridisegna() { if (!voce) return; disegna(); if (!pannello.contains(document.activeElement)) titolo.focus({ preventScroll: true }); },
@@ -38,6 +39,14 @@
       voce = v; pannello.hidden = false; disegna(); corpo.scrollTop = 0; titolo.focus({ preventScroll: true });
     },
     chiudi() { nascondi(); if (history.state?.pannello) history.back(); },
+    // Le linguette in alto: voci { nome, tinta }, quella aperta e che cosa fare quando se ne sceglie un'altra.
+    linguette(voci, quale, scegli) {
+      const vai = k => { scegli(k); Pannello.ridisegna(); corpo.scrollTop = 0; linguette.children[k].focus({ preventScroll: true }); };
+      linguette.append(...voci.map((v, i) => {
+        const b = el('button', '', t(v.nome)), c = cartone(v.tinta); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === quale)); b.tabIndex = i === quale ? 0 : -1; b.style.cssText = `--terra:${c.terra};--testo:${c.testo}`;
+        b.onclick = () => vai(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vai((quale + d + voci.length) % voci.length); } }; return b;
+      }));
+    },
   };
   addEventListener('popstate', nascondi); // il tasto indietro chiude il pannello, non la pagina
   chiudiB.onclick = Pannello.chiudi; pannello.addEventListener('click', e => { if (e.target === pannello) Pannello.chiudi(); });
@@ -85,11 +94,31 @@
     q.forEach(([a, b], i) => p[i ? 'lineTo' : 'moveTo'](a, b)); p.closePath(); return p;
   }
   function cornice(g, spessa = 34) {
-    const f = new Path2D(); f.rect(-60, -60, L + 120, A + 120); f.addPath(bordo(spessa, spessa, L - spessa * 2, A - spessa * 2, 12)); g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = SCURO; g.fill(f, 'evenodd'); g.restore();
+    const { width: l, height: a } = g.canvas, f = new Path2D(); f.rect(-60, -60, l + 120, a + 120); f.addPath(bordo(spessa, spessa, l - spessa * 2, a - spessa * 2, 12)); g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = SCURO; g.fill(f, 'evenodd'); g.restore();
   }
-  async function mantovana(g, alta) { const d = document.createElement('div'); d.innerHTML = Sipario.svg(caso); const m = d.querySelector('.mantovana'); m.setAttribute('xmlns', N); m.setAttribute('width', L); m.setAttribute('height', alta); g.drawImage(await daSvg(new XMLSerializer().serializeToString(m)), 0, 0, L, alta); }
-  function firma(g, y) { scrivi(g, 'Wizard Quiz', 84, y, 42, CREMA, 'left'); scrivi(g, INDIRIZZO, L - 84, y, 31, CREMA, 'right'); }
-  const inPng = c => new Promise((si, no) => c.toBlob(b => b ? si(b) : no(new Error('immagine vuota')), 'image/png'));
+  async function mantovana(g, alta) { const L = g.canvas.width; const d = document.createElement('div'); d.innerHTML = Sipario.svg(caso); const m = d.querySelector('.mantovana'); m.setAttribute('xmlns', N); m.setAttribute('width', L); m.setAttribute('height', alta); g.drawImage(await daSvg(new XMLSerializer().serializeToString(m)), 0, 0, L, alta); }
+  function firma(g, y) { scrivi(g, 'Wizard Quiz', 84, y, 42, CREMA, 'left'); scrivi(g, INDIRIZZO, g.canvas.width - 84, y, 31, CREMA, 'right'); }
+  const inPng = c => new Promise((si, no) => c.toBlob(b => b ? si({ blob: b, larga: c.width, alta: c.height }) : no(new Error('immagine vuota')), 'image/png'));
+
+  // ---- La spiegazione sulla tela ----
+  // Una voce d'elenco è un testo, oppure un nome con la sua descrizione: [nome, testo].
+  const voci = c => ((Array.isArray(c.elenco) ? c.elenco : t(c.elenco)) || []).map(x => { const [n, s] = Array.isArray(x) ? x : [x.nome || x.titolo, x.nome || x.titolo ? x.testo : x]; return [n && t(n), s && t(s)]; });
+  // I capitoli in colonna, dall'alto y. Senza disegna misura soltanto. Restituisce dove finisce.
+  function capitoli(g, lista, x, y, largo, disegna = true) {
+    const scrive = (testo, px, passo, sx, w, colore) => { g.font = carattere(px); for (const r of righe(g, testo, w)) { y += passo; if (disegna) scrivi(g, r, sx, y, px, colore, 'left'); } };
+    lista.forEach((c, i) => {
+      if (i) y += 34; if (c.titolo) { scrive(t(c.titolo), 45, 52, x, largo, '#8b2a40'); y += 5; }
+      if (c.testo) t(c.testo).split('\n\n').forEach((p, k) => { if (k) y += 16; scrive(p, 34, 45, x, largo, '#2a0b1c'); });
+      for (const [n, s] of voci(c)) { y += 13; const cima = y + 13; if (n) scrive(n, 36, 45, x + 26, largo - 26, '#8b2a40'); if (s) scrive(s, 34, 43, x + 26, largo - 26, '#2a0b1c'); if (disegna) { g.fillStyle = '#a5533f'; g.fillRect(x, cima, 5, y - cima + 9); } }
+    });
+    return y;
+  }
+  // Un foglio di pergamena con i capitoli scritti sopra. Restituisce dove finisce il foglio.
+  const MARGINE = 40;
+  function pergamena(g, lista, x, y, largo, seme, disegna = true) {
+    const fine = capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2, false) + 44; if (!disegna) return fine;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = '#fff1d9'; g.fill(bordo(x, y, largo, fine - y, seme, 4)); g.restore(); capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2); return fine;
+  }
 
   // Il quadretto di un risultato: { sopra, nome, frase, scena, tinta, terreno }.
   async function quadretto(v) {
@@ -100,42 +129,68 @@
     // Nome e frase si stringono insieme finché tutto sta sopra la firma.
     const cima = fine + 14, spazio = A - 142 - cima; let n, f, px, passo, alto;
     for (let s = 1; s > .55; s -= .05) { n = adatta(g, t(v.nome), L - 190, 176 * s, 104 * s); px = Math.round(43 * Math.max(s, .84)); passo = px * 1.27; g.font = carattere(px); f = pari(g, t(v.frase), L - 180); alto = 50 + n.r.length * n.s * .94 + 22 + f.length * passo; if (alto <= spazio) break; }
-    let y = cima + Math.max(0, (spazio - alto) / 2) + 40; scrivi(g, t(v.sopra), L / 2, y, 38, CREMA); y += 10; for (const r of n.r) { y += n.s * .94; scrivi(g, r, L / 2, y, n.s, luce); } y += 22; for (const r of f) { y += passo; scrivi(g, r, L / 2, y, px, '#fff'); }
-    cornice(g); firma(g, A - 72); return inPng(c);
+    intesta(g, v, cima + Math.max(0, (spazio - alto) / 2) + 40, luce, n, f, px, passo); cornice(g); firma(g, A - 72); return inPng(c);
+  }
+  function intesta(g, v, y, luce, n, f, px, passo) { scrivi(g, t(v.sopra), L / 2, y, 38, CREMA); y += 10; for (const r of n.r) { y += n.s * .94; scrivi(g, r, L / 2, y, n.s, luce); } y += 22; for (const r of f) { y += passo; scrivi(g, r, L / 2, y, px, '#fff'); } return y; }
+  // Lo stesso risultato con tutta la spiegazione sotto: la tela si allunga quanto serve. In più: capitoli.
+  async function dettagliato(v) {
+    await pronto(); const fine = 742, prova = tela(1, 1).getContext('2d'), n = adatta(prova, t(v.nome), L - 190, 150, 92), px = 40, passo = 51; prova.font = carattere(px); const f = pari(prova, t(v.frase), L - 180);
+    const foglio = fine + 122 + n.r.length * n.s * .94 + f.length * passo, sotto = pergamena(prova, v.capitoli, 66, foglio, L - 132, 71, false), alta = Math.ceil(sotto + 136), c = tela(L, alta), g = c.getContext('2d');
+    const scuro = await scenaSu(g, v.scena, v.tinta, L, fine + 60, { x: 46, y: 104, w: L - 92, h: fine - 104 }); g.fillStyle = v.terreno || scuro; g.fillRect(0, fine, L, alta - fine); await mantovana(g, 104);
+    intesta(g, v, fine + 48, chiara(tavola(v.tinta)), n, f, px, passo); pergamena(g, v.capitoli, 66, foglio, L - 132, 71); cornice(g); firma(g, alta - 72); return inPng(c);
+  }
+  // Una locandina: figura a sinistra, nome e frase a destra.
+  const FOTO = 246;
+  async function locandina(g, v, x, y, w, h, i) {
+    const q = v.manca ? { terra: '#2c0a1b', testo: CREMA, dosso: '#4d1229' } : cartone(v.tinta), taglio = bordo(x, y, w, h, 30 + i, 4);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = q.terra; g.fill(taglio); g.restore(); g.save(); g.clip(taglio);
+    if (v.foto) { const m = await immagine(v.foto).catch(() => null); if (m) { const l = FOTO + 20, k = Math.max(l / m.width, h / m.height); g.drawImage(m, (m.width - l / k) / 2, (m.height - h / k) * .62, l / k, h / k, x, y, l, h); } }
+    // Il bordo strappato tra figura e parole, su due fogli.
+    for (const [o, colore] of [[0, q.dosso], [12, q.terra]]) { const r = caso(50 + i + o); g.fillStyle = colore; g.beginPath(); g.moveTo(x + w + 9, y - 9); for (let k = 0; k <= 8; k++) g.lineTo(x + FOTO + o + (r() - .5) * 18, y - 9 + k * (h + 18) / 8); g.lineTo(x + w + 9, y + h + 9); g.fill(); }
+    if (v.manca) { g.globalAlpha = .55; scrivi(g, '?', x + FOTO / 2, y + h / 2 + 62, 180, CREMA); g.globalAlpha = 1; }
+    g.restore(); const sx = x + FOTO + 46, largo = w - FOTO - 82, n = adatta(g, v.manca ? t(v.manca) : t(v.nome), largo, v.manca ? 50 : 84, v.manca ? 34 : 52); g.font = carattere(31); let f = v.frase ? pari(g, t(v.frase), largo) : []; if (f.length > 4 - n.r.length) f = righe(g, t(v.frase), largo).slice(0, 5 - n.r.length);
+    let Y = y + (h - (34 + 12 + n.r.length * n.s + 14 + f.length * 40)) / 2 + 26; scrivi(g, t(v.sopra), sx, Y, 31, q.testo, 'left'); Y += 10; for (const r of n.r) { Y += n.s * .95; scrivi(g, r, sx, Y, n.s, q.testo, 'left'); } Y += 14; for (const r of f) { Y += 40; scrivi(g, r, sx, Y, 31, q.testo, 'left'); }
+  }
+  // Il sipario chiuso dietro alle locandine, con il titolo in alto.
+  async function fondale(g, intestazione, max, y) {
+    const { width: l, height: a } = g.canvas, telo = l / 2 + 20, d = document.createElement('div'); d.innerHTML = Sipario.svg(caso);
+    for (const [i, s] of [...d.children].slice(0, 2).entries()) { s.setAttribute('xmlns', N); s.setAttribute('width', telo); s.setAttribute('height', a); g.drawImage(await daSvg(new XMLSerializer().serializeToString(s)), i ? l - telo : 0, 0, telo, a); }
+    await mantovana(g, 104); const q = adatta(g, intestazione, l - 200, max, 56); q.r.forEach((r, i) => scrivi(g, r, l / 2, y - (q.r.length - 1) * 26 + i * q.s, q.s, '#ffe9c4'));
   }
   // Il profilo intero: tre locandine appese al sipario. voci: [{ sopra, nome, frase, tinta, foto } | { sopra, manca }].
   async function manifesto(intestazione, voci) {
-    await pronto(); const c = tela(L, A), g = c.getContext('2d'), d = document.createElement('div'); d.innerHTML = Sipario.svg(caso);
-    for (const [i, s] of [...d.children].slice(0, 2).entries()) { s.setAttribute('xmlns', N); s.setAttribute('width', 560); s.setAttribute('height', A); g.drawImage(await daSvg(new XMLSerializer().serializeToString(s)), i ? L - 560 : 0, 0, 560, A); }
-    await mantovana(g, 104); const a = adatta(g, intestazione, L - 200, 92, 56); a.r.forEach((r, i) => scrivi(g, r, L / 2, 214 - (a.r.length - 1) * 26 + i * a.s, a.s, '#ffe9c4'));
-    const x = 78, w = L - 156, h = 318, foto = 246;
-    for (const [i, v] of voci.entries()) {
-      const y = 262 + i * (h + 18), q = v.manca ? { terra: '#2c0a1b', testo: CREMA, dosso: '#4d1229' } : cartone(v.tinta), taglio = bordo(x, y, w, h, 30 + i, 4);
-      g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = q.terra; g.fill(taglio); g.restore(); g.save(); g.clip(taglio);
-      if (v.foto) { const m = await immagine(v.foto).catch(() => null); if (m) { const l = foto + 20, k = Math.max(l / m.width, h / m.height); g.drawImage(m, (m.width - l / k) / 2, (m.height - h / k) * .62, l / k, h / k, x, y, l, h); } }
-      // Il bordo strappato tra figura e parole, su due fogli.
-      for (const [o, colore] of [[0, q.dosso], [12, q.terra]]) { const r = caso(50 + i + o); g.fillStyle = colore; g.beginPath(); g.moveTo(x + w + 9, y - 9); for (let k = 0; k <= 8; k++) g.lineTo(x + foto + o + (r() - .5) * 18, y - 9 + k * (h + 18) / 8); g.lineTo(x + w + 9, y + h + 9); g.fill(); }
-      if (v.manca) { g.globalAlpha = .55; scrivi(g, '?', x + foto / 2, y + h / 2 + 62, 180, CREMA); g.globalAlpha = 1; }
-      g.restore(); const sx = x + foto + 46, largo = w - foto - 82, n = adatta(g, v.manca ? t(v.manca) : t(v.nome), largo, v.manca ? 50 : 84, v.manca ? 34 : 52); g.font = carattere(31); let f = v.frase ? pari(g, t(v.frase), largo) : []; if (f.length > 4 - n.r.length) f = righe(g, t(v.frase), largo).slice(0, 5 - n.r.length);
-      let Y = y + (h - (34 + 12 + n.r.length * n.s + 14 + f.length * 40)) / 2 + 26; scrivi(g, t(v.sopra), sx, Y, 31, q.testo, 'left'); Y += 10; for (const r of n.r) { Y += n.s * .95; scrivi(g, r, sx, Y, n.s, q.testo, 'left'); } Y += 14; for (const r of f) { Y += 40; scrivi(g, r, sx, Y, 31, q.testo, 'left'); }
-    }
+    await pronto(); const c = tela(L, A), g = c.getContext('2d'), h = 318; await fondale(g, intestazione, 92, 214);
+    for (const [i, v] of voci.entries()) await locandina(g, v, 78, 262 + i * (h + 18), L - 156, h, i);
     cornice(g, 26); firma(g, A - 62); return inPng(c);
+  }
+  // Lo stesso profilo con le spiegazioni: ogni locandina ha sotto la sua pergamena. Con più di un risultato i fogli stanno su due colonne,
+  // così l'immagine resta un manifesto e non una striscia. In più, per ogni voce: capitoli.
+  async function manifestone(intestazione, voci) {
+    await pronto(); const due = voci.filter(v => v.capitoli).length > 1, w = L - 156, larga = due ? L * 2 - 114 : L, prova = tela(1, 1).getContext('2d'), h = 318, cima = due ? 300 : 262, colonne = Array.from({ length: due ? 2 : 1 }, () => cima), posti = [];
+    for (const [i, v] of [...voci.entries()].sort(([, a], [, b]) => !!b.capitoli - !!a.capitoli)) { const k = colonne.indexOf(Math.min(...colonne)), y = colonne[k], sotto = v.capitoli ? pergamena(prova, v.capitoli, 0, y + h - 6, w - 24, 80 + i, false) : y + h; posti.push([v, i, 78 + k * (w + 42), y]); colonne[k] = sotto + 40; }
+    const alta = Math.ceil(Math.max(...colonne) + 90), c = tela(larga, alta), g = c.getContext('2d'); await fondale(g, intestazione, due ? 124 : 92, due ? 236 : 214);
+    for (const [v, i, x, y] of posti) { if (v.capitoli) pergamena(g, v.capitoli, x + 12, y + h - 6, w - 24, 80 + i); await locandina(g, v, x, y, w, h, i); }
+    cornice(g, 26); firma(g, alta - 62); return inPng(c);
   }
 
   // ---- Condividere ----
-  // { titolo, tinta, file, testo, crea }: crea() dà il PNG; si rifà quando cambia la lingua. testo può essere una funzione.
-  function condividi({ titolo, tinta, file, testo, crea }) {
-    let giro = 0, indirizzo = null; const libera = () => { if (indirizzo) URL.revokeObjectURL(indirizzo); indirizzo = null; };
+  // { titolo, tinta, file, testo, semplice, dettagli }: semplice() e dettagli() danno i due PNG tra cui scegliere; si rifanno quando cambia la lingua. testo può essere una funzione.
+  const VERSIONI = [{ it: 'Quadretto', en: 'Picture' }, { it: 'Con i dettagli', en: 'With the details' }];
+  function condividi({ titolo, tinta, file, testo, semplice, dettagli }) {
+    let giro = 0, indirizzo = null, quale = 0; const libera = () => { if (indirizzo) URL.revokeObjectURL(indirizzo); indirizzo = null; };
     Pannello.apri({
       titolo, tinta, tipo: 'condividi', chiuso() { giro++; libera(); },
       async disegna(corpo, piede) {
+        Pannello.linguette(VERSIONI.map(nome => ({ nome, tinta })), quale, i => quale = i); const crea = quale ? dettagli : semplice, nome = quale ? file.replace('.png', t({ it: '-dettagli.png', en: '-details.png' })) : file;
         const mio = ++giro, avviso = el('p', 'avviso', t({ it: 'Ritaglio la tua immagine…', en: 'Cutting out your picture…' })); avviso.setAttribute('role', 'status'); corpo.append(avviso);
-        let blob; try { blob = await crea(); } catch { if (mio === giro) avviso.textContent = t({ it: 'L’immagine non è venuta. Chiudi e riprova.', en: 'The picture didn’t come out. Close this and try again.' }); return; }
+        let blob, larga, alta; try { ({ blob, larga, alta } = await crea()); } catch { if (mio === giro) avviso.textContent = t({ it: 'L’immagine non è venuta. Chiudi e riprova.', en: 'The picture didn’t come out. Close this and try again.' }); return; }
         if (mio !== giro) return; libera(); indirizzo = URL.createObjectURL(blob);
-        const img = el('img', 'quadretto'); img.src = indirizzo; img.width = L; img.height = A; img.alt = t(vale(testo)); corpo.replaceChildren(img, avviso); avviso.textContent = '';
-        const foglio = new File([blob], file, { type: 'image/png' }), dati = { files: [foglio], title: 'Wizard Quiz', text: `${t(vale(testo))} https://${INDIRIZZO}/` }, tasti = [];
+        const img = el('img', 'quadretto'); img.src = indirizzo; img.width = larga; img.height = alta; img.alt = t(vale(testo)); corpo.replaceChildren(img, avviso); avviso.textContent = '';
+        // Un'immagine lunga si guarda a tutta larghezza, scorrendo; i tasti restano in vista.
+        corpo.classList.toggle('lungo', !!quale); if (quale) corpo.tabIndex = 0;
+        const foglio = new File([blob], nome, { type: 'image/png' }), dati = { files: [foglio], title: 'Wizard Quiz', text: `${t(vale(testo))} https://${INDIRIZZO}/` }, tasti = [];
         if (navigator.canShare?.({ files: [foglio] })) { const b = el('button', 'biglietto', t({ it: 'Condividi', en: 'Share' })); b.onclick = () => navigator.share(dati).catch(() => { }); tasti.push(b); }
-        const a = el('a', tasti.length ? 'filo' : 'biglietto', t({ it: 'Scarica', en: 'Download' })); a.href = indirizzo; a.download = file; tasti.push(a);
+        const a = el('a', tasti.length ? 'filo' : 'biglietto', t({ it: 'Scarica', en: 'Download' })); a.href = indirizzo; a.download = nome; tasti.push(a);
         if (window.ClipboardItem && navigator.clipboard?.write) { const b = el('button', 'filo', t({ it: 'Copia', en: 'Copy' })); b.onclick = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => avviso.textContent = t({ it: 'Immagine copiata.', en: 'Picture copied.' }), () => avviso.textContent = t({ it: 'Il browser non permette di copiarla: usa Scarica.', en: 'Your browser won’t let us copy it. Use Download instead.' })); tasti.push(b); }
         tasti.forEach(b => { if (b.tagName === 'BUTTON') b.type = 'button'; }); piede.replaceChildren(...tasti); piede.hidden = false;
       },
@@ -143,5 +198,5 @@
   }
   const nomeFile = s => 'wizard-quiz-' + s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
 
-  window.Pannello = Pannello; window.Cartolina = { quadretto, manifesto, miniatura, condividi, cartone, nomeFile, el };
+  window.Pannello = Pannello; window.Cartolina = { quadretto, dettagliato, manifesto, manifestone, voci, miniatura, condividi, cartone, nomeFile, el };
 })();

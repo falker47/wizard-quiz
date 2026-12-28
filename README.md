@@ -22,8 +22,8 @@ Le frasi sono riscritte con parole nuove in tutte e due le lingue, con lo stesso
 
 Non è un prodotto ufficiale e non è collegato a chi detiene i diritti di Harry Potter. I nomi delle case e del mondo magico appartengono ai rispettivi titolari. Non ci sono stemmi, loghi, immagini, musiche o font ufficiali:
 
-- scene, oggetti e creature sono disegnati da zero in SVG e canvas
-- le sagome degli animali vengono in gran parte da [PhyloPic](https://www.phylopic.org/), con licenze libere: autori, licenze e modifiche sono in `docs/crediti-sagome.md`. Le creature fantastiche sono composte o disegnate per questo progetto
+- scene, oggetti e creature sono disegnati in SVG e canvas per questo progetto
+- le sagome degli animali, e il corpo del centauro, vengono in gran parte da [PhyloPic](https://www.phylopic.org/), con licenze libere: autori, licenze e modifiche sono in `docs/crediti-sagome.md`. Le creature fantastiche sono composte o disegnate per questo progetto
 - musica ed effetti sono generati dal browser mentre si gioca, senza file audio
 - il font è [Federo](https://fonts.google.com/specimen/Federo), con licenza SIL Open Font License 1.1 (testo in `comune/fonts/OFL-federo.txt`)
 
@@ -49,8 +49,8 @@ Se nel sistema è attiva la riduzione delle animazioni, i movimenti diventano se
 ## Dopo il risultato
 
 - **Spiegazione.** Il carattere della casa e i suoi maghi famosi, con le altre tre case da sfogliare; legno, nucleo, lunghezza e flessibilità della bacchetta; l'animale del patronus e chi lo evoca nella saga.
-- **Quadretto.** Un'immagine del risultato pronta da condividere, scaricare o copiare.
-- **Profilo.** Raccoglie i tre risultati, con un nome facoltativo, e si condivide in un'immagine sola. Si apre dalla pagina iniziale e si cancella da lì.
+- **Quadretto.** Un'immagine del risultato pronta da condividere, scaricare o copiare, in due versioni: semplice oppure con tutta la spiegazione.
+- **Profilo.** Raccoglie i tre risultati, con un nome facoltativo, e si condivide in un'immagine sola, anche questa semplice o con i dettagli. Si apre dalla pagina iniziale e si cancella da lì.
 
 Risposte, preferenze e profilo restano solo nel browser (`localStorage`). Le immagini nascono sul dispositivo e non vengono inviate a nessuno se non le condividi tu.
 

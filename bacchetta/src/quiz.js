@@ -1,7 +1,7 @@
 // La bacchetta: 7 domande in ordine fisso, quattro tabelle. La regia è in comune/teatro.js.
 (function () {
   const { DOMANDE, LEGNI, NUCLEI, FLESSIBILITA } = Dati, F = Forbici, { anima, ridotto, E, hex, rgb } = Motore, OMBRA = '#14060f', LUNGA = 372;
-  const scelte = date => Object.fromEntries(date.map(([d, i]) => [d.id, i])), minuscolo = s => s.toLowerCase();
+  const scelte = date => Object.fromEntries(date.map(([d, i]) => [d.id, i])), minuscolo = s => s.toLowerCase(), unita = (n, u) => `${n} ${u}`.replaceAll(' ', '\u00a0');
   const pollici = s => { const [n, mezzi] = s.split(' '); return +n + ({ '¼': .25, '½': .5, '¾': .75 }[mezzi] || 0); };
 
   // In bottega: una bacchetta sospesa sopra la sua scatola; alla fine scende verso chi gioca.
@@ -35,7 +35,7 @@
       const volte = l => Math.round(r.totale / r.uguali).toLocaleString(l, { useGrouping: 'always' }), parte = l => Quote.cifra(r.stessoLegno / r.totale, l);
       return {
         id: e, nome: { it: legno, en: e.legno },
-        frase: { it: `Con ${nucleo}, ${e.lunghezza} pollici, ${flessibile}.`, en: `${e.nucleo} core, ${e.lunghezza} inches, ${minuscolo(e.flessibilita)}.` },
+        frase: { it: `Con ${nucleo}, ${unita(e.lunghezza, 'pollici')}, ${flessibile}.`, en: `${e.nucleo} core, ${unita(e.lunghezza, 'inches')}, ${minuscolo(e.flessibilita)}.` },
         nota: { it: `Rispondendo a caso, una bacchetta identica esce una volta su ${volte('it')}, e questo legno ${Quote.nel(parte('it'))} dei casi.`, en: `With random answers, this exact wand comes up once in ${volte('en')} tries, and this wood ${parte('en')} of the time.` },
         scena: Disegno.scena({ colore, impugnatura, pollici: pollici(e.lunghezza), tinta }), tinta, suono: 'bacchetta', guida: Guida.di(e), invito: { it: 'Tutto sulla tua bacchetta', en: 'Read about your wand' },
         battute: [

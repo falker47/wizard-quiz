@@ -17,13 +17,23 @@
   // Il primo test non ancora fatto, partendo da quello dopo.
   const prossimo = id => { const i = QUIZ.findIndex(q => q.id === id); return [...QUIZ.slice(i + 1), ...QUIZ.slice(0, Math.max(0, i))].find(q => !risultato(q.id)); };
 
+  // La spiegazione di un risultato salvato. I testi di quel quiz si caricano solo adesso, in un riquadro nascosto: così non toccano quelli della pagina aperta.
+  const TESTI = { cappello: ['domande', 'guida'], bacchetta: ['domande', 'guida'], patronus: ['guida'] };
+  function capitoli(id, chi) {
+    const f = document.createElement('iframe'); f.hidden = true; document.body.append(f); const d = f.contentDocument;
+    const carica = nome => new Promise((si, no) => { const s = d.createElement('script'); s.src = `${RADICE}${id}/src/${nome}.js`; s.onload = si; s.onerror = () => no(new Error('testi non trovati')); d.head.append(s); });
+    return TESTI[id].reduce((p, nome) => p.then(() => carica(nome)), Promise.resolve()).then(() => f.contentWindow.Guida.di(chi).capitoli).finally(() => f.remove());
+  }
+
   function condividi() {
-    const p = leggi(), nome = (p.nome || '').trim();
+    const p = leggi(), nome = (p.nome || '').trim(), titolo = () => nome ? t({ it: `Il profilo di ${nome}`, en: `${nome}’s profile` }) : t({ it: 'Il mio profilo magico', en: 'My wizarding profile' });
+    const voci = () => QUIZ.map(q => { const r = risultato(q.id); return r ? { sopra: q.mio, nome: r.nome, frase: r.frase, tinta: r.tinta, foto: r.foto } : { sopra: q.nome, manca: q.manca }; });
+    // Se una spiegazione non si carica, resta la sua locandina.
+    const complete = () => Promise.all(voci().map((v, i) => v.manca ? v : capitoli(QUIZ[i].id, risultato(QUIZ[i].id).id).then(capitoli => ({ ...v, capitoli }), () => v)));
     Cartolina.condividi({
-      titolo: { it: 'Condividi il profilo', en: 'Share your profile' }, tinta: 'viola', file: Cartolina.nomeFile(nome || 'profilo'),
+      titolo: { it: 'Condividi il profilo', en: 'Share your profile' }, tinta: 'viola', file: Cartolina.nomeFile(nome || t({ it: 'profilo', en: 'profile' })),
       testo: () => { const v = QUIZ.map(q => risultato(q.id)).filter(Boolean).map(r => t(r.nome)).join(', '); return t({ it: `Il mio profilo magico: ${v}.`, en: `My wizarding profile: ${v}.` }); },
-      crea: () => Cartolina.manifesto(nome ? t({ it: `Il profilo di ${nome}`, en: `${nome}’s profile` }) : t({ it: 'Il mio profilo magico', en: 'My wizarding profile' }),
-        QUIZ.map(q => { const r = risultato(q.id); return r ? { sopra: q.mio, nome: r.nome, frase: r.frase, tinta: r.tinta, foto: r.foto } : { sopra: q.nome, manca: q.manca }; })),
+      semplice: () => Cartolina.manifesto(titolo(), voci()), dettagli: async () => Cartolina.manifestone(titolo(), await complete()),
     });
   }
 

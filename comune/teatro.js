@@ -169,19 +169,17 @@
   function apriGuida() {
     const tue = { nome: svelato.nome, tinta: svelato.tinta, capitoli: svelato.guida.capitoli }, tutte = [tue, ...(svelato.guida.altri || []).filter(a => a.id !== svelato.id)]; let quale = 0;
     const crea = (tag, testo) => { const e = document.createElement(tag); if (testo !== undefined) e.textContent = testo; return e; };
-    // Una voce d'elenco è un testo, oppure un nome con la sua descrizione.
-    const riga = x => { const li = crea('li'), [n, s] = Array.isArray(x) ? x : [x.nome || x.titolo, x.nome || x.titolo ? x.testo : x]; if (n) li.append(crea('strong', t(n))); if (s) li.append(crea('span', t(s))); return li; };
+    const riga = ([n, s]) => { const li = crea('li'); if (n) li.append(crea('strong', n)); if (s) li.append(crea('span', s)); return li; };
     Pannello.apri({
       titolo: () => tutte[quale].nome, tinta: () => tutte[quale].tinta, tipo: 'guida',
-      disegna(corpo, piede, linguette) {
-        if (tutte.length > 1) linguette.append(...tutte.map((v, i) => { const b = crea('button', t(v.nome)), c = Cartolina.cartone(v.tinta); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === quale)); b.tabIndex = i === quale ? 0 : -1; b.style.cssText = `--terra:${c.terra};--testo:${c.testo}`;
-          const vai = k => { quale = k; Pannello.ridisegna(); corpo.scrollTop = 0; linguette.children[k].focus({ preventScroll: true }); }; b.onclick = () => vai(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vai((quale + d + tutte.length) % tutte.length); } }; return b; }));
-        for (const c of tutte[quale].capitoli) { const s = crea('section'); if (c.titolo) s.append(crea('h3', t(c.titolo))); if (c.testo) s.append(...t(c.testo).split('\n\n').map(p => crea('p', p))); const voci = Array.isArray(c.elenco) ? c.elenco : t(c.elenco); if (voci?.length) { const ul = crea('ul'); ul.append(...voci.map(riga)); s.append(ul); } corpo.append(s); }
+      disegna(corpo) {
+        if (tutte.length > 1) Pannello.linguette(tutte, quale, i => quale = i);
+        for (const c of tutte[quale].capitoli) { const s = crea('section'), voci = Cartolina.voci(c); if (c.titolo) s.append(crea('h3', t(c.titolo))); if (c.testo) s.append(...t(c.testo).split('\n\n').map(p => crea('p', p))); if (voci.length) { const ul = crea('ul'); ul.append(...voci.map(riga)); s.append(ul); } corpo.append(s); }
       },
     });
   }
   $('scopri').onclick = apriGuida; $('profilo').onclick = Profilo.apri;
-  $('condividi').onclick = () => { const e = svelato, q = Profilo.QUIZ.find(q => q.id === Q.id); Cartolina.condividi({ titolo: PAROLE.condividi, tinta: e.tinta, file: Cartolina.nomeFile(t(e.nome)), testo: () => `${t(q.mio)}: ${t(e.nome)}.`, crea: () => Cartolina.quadretto({ sopra: q.mio, nome: e.nome, frase: e.frase, scena: e.scena, tinta: e.tinta, terreno: e.terreno }) }); };
+  $('condividi').onclick = () => { const e = svelato, q = Profilo.QUIZ.find(q => q.id === Q.id), v = { sopra: q.mio, nome: e.nome, frase: e.frase, scena: e.scena, tinta: e.tinta, terreno: e.terreno, capitoli: e.guida.capitoli }; Cartolina.condividi({ titolo: PAROLE.condividi, tinta: e.tinta, file: Cartolina.nomeFile(t(e.nome)), testo: () => `${t(q.mio)}: ${t(e.nome)}.`, semplice: () => Cartolina.quadretto(v), dettagli: () => Cartolina.dettagliato(v) }); };
   Profilo.alChiudere(() => { if (svelato) scriviStrumenti(); });
   // Il risultato entra subito nel profilo; la figura lo raggiunge durante il dialogo, prima che si possa cambiare pagina.
   function ricordaRisultato(e) {

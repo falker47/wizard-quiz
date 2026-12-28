@@ -108,7 +108,8 @@
     io.guarda = (x, y) => { mira.tx = x; mira.ty = y; };
     io.passo = (ora, dt) => {
       if (sporco) { dipingi(); sporco = false; } if (legate.length && scalda(Math.min(1, dt * 11))) tinge(); const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; muovi(); if (aria) vola(ora, dt);
-      if (!ridotto.matches) vive.forEach((e, i) => { e.style.opacity = (.84 + .16 * Math.sin(ora * 5 + i * 1.3) * Math.sin(ora * 2.3 + i)).toFixed(2); });
+      // Lo stile vince sull’attributo: un pezzo "solo" che tremola deve restare invisibile finché non tocca a lui.
+      if (!ridotto.matches) vive.forEach((e, i) => { e.style.opacity = ((e._p.solo ? e._su : 1) * (.84 + .16 * Math.sin(ora * 5 + i * 1.3) * Math.sin(ora * 2.3 + i))).toFixed(2); });
     };
     return io;
   }
