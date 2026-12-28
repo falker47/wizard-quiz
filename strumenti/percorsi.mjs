@@ -19,21 +19,26 @@ const QUIZ = {
   },
   patronus() {
     const { DOMANDE } = dom('patronus'), { PATRONUS } = req('../patronus/src/nomi.js'), P = req('../patronus/src/punteggio.js');
-    return leggi('../patronus/test/vettori-wizardmore.json').prove.map(p => {
+    // Tre percorsi su cinque nella versione completa; gli altri nella breve e nella completissima, con lo stesso patronus atteso.
+    return leggi('../patronus/test/vettori-wizardmore.json').prove.map((p, k) => {
+      const versione = ['completa', 'breve', 'completa', 'completissima', 'completa'][k % 5];
       const scelte = Object.fromEntries(DOMANDE.map((d, k) => { const s = p[d.gruppo], i = k - DOMANDE.findIndex(x => x.gruppo === d.gruppo); return [d.id, d.gruppo < 5 ? d.risposte.findIndex(r => r.categoria === +s[i]) : 0]; }));
       let date = DOMANDE.filter(d => d.gruppo < 5).map(d => [d, scelte[d.id]]); for (let altre; (altre = P.prosegui(date)).length;) date = [...date, ...altre.map(id => [DOMANDE.find(d => d.id === id), scelte[id]])];
-      return { cod: p.join(' '), scelte, attesi: P.FOGLIE[P.percorso(date)].map(n => PATRONUS[n].nome.it), domande: date.length };
+      const codice = P.percorso(date), vince = g => +(codice[g] ?? 0);
+      if (versione === 'breve') for (const d of DOMANDE) scelte[d.id] = d.risposte.findIndex(r => r.categoria === vince(d.gruppo));
+      return { cod: `${versione} ${p.join(' ')}`, versione, scelte, attesi: P.FOGLIE[codice].map(n => PATRONUS[n].nome.it), domande: { breve: codice.length, completa: date.length, completissima: 38 }[versione] };
     });
   },
 };
 
 // Gira dentro la pagina: un giro completo, dall'apertura alla rivelazione.
-async function gioca(scelte, tastiera, primo) {
+async function gioca(scelte, tastiera, primo, versione) {
   const dormi = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id);
   const attendi = async f => { for (let i = 0; i < 900; i++) { if (f()) return; await dormi(20); } throw new Error('fermo a: ' + $('domanda').textContent); };
   const bottoni = () => [...document.querySelectorAll('.finestra:not(:disabled)')], viste = new Set();
   if (!primo) $('ricomincia').click();
   await attendi(() => !$('proscenio').hidden && Teatro.fase === 'intro');
+  if (versione) $('versioni').children[Quiz.versioni.findIndex(v => v.id === versione)].click();
   $('alza').click();
   for (let n = 0; ; n++) {
     await attendi(() => Teatro.fase === 'finale' || (Teatro.fase === 'gioco' && !Teatro.occupato && Teatro.stato.n === n));
@@ -41,7 +46,7 @@ async function gioca(scelte, tastiera, primo) {
     const id = Teatro.stato.ordine[n], d = Dati.DOMANDE.find(d => d.id === id); let i = scelte[id]; viste.add(id);
     // L'animale si sceglie in due tocchi: prima la specie, poi la varietà.
     if (d.specie) { bottoni()[Math.floor(i / 5)].click(); await dormi(30); await attendi(() => !Teatro.occupato && bottoni().length === 5); i %= 5; }
-    if (bottoni()[i].textContent !== d.risposte[scelte[id]].t.it) throw new Error('testo diverso in ' + id);
+    if (!bottoni()[i].textContent.includes(d.risposte[scelte[id]].t.it)) throw new Error('testo diverso in ' + id);
     if (tastiera) dispatchEvent(new KeyboardEvent('keydown', { key: String(i + 1), bubbles: true })); else bottoni()[i].click();
     await dormi(10);
   }
@@ -52,7 +57,7 @@ async function gioca(scelte, tastiera, primo) {
 let male = 0;
 for (const quiz of solo.length ? solo : Object.keys(QUIZ)) {
   const tutti = QUIZ[quiz](), quanti = Math.min(chiesto, tutti.length), scelti = Array.from({ length: quanti }, (_, i) => tutti[Math.floor(i * tutti.length / quanti)]);
-  const passi = scelti.map(({ scelte }, k) => ({ js: `(${gioca})(${JSON.stringify(scelte)}, ${k % 2 === 1}, ${k === 0})` }));
+  const passi = scelti.map(({ scelte, versione }, k) => ({ js: `(${gioca})(${JSON.stringify(scelte)}, ${k % 2 === 1}, ${k === 0}, ${JSON.stringify(versione)})` }));
   const { righe, errori } = await pilota({ url: new URL(`../${quiz}/index.html?lang=it`, import.meta.url).href, avvio: 900, viste: [{ w: 390, h: 664, mobile: true, ridotto: true }], passi }, () => { });
   let giusti = 0;
   scelti.forEach((p, k) => {

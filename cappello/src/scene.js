@@ -1,8 +1,11 @@
 // I 28 fondali. q = inquadratura [alto, basso, larghezza minima]; sole = [x, y, raggio] della luce; p() = piani dal più lontano al più vicino.
 (function () {
-  const F = Forbici, { caso, f1, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, ragazzo, bimbo, maga, professore, signore, troll, centauro, volante, candela, lampione, posa, disco } = F;
+  const F = Forbici, { caso, f1, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, ragazzo, bimbo, maga, professore, signore, troll, centauro, volante, candela, lampione, posa, disco, bestia, ombraDi } = F;
   const { DOMANDE } = Dati, tinta = (id, i) => TINTE[DOMANDE.find(d => d.id === id).risposte[i].c];
   const archi = (xs, y, w, h) => xs.map(x => arco(x, y, w, h)).join(''), finestre = (punti, w, h) => punti.map(([x, y]) => `M${x - w / 2} ${y}v${-h * .7}q${w / 2} ${-h * .5} ${w} 0v${h * .7}z`).join('');
+
+  // Gli occhi del gufo: due dischi chiari, l'iride d'oro, la pupilla; sotto, il becco.
+  const GUFO = (() => { const [[a, b], [e, g]] = Sagome.gufo.o; return [{ d: tondo(a, b, 62) + tondo(e, g, 62), tono: 'luce' }, { d: tondo(a, b, 42) + tondo(e, g, 42), tono: 'buio' }, { d: tondo(a, b, 21) + tondo(e, g, 21), tono: 'orlo' }, { d: `M${(a + e) / 2 - 17} ${b + 34}h34l-17 50z`, tono: 'orlo' }]; })();
 
   const SCENE = {
     // ---- Apertura ----
@@ -82,7 +85,7 @@
     troll: { q: [215, 890, 760], sole: [380, 440, .1], p: () => [
       { z: .1, p: [{ d: parete(arco(370, 720, 300, 520)), v: .4, buco: 1 }, { d: rett(366, 180, 8, 540) + rett(220, 430, 300, 8) + rett(220, 560, 300, 8), v: .4 }] },
       { z: .3, p: [{ d: scaffale(-90, 210, [330, 460, 590, 720], 8, 1) + scaffale(800, 210, [330, 460, 590, 720], 8, 50) + scaffale(1020, 210, [330, 460, 590, 720], 8, 100), v: .68 }, { d: foglie(44, 12, 280, 620, 300, 560), luce: '#fff3d6', f: .8 }] },
-      { z: .55, p: [...troll(708, 880, 1), { d: 'M560 880l40-34 26 12 30-26 24 34 40-14 20 28z' }] },
+      { z: .55, p: [...troll(704, 880, .76, -1), { d: 'M770 880l40-34 26 12 30-26 24 34 40-14 20 28z' }] },
       { z: .75, p: [{ d: 'M116 738H470v18H452V880H434V756H152V880H134V756H116z' }, ...posa('fiala', 190, 680, 2.5, { luce: '#7fe0b8' }), ...posa('registri', 294, 690, 2.4, { taglio: '#ffd98a' }), ...posa('rune', 400, 681, 2.5, { taglio: '#b9c6ff' })] }, { z: .9, p: [piano(878)] }] },
     difficulty: { q: [250, 910, 640], sole: [640, 400, .06], p: () => [
       { z: .1, p: [{ d: colle(650, 120, 81), v: .22 }, { d: casa(806, 676, 46, 34, 26) + casa(862, 682, 40, 30, 22), v: .5 }, { d: rett(796, 654, 8, 9) + rett(812, 654, 8, 9) + rett(858, 662, 8, 9), luce: '#ffc25c', vivo: 1 }] }, { z: .3, p: [{ d: colle(748, 60, 82), v: .42 }] },
@@ -108,14 +111,14 @@
     'study-2': { q: [225, 895, 750], sole: [285, 420, .14], p: () => [
       { z: .06, p: [{ d: tondo(285, 430, 138), luce: '#fff6da' }, { d: ali(560, 330, 34) + ali(650, 290, 24) + ali(470, 300, 18) + ali(720, 350, 16), voce: 4 }] },
       { z: .22, p: [{ d: colle(690, 60, 111) + Array.from({ length: 14 }, (_, i) => abete(-60 + i * 90, 720, 120 + (i * 53) % 90, i + 60)).join(''), v: .42 }] },
-      { z: .4, p: [{ d: colle(780, 26, 112), v: .68 }, ...posa('fantasma', 752, 620, 3.4, { luce: '#f4fbff', voce: 3, vivo: 1 }), { d: 'M40 850L112 700L196 612L300 596L384 640L424 760L486 850Z' }, ...posa('lupo', 274, 502, 4.4), { d: tondo(292, 452, 5), luce: '#ffd06b', voce: 5 }] },
+      { z: .4, p: [{ d: colle(780, 26, 112), v: .68 }, ...posa('fantasma', 752, 620, 3.4, { luce: '#f4fbff', voce: 3, vivo: 1 }), { d: 'M40 850L112 700L196 612L300 596L384 640L424 760L486 850Z' }, ...ombraDi('lupo-fermo', 272, 612, 196, { verso: -1, occhi: '#ffd06b', voce: 5 })] },
       { z: .6, p: [{ d: colle(846, 14, 113) }, ...centauro(560, 852, .94), { d: ovale(776, 856, 84, 17), luce: '#9fdde4', voce: 2 }, ...posa('sirena', 776, 806, 2.4).slice(0, 1)] },
       { z: 1, p: [{ d: abete(60, 980, 560, 14) + abete(960, 980, 620, 18) + erba(884, 8, 30) + colle(960, 20, 6) }, { d: [[44, 760], [78, 762], [944, 740], [980, 738]].map(([x, y]) => ovale(x, y, 9, 6)).join(''), luce: '#ffe07a', vivo: 1 }] }] },
 
     // ---- Dilemmi ----
     bridge: { q: [225, 905, 700], sole: [420, 480, .11], p: () => [
       { z: .1, p: [{ d: 'M-900 2600V420L-300 470L-40 330L90 520L190 560L260 2600ZM1900 2600V400L1200 450L1010 320L900 520L800 560L730 2600Z', v: .3 }] }, { z: .25, p: [{ d: 'M-900 2600V600L60 560L150 690L210 2600ZM1900 2600V590L950 560L860 690L800 2600Z', v: .55 }] },
-      { z: .5, p: [{ d: `M-900 742H1900V2600H-900Z${[250, 500, 750].map(x => `M${x - 98} 2600V880Q${x - 98} 806 ${x} 806T${x + 98} 880V2600Z`).join('')}`, buco: 1 }, { d: `M-900 730h2800v14h-2800z${Array.from({ length: 28 }, (_, i) => rett(-880 + i * 100, 700, 26, 34)).join('')}` }, ...troll(620, 734, .8), ragazzo(226, 734, 1.25), maga(300, 734, 1.25), bimbo(372, 734, 1.25)] },
+      { z: .5, p: [{ d: `M-900 742H1900V2600H-900Z${[250, 500, 750].map(x => `M${x - 98} 2600V880Q${x - 98} 806 ${x} 806T${x + 98} 880V2600Z`).join('')}`, buco: 1 }, { d: `M-900 730h2800v14h-2800z${Array.from({ length: 28 }, (_, i) => rett(-880 + i * 100, 700, 26, 34)).join('')}` }, ...troll(650, 734, .56, -1), ragazzo(226, 734, 1.25), maga(300, 734, 1.25), bimbo(372, 734, 1.25)] },
       { z: .8, p: [{ d: 'M-900 896Q-600 872-300 892T300 890T900 892T1900 888V2600H-900Z', v: .5 }, { d: 'M170 910q40-10 80 0t80 0M430 902q40-10 80 0t80 0M690 912q40-10 80 0t80 0', s: 5, luce: '#fff3d6', f: .8 }] }] },
     cheat: { q: [118, 890, 700], sole: [640, 440, .09], p: () => [
       { z: .1, p: [{ d: parete(arco(640, 700, 340, 560)), v: .42, buco: 1 }, { d: rett(636, 140, 8, 560) + rett(470, 430, 340, 8) + rett(470, 560, 340, 8) + rett(553, 260, 6, 440) + rett(721, 260, 6, 440), v: .42 }] },
@@ -137,15 +140,15 @@
     street: { q: [225, 890, 640], sole: [560, 520, .06], p: () => [
       { z: .08, p: [{ d: raggi(566, 560, 40, 330, 17, -Math.PI, 2 * Math.PI, .045), luce: '#fff0b8', f: .8, vivo: 1 }] }, { z: .16, p: [{ d: casa(500, 800, 90, 170, 80) + casa(620, 800, 84, 210, 90), v: .5 }] },
       { z: .4, p: [{ d: `M-900 2600V300H190l60-70 60 70h20V2600Z${rett(270, 170, 26, 80)}M1900 2600V260H860l-66-80-66 80h-20V2600Z${rett(800, 130, 28, 90)}`, v: .84 }, { d: [[170, 440], [250, 440], [170, 560], [790, 420], [870, 420], [870, 560], [940, 420]].map(([x, y]) => rett(x - 17, y - 46, 34, 46)).join(''), v: .6 }, { d: rett(773, 514, 34, 46), luce: '#ffc25c', vivo: 1 }] },
-      { z: .6, p: [{ d: 'M-900 760H352v28h-14V2600H-900Z' }, ...posa('gatto', 250, 700, 2.7), { d: tondo(238, 668, 3.4) + tondo(250, 668, 3.4), luce: '#d8f59a', vivo: 1 }] },
+      { z: .6, p: [{ d: 'M-900 760H352v28h-14V2600H-900Z' }, ...ombraDi('gatto-siede', 252, 764, 132, { occhi: '#d8f59a' })] },
       { z: .85, p: [piano(872), { d: tondo(606, 760, 52), luce: '#d6f0ff', f: .4, voce: 1 }, ragazzo(520, 874, 1.75), { d: 'M572 798L600 764', s: 6 }, { d: stella(606, 758, 30), luce: '#ffffff', vivo: 1 }] }] },
 
     // ---- Animale ----
     pet: { q: [240, 890, 790], sole: [500, 470, .14], p: () => [
       { z: .1, p: [{ d: colle(690, 70, 131) + guglia(780, 600, 44, 100) + guglia(840, 560, 56, 120) + guglia(900, 620, 40, 90) + merli(770, 650, 150, 6), v: .3 }] }, { z: .3, p: [{ d: colle(800, 30, 132), v: .6 }] },
-      { z: .6, p: [{ d: 'M130 872V742h230v130zM210 742v-14q0-10 10-10h50q10 0 10 10v14h-10v-12h-50v12z' }, { d: 'M130 780h230M176 742v130M314 742v130', s: 4, luce: '#ffd98a', f: .6 }, ...posa('gatto', 246, 612, 5.4).slice(0, 2), { d: tondo(222, 542, 7) + tondo(260, 542, 7), luce: '#d8f59a', voce: 0, vivo: 1 }] },
-      { z: .7, p: [{ d: 'M500 872V640M380 640H620', s: 14 }, ...posa('gufo', 500, 516, 5.2).slice(0, 1), { d: tondo(464, 485, 29) + tondo(536, 485, 29), luce: '#ffcf5a', voce: 1 }, { d: tondo(464, 485, 14) + tondo(536, 485, 14) + 'M488 508h24l-12 26z' }, { d: 'M468 566q16 16 32 0q16 16 32 0M478 596q11 11 22 0q11 11 22 0', s: 7, luce: '#ffcf5a', f: .6, voce: 1 }] },
-      { z: .8, p: [{ d: 'M640 872C650 806 700 786 760 786S872 806 882 872Z' }, ...posa('rospo', 760, 690, 4.7).slice(0, 3), { d: tondo(713, 657, 14) + tondo(807, 657, 14), luce: '#c4ef7a', voce: 2 }, { d: tondo(713, 657, 6) + tondo(807, 657, 6) }, { d: 'M708 714q52 28 104 0', s: 7, luce: '#c4ef7a', f: .7, voce: 2 }] }, { z: 1, p: [terra(872, 133, 20)] }] },
+      { z: .6, p: [{ d: 'M122 872V752h246v120zM206 752v-14q0-10 10-10h58q10 0 10 10v14h-10v-12h-58v12z' }, { d: 'M122 790h246M170 752v120M320 752v120', s: 4, luce: '#ffd98a', f: .6 }, ...bestia('gatto-siede', { x: 252, y: 742, alto: 316, largo: 260, alone: 0, toni: ['#4a2458', '#7d4a86', '#b283b4', '#5f3268', '#e4ffa0'], voce: 0 })] },
+      { z: .7, p: [{ d: 'M492 872V668h16v204zM392 660H612q8 0 8 8t-8 8H392q-8 0-8-8t8-8zM470 872q30-26 60 0z' }, ...bestia('gufo', { x: 508, y: 672, alto: 336, largo: 300, alone: 0, manto: 'piume', toni: ['#5b3517', '#a1672f', '#dba765', '#8a5526', '#ffd35c'], occhi: false, voce: 1, disegni: GUFO })] },
+      { z: .8, p: [{ d: 'M622 872C632 812 684 792 758 792S884 812 894 872Z' }, ...bestia('rospo', { x: 752, y: 804, alto: 216, largo: 276, alone: 0, manto: 'pomelli', toni: ['#3d5516', '#718f2c', '#b3cb5b', '#4f6c1c', '#ffe07a'], voce: 2, disegni: [{ d: 'M92 176Q150 214 232 190', s: 13, tono: 'orlo' }] })] }, { z: 1, p: [terra(872, 133, 20)] }] },
 
     // ---- Chiusura ----
     'black-white': { q: [235, 895, 640], sole: [500, 560, .06], p: () => [
@@ -155,7 +158,7 @@
       { z: .8, p: [ragazzo(434, 874, 1.75, -1, { luce: '#ffffff', voce: 0 }), ragazzo(566, 874, 1.75)] }] },
     'heads-tails': { q: [225, 890, 740], sole: [500, 620, .08], p: () => [
       { z: .1, p: [{ d: colle(720, 50, 151), v: .3 }] }, { z: .3, p: [{ d: 'M470 720C440 560 400 520 372 500M530 720C560 560 600 520 628 500', s: 4, luce: '#fff3d6', f: .7 }] },
-      { z: .5, p: [318, 682].flatMap((x, i) => { const c = tinta('heads-tails', i); return [{ d: tondo(x, 440, 172) }, { d: tondo(x, 440, 158), luce: c[1], voce: i }, { d: tondo(x, 440, 158) + tondo(x, 440, 142), buco: 1, luce: c[3], voce: i }, { d: Array.from({ length: 40 }, (_, q) => tondo(x + Math.cos(q * .157) * 150, 440 + Math.sin(q * .157) * 150, 3.4)).join('') }, i === 0 ? { d: 'M318 336C376 336 414 380 404 440L424 482L398 490V522C398 538 388 544 370 542L352 540L360 566H254C262 526 256 500 240 474C206 404 244 336 318 336ZM352 424q14-12 30 0q-16 10-30 0zM262 530h94v8h-96z', buco: 1 } : { d: 'M658 336h48v80h80v48h-80v80h-48v-80h-80v-48h80z' }]; }) },
+      { z: .5, p: [318, 682].flatMap((x, i) => { const c = tinta('heads-tails', i); return [{ d: tondo(x, 440, 172) }, { d: tondo(x, 440, 158), luce: c[1], voce: i }, { d: tondo(x, 440, 158) + tondo(x, 440, 142), buco: 1, luce: c[3], voce: i }, { d: Array.from({ length: 40 }, (_, q) => tondo(x + Math.cos(q * .157) * 150, 440 + Math.sin(q * .157) * 150, 3.4)).join('') }, ...(i ? castelletto(c, i) : effigie(c, i))]; }) },
       { z: .85, p: [terra(872, 153, 22), bimbo(486, 874, 1.9), { d: ovale(544, 734, 22, 8), luce: '#ffe07a', vivo: 1 }] }] },
     'left-right': { q: [235, 890, 640], sole: [500, 420, .06], p: () => [
       { z: .15, p: [{ d: arco(270, 800, 240, 480), luce: tinta('left-right', 0)[1], voce: 0 }, { d: arco(730, 800, 240, 480), luce: tinta('left-right', 1)[1], voce: 1 }, { d: tondo(236, 470, 46), luce: '#ffffff', voce: 0 }, { d: tondo(744, 610, 70), luce: '#fff5e2', voce: 1 }, { d: `M150 800V700l40-20 50 40 60-60 90 60V800Z${abete(210, 740, 120, 3)}${abete(330, 750, 150, 5)}M610 800V740q60-40 120-10t130-20V800Z${casa(700, 750, 60, 60, 40)}${casa(780, 745, 50, 90, 46)}`, v: .7 }] },
@@ -173,6 +176,11 @@
     if (bolle) p.push({ t, d: bolle.map(a => tondo(...a)).join(''), luce: lu, voce: i, vivo: 1 });
     return [...p, { t, d: corpo }, { t, d: vino, luce: lu, voce: i }];
   }
+  // Le due facce della moneta.
+  const effigie = (c, voce) => { const t = 'translate(322 432) scale(.62)', ritaglio = { d: tondo(318, 440, 140) }; return [{ d: 'M42 -150l11 5 8 6 9 11 5 8 7 24 2 28 1 11 31 56-4 4-16 7-4 6 1 3 8 8 1 2-1 4-3 5-8 5 7 7 1 4-4 12-5 7-1 3 4 15-1 8-7 11-5 4-7 3-16 3-28-4-7 3-3 4-3 13 0 19 3 10 15 27 1 4-1 3-5 5-8 3-22 6-31 3-23-2-36-10-7-3-5-7 15-23 5-11 6-23 0-17-5-16-33-69-9-32-3-15 0-16 4-26 5-18 11-24 17-23 6-7 14-12 25-14 17-6 18-3 9 1 20 3z', t, ritaglio }, { d: 'M-104 -4Q-79 -9 -67 -31Q-92 -27 -104 -4ZM-104 -4Q-100 -29 -118 -48Q-121 -23 -104 -4ZM-82 -29Q-56 -29 -40 -49Q-66 -49 -82 -29ZM-82 -29Q-74 -54 -87 -75Q-95 -51 -82 -29ZM-60 -52Q-35 -47 -15 -64Q-41 -68 -60 -52ZM-60 -52Q-47 -74 -57 -98Q-69 -76 -60 -52ZM-38 -71Q-14 -61 8 -74Q-16 -83 -38 -71ZM-38 -71Q-21 -90 -26 -115Q-43 -96 -38 -71ZM-16 -84Q6 -71 30 -79Q8 -92 -16 -84ZM-16 -84Q4 -100 4 -126Q-16 -110 -16 -84ZM6 -92Q25 -75 50 -78Q31 -96 6 -92ZM6 -92Q29 -104 33 -129Q11 -117 6 -92ZM28 -94Q43 -73 68 -72Q53 -93 28 -94ZM28 -94Q52 -101 62 -125Q37 -118 28 -94ZM50 -89Q61 -66 86 -60Q75 -83 50 -89ZM50 -89Q75 -92 89 -114Q64 -111 50 -89ZM72 -79Q78 -54 102 -44Q95 -68 72 -79ZM72 -79Q97 -77 115 -95Q89 -97 72 -79Z', t, luce: c[3], voce, ritaglio }, { d: 'M-22 8Q2-4 2 20Q-4 40-18 44Q-28 32-22 8Z', t, luce: c[1], f: .8, voce, ritaglio }, { d: 'M50-52Q66-62 82-50Q66-42 50-52Z', t, luce: c[1], voce, ritaglio }]; };
+  const castelletto = (c, voce) => { const ritaglio = { d: tondo(682, 440, 140) }; return [{ d: raggi(682, 470, 40, 190, 18, -Math.PI, 0, .06), luce: c[3], voce, f: .7, ritaglio },
+    { d: merli(628, 452, 108, 5) + 'M628 456h108v80h-108z' + guglia(612, 420, 34, 62) + guglia(752, 420, 34, 62) + guglia(682, 392, 44, 78) + 'M595 420h34v116h-34zM735 420h34v116h-34zM660 392h44v90h-44z' + 'M520 532Q600 512 682 528T850 526V600H520Z', ritaglio },
+    { d: arco(682, 538, 30, 52) + finestre([[612, 462], [752, 462], [682, 436]], 11, 24), luce: c[1], voce, ritaglio }, { d: 'M560 556q20-10 40 0t40 0t40 0t40 0t40 0t40 0', s: 5, luce: c[1], f: .7, voce, ritaglio }]; };
   function strada(i) {
     const x = [260, 420, 580, 740][i], c = tinta('road', i), q = [{ d: `M${x - 78} 290h156v555h-156z`, luce: [c[1], '#5d6fa3', '#b7cf5c', c[1]][i], voce: i }];
     if (i === 0) q.push({ d: tondo(x, 516, 46), luce: '#fff8dc', voce: 0 }, { d: `M${x - 74} 700q74-46 148 0v140h-148z`, luce: '#4f9a3f', voce: 0 }, { d: albero(x - 50, 740, 200, 51) + albero(x + 52, 748, 180, 52) }, { d: `M${x - 34} 840Q${x - 8} 750 ${x + 2} 690Q${x + 10} 750 ${x + 38} 840Z`, luce: '#f6f4dc', voce: 0 });

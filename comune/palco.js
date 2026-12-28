@@ -2,6 +2,7 @@
 (function () {
   const { rgb, hex, misto, caso, anima, ridotto, E } = Motore, N = 'http://www.w3.org/2000/svg', f1 = v => v.toFixed(1), stringi = v => Math.max(0, Math.min(1, v));
 
+  let conta = 0; // i ritagli hanno un nome unico in tutta la pagina
   // Cera e sabbia sulla carta.
   const grana = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = caso(77); for (let i = 0; i < 2600; i++) { const s = r() * r() * 9 + .5; g.fillStyle = r() > .5 ? `rgba(255,255,255,${r() * .07})` : `rgba(0,0,0,${r() * .08})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, s, s * (.4 + r() * .6), r() * 3, 0, 7); g.fill(); } return c; })();
   // Colore dell'anello k (0 centro, 1 bordo) in una tavolozza [fondo, luce, centro, medio, contrasto, scuro].
@@ -36,25 +37,31 @@
       const colore = k => { let c = onda ? misto(sfuma(onda.da, k), sfuma(onda.a, k), stringi(onda.p * 2.1 - k * 1.1)) : sfuma(io.colori, k); return io.buio ? misto(c, [.02, .015, .035], io.buio) : c; };
       anelli(g, W, H, X, Y, sole[2], colore, { sabbia: 1 - io.buio });
     }
-    // Ogni foglio prende il colore dal buio della tavolozza; le parti accese seguono la risposta indicata.
+    // Ogni foglio prende il colore dal buio della tavolozza (tinte: un colore intero per ogni risposta, luce a riposo); le parti accese seguono la risposta indicata.
     function tinge() {
       const c = io.colori, scuro = c[5], lontano = misto(c[0], c[3], .45), nero = [.02, .015, .035];
       for (const e of forme) {
         const p = e._p; let q;
-        if (p.luce) { const su = io.accesa < 0 || p.voce === undefined ? 1 : p.voce === io.accesa ? 1 : .3; q = misto(scuro, p._l || (p._l = rgb(p.luce)), p.bordo ? (p.voce === io.accesa ? 1 : .16) : su); }
+        if (p.tinte) { const t = p.tinte[io.accesa] || p.luce; q = p._t === t ? p._q : (p._t = t, p._q = rgb(t)); }
+        else if (p.luce) { const su = io.accesa < 0 || p.voce === undefined ? 1 : p.voce === io.accesa ? 1 : .3; q = misto(scuro, p._l || (p._l = rgb(p.luce)), p.bordo ? (p.voce === io.accesa ? 1 : .16) : su); }
         else q = misto(scuro, lontano, 1 - (p.v ?? 1));
         if (io.buio && !p.veglia) q = misto(q, nero, io.buio); const h = hex(q); if (e._h !== h) { e._h = h; e.setAttribute(p.s ? 'stroke' : 'fill', h); }
       }
       io.scuro = io.buio ? misto(scuro, nero, io.buio) : scuro; io.alCambio?.(io.scuro);
     }
     io.tinge = tinge;
-    io.monta = d => {
-      def = d; svg.replaceChildren(); piani = d.p().map(s => { const q = el('g', {}); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); if (p.s) { e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); } if (p.f) e.setAttribute(p.s ? 'stroke-opacity' : 'fill-opacity', p.f); e._p = p; q.append(e); }); svg.append(q); return { g: q, z: s.z, y: ridotto.matches ? 0 : 1, cresce: s.cresce }; });
-      forme = [...svg.querySelectorAll('path')]; vive = forme.filter(e => e._p.vivo); io.accesa = -1; inquadra(); tinge(); muovi();
+    // Con tieni resta tutto fermo tranne l'ospite: serve quando due scene hanno lo stesso sfondo.
+    io.monta = (d, tieni) => {
+      def = d; svg.replaceChildren(); forme = []; const tagli = new Map();
+      // ritaglio: { d, t } tiene un pezzo dentro una sagoma; i pezzi con lo stesso oggetto stanno sotto la stessa forbice.
+      const sotto = (q, r) => { if (!r) return q; let g = tagli.get(r); if (!g || g.parentNode !== q || g !== q.lastChild) { const id = 'taglio' + ++conta, c = el('clipPath', { id }), f = el('path', { d: r.d }); if (r.t) f.setAttribute('transform', r.t); c.append(f); g = el('g', { 'clip-path': `url(#${id})` }); q.append(c, g); tagli.set(r, g); } return g; };
+      piani = d.p().map(s => { const q = el('g', {}); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); if (p.s) { e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); } if (p.f) e.setAttribute(p.s ? 'stroke-opacity' : 'fill-opacity', p.f); if (p.tinte && !ridotto.matches) e.style.transition = 'fill .4s, stroke .4s'; e._p = p; forme.push(e); sotto(q, p.ritaglio).append(e); }); svg.append(q); return { g: q, z: s.z, y: ridotto.matches || (tieni && !s.ospite) ? 0 : 1, cresce: s.cresce, ospite: s.ospite }; });
+      vive = forme.filter(e => e._p.vivo); io.accesa = -1; inquadra(); tinge(); muovi();
     };
     io.accendi = i => { if (io.accesa !== i) { io.accesa = i; tinge(); } };
     // I cartoni salgono dal palco, prima i lontani; per uscire scendono al contrario.
     io.entra = () => Promise.all(piani.map((p, i) => anima(1, 0, p.cresce ? 2600 : 950, k => p.y = k, { ritardo: p.cresce ? 0 : i * 75, curva: E.esce })));
+    io.passa = verso => Promise.all(piani.filter(p => p.ospite).map(p => anima(verso ? 1 : 0, verso ? 0 : 1, verso ? 900 : 380, k => p.y = k, { curva: verso ? E.esce : E.entra })));
     io.esce = () => Promise.all([...piani].reverse().map((p, i) => anima(0, 1, 480, k => p.y = k, { ritardo: i * 45, curva: E.entra })));
 
     // Cambia luce: la nuova tavolozza si allarga dal centro verso i bordi, anello dopo anello.
@@ -79,7 +86,7 @@
       }
       v.globalAlpha = 1;
     }
-    function muovi() { for (const p of piani) p.g.setAttribute('transform', p.cresce ? `translate(${f1(p.cresce[0] - mira.x * 26 * p.z)} ${p.cresce[1]}) scale(${Math.max(.001, 1 - p.y).toFixed(3)}) translate(${-p.cresce[0]} ${-p.cresce[1]})` : `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 1150 - mira.y * 9 * p.z)})`); }
+    function muovi() { for (const p of piani) if (p.ospite) { p.g.setAttribute('transform', `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 34 - mira.y * 9 * p.z)})`); p.g.style.opacity = (1 - p.y).toFixed(2); } else p.g.setAttribute('transform', p.cresce ? `translate(${f1(p.cresce[0] - mira.x * 26 * p.z)} ${p.cresce[1]}) scale(${Math.max(.001, 1 - p.y).toFixed(3)}) translate(${-p.cresce[0]} ${-p.cresce[1]})` : `translate(${f1(-mira.x * 26 * p.z)} ${f1(p.y * 1150 - mira.y * 9 * p.z)})`); }
     io.guarda = (x, y) => { mira.tx = x; mira.ty = y; };
     io.passo = (ora, dt) => {
       if (sporco) { dipingi(); sporco = false; } const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; muovi(); if (aria) vola(ora, dt);

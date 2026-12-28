@@ -9,8 +9,8 @@
       figura: [{ t: 'translate(98 176) scale(.86)', d: F.CAPPELLO }, { t: 'translate(98 176) scale(.86)', d: F.PIEGHE, s: 2.500, luce: '#a5533f' }, { t: 'translate(98 176) scale(.86)', d: F.OCCHI + F.BOCCA, luce: '#ffd68a' }] },
     { id: 'bacchetta', chiave: 'wizard-quiz-bacchetta', tinta: 'petrolio', nome: { it: 'La Bacchetta', en: 'The Wand' }, sotto: { it: '7 domande, 38 legni', en: '7 questions, 38 woods' },
       figura: [...Disegno.forme({ colore: 'chiaro', impugnatura: 'intagliata', lunga: 372 }, 'translate(100 104) rotate(-42) scale(.56) translate(-186 0)'), { d: F.stella(178, 34, 24), luce: '#ffffff' }] },
-    { id: 'patronus', chiave: 'wizard-quiz-patronus', tinta: 'patrono', nome: { it: 'Il Patronus', en: 'The Patronus' }, sotto: { it: '27–38 domande, 142 forme', en: '27–38 questions, 142 shapes' },
-      figura: [...giri, ...F.posa('gatto', 104, 106, 2.9, { luce: '#f1f9ff', taglio: '#24407f' })] },
+    { id: 'patronus', chiave: 'wizard-quiz-patronus', tinta: 'patrono', nome: { it: 'Il Patronus', en: 'The Patronus' }, sotto: { it: 'Da 5 a 38 parole, 142 forme', en: '5 to 38 words, 142 shapes' },
+      figura: [...giri, ...F.ombraDi('cervo', 104, 190, 172, { luce: '#f1f9ff', occhi: '#24407f' })] },
   ];
   // Un quiz lasciato a metà si riprende dalla sua pagina: qui lo si ricorda soltanto.
   const aMeta = q => { try { const s = JSON.parse(localStorage.getItem(q.chiave)); return s?.n > 0 && s.n < s.ordine.length ? s.n + 1 : 0; } catch { return 0; } };
@@ -34,11 +34,13 @@
   function scrivi() {
     $('locandine').setAttribute('aria-label', t({ it: 'Scegli un quiz', en: 'Choose a quiz' }));
     $('credito').textContent = t({ it: 'Domande e punteggi dai quiz di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from WizardMore quizzes. A fan project, not official.' });
-    carte.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q); a.querySelector('strong').textContent = t(q.nome); a.querySelector('small').textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume at question ${n}` }) : t(q.sotto); });
+    carte.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q); a.querySelector('strong').textContent = t(q.nome); const r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('small').textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume at question ${n}` }) : r ? `${t(p.tuo)}: ${t(r.nome)}` : t(q.sotto); });
+    const fatti = Profilo.fatti(), b = $('profilo'); b.firstElementChild.textContent = t({ it: 'Il tuo profilo', en: 'Your profile' }); b.lastElementChild.textContent = t({ it: `${fatti} di 3`, en: `${fatti} of 3` });
     dipingi();
   }
+  $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
   Lingua.pulsante($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', scrivi); document.fonts?.ready.then(dipingi);
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(dipingi, 60); });
-  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'l') $('lingua').click(); else carte[+e.key - 1]?.click(); });
+  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') $('lingua').click(); else if (!Pannello.aperto) carte[+e.key - 1]?.click(); });
   requestAnimationFrame(() => $('locandine').classList.add('viva'));
 })();

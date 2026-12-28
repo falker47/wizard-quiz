@@ -37,7 +37,7 @@
         id: e, nome: { it: legno, en: e.legno },
         frase: { it: `Con ${nucleo}, ${e.lunghezza} pollici, ${flessibile}.`, en: `${e.nucleo} core, ${e.lunghezza} inches, ${minuscolo(e.flessibilita)}.` },
         nota: { it: `Rispondendo a caso, questa bacchetta esatta esce una volta su ${volte('it')}; questo legno ${Quote.nel(parte('it'))} dei casi.`, en: `Answering at random, this exact wand turns up once in ${volte('en')}; this wood ${parte('en')} of the time.` },
-        scena: Disegno.scena({ colore, impugnatura, pollici: pollici(e.lunghezza), tinta }), tinta, suono: 'bacchetta',
+        scena: Disegno.scena({ colore, impugnatura, pollici: pollici(e.lunghezza), tinta }), tinta, suono: 'bacchetta', guida: Guida.di(e), invito: { it: 'Conosci la tua bacchetta', en: 'Get to know your wand' },
         battute: [
           { it: 'Sette risposte.\nNessuna era sbagliata.', en: 'Seven answers.\nNone of them was wrong.' },
           { it: 'Qui non scegli tu.\nÈ lei che sceglie.', en: 'You don’t choose here.\nIt chooses you.' },

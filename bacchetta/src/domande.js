@@ -4,12 +4,12 @@
   const D = (id, [it, en], risposte) => ({ id, testo: { it, en }, risposte: risposte.map(([it, en, k, c]) => ({ t: { it, en }, k, c })) });
   const DOMANDE = [
     D('height', ['Che statura hai?', 'How tall are you?'], [
-      ['Nella media', 'Average', 'statura1', 'sabbia'],
+      ['Media', 'Average', 'statura1', 'sabbia'],
       ['Bassa', 'Short', 'statura0', 'menta'],
       ['Alta', 'Tall', 'statura2', 'prugna']]),
     D('eyes', ['Di che colore hai gli occhi?', 'What colour are your eyes?'], [
-      ['Neri o marrone scuro', 'Dark brown or black', 'occhio', 'ebano'],
-      ['Marroni', 'Brown', 'occhio', 'terra'],
+      ['Neri o castano scuro', 'Dark brown or black', 'occhio', 'ebano'],
+      ['Castani', 'Brown', 'occhio', 'terra'],
       ['Nocciola', 'Hazel', 'occhio', 'tacere'],
       ['Azzurri', 'Blue', 'occhio', 'cielo'],
       ['Grigio-azzurri', 'Blue-grey', 'occhio', 'argento'],
@@ -20,7 +20,7 @@
     D('birth', ['Il tuo giorno di nascita è un numero…', 'Was the day you were born an even or an odd number?'], [
       ['Pari', 'Even', 'pari', 'indaco'],
       ['Dispari', 'Odd', 'dispari', 'corallo']]),
-    D('pride', ['Quale qualità è il tuo orgoglio?', 'Which of your qualities are you proudest of?'], [
+    D('pride', ['Qual è la tua qualità migliore?', 'Which of your qualities are you proudest of?'], [
       ['Gentilezza', 'Kindness', 'cuore', 'rosa'],
       ['Ottimismo', 'Optimism', 'sole', 'oro'],
       ['Determinazione', 'Determination', 'arcofreccia', 'corallo'],
@@ -28,22 +28,22 @@
       ['Immaginazione', 'Imagination', 'veliero', 'menta'],
       ['Intelligenza', 'Intelligence', 'mente', 'indaco'],
       ['Originalità', 'Originality', 'maschera', 'viola']]),
-    D('road', ['Un bivio, e nessuno con te. Dove vai?', 'A crossroads, and no one with you. Which way do you go?'], [
+    D('road', ['Un incrocio, e nessuno in vista. Da che parte vai?', 'A crossroads, and no one in sight. Which way do you go?'], [
       ['A sinistra, verso il mare', 'Left, towards the sea', 'mare', 'petrolio'],
       ['Dritto, verso la foresta', 'Straight on, towards the forest', 'foresta', 'bosco'],
       ['A destra, verso il castello', 'Right, towards the castle', 'castello', 'prugna']]),
     D('fear', ['Che cosa ti fa più paura?', 'What frightens you most?'], [
       ['Il fuoco', 'Fire', 'fuoco', 'corallo'],
       ['Il buio', 'Darkness', 'pipistrello', 'notte'],
-      ['L’isolamento', 'Isolation', 'solo', 'pietra'],
+      ['La solitudine', 'Isolation', 'solo', 'pietra'],
       ['Gli spazi stretti', 'Small spaces', 'serratura', 'terra'],
-      ['Le altezze', 'Heights', 'torre', 'cielo']]),
+      ['L’altezza', 'Heights', 'torre', 'cielo']]),
     D('artefact', ['Un baule pieno di oggetti magici. Quale prendi?', 'A chest of magical objects. Which one do you take?'], [
-      ['Lo specchio ornato', 'The ornate mirror', 'specchio', 'argento'],
+      ['Lo specchio decorato', 'The ornate mirror', 'specchio', 'argento'],
       ['La bottiglia impolverata', 'The dusty bottle', 'fiala', 'oliva'],
       ['La chiave d’oro', 'The golden key', 'chiave', 'oro'],
       ['Il pugnale d’argento', 'The silver dagger', 'spada', 'pietra'],
-      ['La pergamena legata', 'The bound scroll', 'pergamena', 'sabbia'],
+      ['La pergamena arrotolata', 'The bound scroll', 'pergamena', 'sabbia'],
       ['Il gioiello scintillante', 'The glittering jewel', 'gemma', 'viola'],
       ['Il guanto nero', 'The black glove', 'guanto', 'nero']]),
   ];
@@ -61,8 +61,8 @@
   };
   // Flessibilità: aggettivo italiano (riferito alla bacchetta) e impugnatura.
   const FLESSIBILITA = {
-    'Slightly Yielding': ['leggermente cedevole', 'intagliata'], 'Quite Flexible': ['piuttosto flessibile', 'intagliata'], Solid: ['solida', 'sfera'], Pliant: ['duttile', 'corda'], Unbending: ['inflessibile', 'sfera'], 'Reasonably Supple': ['abbastanza elastica', 'intagliata'], Rigid: ['rigida', 'sfera'], Supple: ['elastica', 'corda'],
-    'Surprisingly Swishy': ['sorprendentemente sferzante', 'corda'], 'Slightly Springy': ['leggermente molleggiata', 'intagliata'], Unyielding: ['per niente cedevole', 'sfera'], Hard: ['dura', 'sfera'], 'Quite Bendy': ['piuttosto pieghevole', 'intagliata'], Brittle: ['fragile', 'sfera'],
+    'Slightly Yielding': ['leggermente cedevole', 'intagliata'], 'Quite Flexible': ['piuttosto flessibile', 'intagliata'], Solid: ['solida', 'sfera'], Pliant: ['docile', 'corda'], Unbending: ['inflessibile', 'sfera'], 'Reasonably Supple': ['abbastanza elastica', 'intagliata'], Rigid: ['rigida', 'sfera'], Supple: ['elastica', 'corda'],
+    'Surprisingly Swishy': ['sorprendentemente agile', 'corda'], 'Slightly Springy': ['leggermente scattante', 'intagliata'], Unyielding: ['irremovibile', 'sfera'], Hard: ['dura', 'sfera'], 'Quite Bendy': ['piuttosto arrendevole', 'intagliata'], Brittle: ['fragile', 'sfera'],
   };
   const pub = { DOMANDE, LEGNI, NUCLEI, FLESSIBILITA }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Dati = pub;
 })(typeof window === 'object' ? window : globalThis);

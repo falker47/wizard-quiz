@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url), TINTE = req('../tinte.js'), Quote = req('../quote.js'); globalThis.window = globalThis; req('../icone.js');
+const req = createRequire(import.meta.url), TINTE = req('../tinte.js'), Quote = req('../quote.js'); globalThis.window = globalThis; req('../icone.js'); globalThis.Icone = window.Icone; req('../../cappello/src/icone.js'); for (const [k, v] of Object.entries(req('../../patronus/src/icone.js'))) Icone.ICONE[k] = v[0] === '=' ? Icone.ICONE[v.slice(1)] : v;
 const QUIZ = Object.fromEntries(['cappello', 'bacchetta', 'patronus'].map(q => [q, req(`../../${q}/src/domande.js`)])), { PATRONUS } = req('../../patronus/src/nomi.js');
 // Ogni oggetto con un testo italiano deve avere anche l'inglese, e viceversa.
 function bilingui(v, dove, trovati = []) { if (v && typeof v === 'object') { if ('it' in v || 'en' in v) { for (const l of ['it', 'en']) assert.ok(typeof v[l] === 'string' && v[l].trim(), `${dove}: manca ${l}`); trovati.push(v); } else for (const [k, x] of Object.entries(v)) bilingui(x, `${dove}.${k}`, trovati); } return trovati; }

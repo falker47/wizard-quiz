@@ -25,7 +25,7 @@
   window.Quiz = {
     id: 'cappello', chiave: 'teatro-del-cappello', lampade: 28,
     titolo: { it: ['Il teatro', 'del Cappello'], en: ['The Hat’s', 'Theatre'] },
-    credito: { it: 'Domande e punteggio da un quiz di WizardMore, riscritte per questo teatro. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, reworded for this theatre. A fan project, not official.' },
+    credito: { it: 'Domande e punteggio da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, animal shapes from PhyloPic. A fan project, not official.' },
     domande: DOMANDE, mescola: () => Punteggio.mescola(DOMANDE), scena: d => Scene.SCENE[d.id],
     aria(date) { const t = somma(date), m = Math.max(1, ...t); return { umori: t.map(v => (v / m) ** 3), folla: .18 + .82 * date.length / 28 }; },
     percentuali: {
@@ -36,7 +36,7 @@
     esito(date) {
       const { casa, pari } = Punteggio.esito(DOMANDE, scelte(date));
       return {
-        ...CASE[casa], id: casa, scena: Ombre.ombra(ANIMALE[casa], casa), tinta: casa, suono: casa,
+        ...CASE[casa], id: casa, scena: Ombre.ombra(ANIMALE[casa], casa), tinta: casa, suono: casa, guida: Guida.di(casa), invito: { it: 'Scopri la tua casa', en: 'Discover your house' },
         battute: [
           { it: 'Ventotto risposte.\nLe ho ascoltate tutte.', en: 'Twenty-eight answers.\nI heard every one.' },
           { it: 'Da sola, nessuna\ndice chi sei.', en: 'On its own, none of them\nsays who you are.' },

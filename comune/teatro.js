@@ -8,13 +8,18 @@
     alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Ricomincia', en: 'Play again' },
     riprendi: n => ({ it: `Riprendi dalla domanda ${n}`, en: `Resume at question ${n}` }), conta: (a, b) => ({ it: `Domanda ${a} di ${b}`, en: `Question ${a} of ${b}` }),
     raccolta: { it: 'Tutti i quiz', en: 'All quizzes' }, indietro: { it: 'Torna alla domanda precedente', en: 'Back to the previous question' }, suono: { it: 'Suono', en: 'Sound' }, nessuna: { it: 'Percentuali: ancora nessuna risposta', en: 'Percentages: no answers yet' },
+    scegli: { it: 'Scegli una parola', en: 'Choose a word' }, versioni: { it: 'Quanto lungo?', en: 'How long?' }, scopri: { it: 'Leggi che cosa vuol dire', en: 'Read what it means' }, condividi: { it: 'Condividi', en: 'Share' }, profilo: { it: 'Profilo', en: 'Profile' }, altri: { it: 'Guarda anche', en: 'See also' },
   };
   document.body.dataset.quiz = Q.id;
 
   // ---- Memoria: solo in questo browser ----
   const stato = { ordine: null, scelte: {}, n: 0, quote: false };
+  // Le versioni del test, se il quiz ne ha più di una: l'ultima scelta si ricorda e viaggia col percorso.
+  const V = Q.versioni, SCELTA = Q.chiave + '-versione', valida = v => V?.some(q => q.id === v), base0 = V && (Q.versionePredefinita || (V[1] || V[0]).id);
+  const preferita = () => { let v; try { v = localStorage.getItem(SCELTA); } catch { } return valida(v) ? v : base0; }, luciDi = v => V?.find(q => q.id === v)?.lampade || Q.lampade;
+  stato.versione = preferita();
   const salva = () => { try { localStorage.setItem(Q.chiave, JSON.stringify(stato)); } catch { } }, scorda = () => { try { localStorage.removeItem(Q.chiave); } catch { } };
-  function ricorda() { try { const s = JSON.parse(localStorage.getItem(Q.chiave)); if (s?.ordine?.length >= Q.lampade && s.ordine.every(id => perId[id]) && s.n > 0 && s.n < s.ordine.length && s.ordine.slice(0, s.n).every(id => perId[id].risposte[s.scelte[id]])) return s; } catch { } return null; }
+  function ricorda() { try { const s = JSON.parse(localStorage.getItem(Q.chiave)); if (s && !valida(s.versione)) s.versione = base0; if (s?.ordine?.length >= luciDi(s.versione) && s.ordine.every(id => perId[id]) && s.n > 0 && s.n < s.ordine.length && s.ordine.slice(0, s.n).every(id => perId[id].risposte[s.scelte[id]])) return s; } catch { } return null; }
 
   // ---- Colori ----
   // Ogni scelta lascia la sua tavolozza alla scena seguente; il cartoncino resta quasi nero.
@@ -30,7 +35,7 @@
 
   // ---- Percentuali facoltative ----
   const P = Q.percentuali, disegnaQuote = P.monta?.(quote);
-  function contaQuote() { if (disegnaQuote) quote.setAttribute('aria-label', disegnaQuote(P.valori(date())) || t(PAROLE.nessuna)); }
+  function contaQuote() { if (disegnaQuote) quote.setAttribute('aria-label', disegnaQuote(P.valori(date(), stato.versione)) || t(PAROLE.nessuna)); }
   function mostraQuote(v) { stato.quote = v; quote.hidden = !v || !disegnaQuote; $('mostra').setAttribute('aria-checked', String(v)); }
   // Con le percentuali accese la scena si abbassa, così non coprono i soggetti.
   const posto = () => !stato.quote || !disegnaQuote ? 0 : basso.matches ? P.posto * .6 : ala.matches ? 0 : P.posto;
@@ -50,7 +55,7 @@
 
   // ---- Luci di ribalta: una per domanda ----
   function lampade() {
-    const quante = stato.ordine?.length || Q.lampade; if (ribalta.children.length !== quante) ribalta.replaceChildren(...Array.from({ length: quante }, () => document.createElement('li')));
+    const quante = stato.ordine?.length || luciDi(stato.versione); if (ribalta.children.length !== quante) ribalta.replaceChildren(...Array.from({ length: quante }, () => document.createElement('li')));
     [...ribalta.children].forEach((li, i) => { const fatta = i < stato.n; li.classList.toggle('accesa', fatta); li.classList.toggle('ora', i === stato.n && fase === 'gioco'); if (fatta) li.style.setProperty('--c', hex(leggibile(T[tinta(stato.ordine[i])], NERO, 5))); });
     ribalta.setAttribute('aria-label', t(PAROLE.conta(Math.min(quante, stato.n + 1), quante)));
   }
@@ -74,17 +79,22 @@
   let occupato = true, specie = -1, corrente = null, montata = null, chiesto = null, base = atmosfera(PRIMA);
   function guarda(i) { if (occupato || fase !== 'gioco') return; const v = specie >= 0 ? specie : i; palco.accendi(v); const s = Q.scena(corrente), l = s.luci; if (l) palco.luce({ sole: i < 0 ? s.sole : l[i], colori: i < 0 ? base : atmosfera(corrente.risposte[i].c) }, 800); }
   let veste = ''; const vesti = () => { const n = risposte.children.length; risposte.dataset.n = n; risposte.className = veste || (n === 9 ? 'nove' : n > 4 || (n === 4 && basso.matches) ? 'righe' : ''); };
-  function riempi(testo, voci, tipo = '') { chiesto = testo; domanda.textContent = t(testo); veste = tipo; risposte.replaceChildren(...voci.map(finestra)); vesti(); }
+  // Una domanda muta non si legge a schermo: la sentono solo i lettori vocali, e le carte prendono il suo posto.
+  const testoDomanda = () => t(chiesto) || t(PAROLE.scegli);
+  function riempi(testo, voci, tipo = '', muta = false) { chiesto = testo || PAROLE.scegli; domanda.textContent = testoDomanda(); scheda.classList.toggle('muta', !!muta); veste = tipo; risposte.replaceChildren(...voci.map(finestra)); vesti(); }
   const alza = () => { scheda.classList.remove('via'); void scheda.offsetWidth; scheda.classList.add('viva'); }, abbassa = () => { scheda.classList.remove('viva'); scheda.classList.add('via'); return aspetta(ridotto.matches ? 60 : 380); };
   const vociDi = d => d.specie ? d.specie.map((s, i) => ({ ...s, fai: () => scegliSpecie(i) })) : d.risposte.map((r, i) => ({ ...r, fai: () => scegli(i) }));
-  // A sinistra c'è la freccia per tornare indietro; quando non serve, il ritorno alla raccolta.
-  const freccia = v => { $('indietro').hidden = !v; $('raccolta').hidden = v; };
+  // A sinistra c'è sempre la casa, che riporta alla raccolta (il punto è già salvato); sotto, la freccia per tornare alla domanda prima.
+  const freccia = v => { $('indietro').hidden = !v; $('raccolta').hidden = false; };
   // Domande vicine possono condividere la scena: allora i cartoni restano fermi e cambiano solo le finestre.
   const cambiaScena = () => { const d = perId[stato.ordine[stato.n]]; return !d || Q.scena(d) !== montata; };
+  // Stesso sfondo ma scena diversa: resta il luogo e cambia solo l'ospite.
+  const stessoLuogo = () => { const d = perId[stato.ordine[stato.n]], s = d && Q.scena(d); return !!s && !!montata && s.sfondo !== undefined && s.sfondo === montata.sfondo; };
+  const escono = () => !cambiaScena() ? null : stessoLuogo() ? palco.passa(false) : palco.esce();
 
   async function presenta() {
-    const nuova = cambiaScena(); fase = 'gioco'; corrente = perId[stato.ordine[stato.n]]; specie = -1; const d = corrente, s = Q.scena(d); freccia(stato.n > 0);
-    riempi(d.testo, vociDi(d), d.veste); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s); montata = s; } else palco.accendi(-1); palco.luce({ sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = nuova ? palco.entra() : null; domanda.focus({ preventScroll: true }); await su;
+    const nuova = cambiaScena(), tieni = stessoLuogo(); fase = 'gioco'; corrente = perId[stato.ordine[stato.n]]; specie = -1; const d = corrente, s = Q.scena(d); freccia(stato.n > 0);
+    riempi(d.testo, vociDi(d), d.veste, d.muta); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s, tieni); montata = s; } else palco.accendi(-1); palco.luce({ sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = !nuova ? null : tieni ? palco.passa(true) : palco.entra(); domanda.focus({ preventScroll: true }); await su;
   }
   // Una domanda può chiedere prima la specie e poi quale: l'animale del Cappello.
   async function scegliSpecie(i) {
@@ -94,14 +104,14 @@
   const segna = k => [...risposte.children].forEach((b, j) => { b.disabled = true; b.classList.add(j === k ? 'scelta' : 'spenta'); });
   async function scegli(i, tessera = i) {
     if (occupato) return; const d = corrente, r = d.risposte[i], c = T[r.c]; if (specie < 0) palco.accendi(i); occupato = true; segna(tessera);
-    stato.scelte[d.id] = i; stato.n++; if (stato.n === stato.ordine.length) stato.ordine.push(...(Q.prosegui?.(date()) || [])); salva(); umori(); lampade(); Suono.scelta(tessera, .2126 * c[0][0] + .7152 * c[0][1] + .0722 * c[0][2]);
-    base = atmosfera(r.c); accendiTitoli(c); palco.luce({ colori: base, sole: Q.scena(d).luci?.[i] }, 1250); await aspetta(cambiaScena() ? 720 : 420);
-    await Promise.all([abbassa(), cambiaScena() ? palco.esce() : null]); if (stato.n < stato.ordine.length) presenta(); else finale();
+    stato.scelte[d.id] = i; stato.n++; if (stato.n === stato.ordine.length) stato.ordine.push(...(Q.prosegui?.(date(), stato.versione) || [])); salva(); umori(); lampade(); Suono.scelta(tessera, .2126 * c[0][0] + .7152 * c[0][1] + .0722 * c[0][2]);
+    base = atmosfera(r.c); accendiTitoli(c); palco.luce({ colori: base, sole: Q.scena(d).luci?.[i] }, 1250); await aspetta(cambiaScena() && !stessoLuogo() ? 720 : 420);
+    await Promise.all([abbassa(), escono()]); if (stato.n < stato.ordine.length) presenta(); else finale();
   }
   async function indietro() {
     if (occupato || fase !== 'gioco' || (specie < 0 && !stato.n)) return; occupato = true;
-    if (specie < 0) { stato.n--; delete stato.scelte[stato.ordine[stato.n]]; if (Q.taglia) stato.ordine.length = Q.taglia(stato.n); salva(); umori(); await Promise.all([abbassa(), cambiaScena() ? palco.esce() : null]); base = atmosfera(ultima()); accendiTitoli(T[ultima()]); palco.luce({ colori: base }, 900); presenta(); return; }
-    await abbassa(); specie = -1; palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente)); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
+    if (specie < 0) { stato.n--; delete stato.scelte[stato.ordine[stato.n]]; if (Q.taglia) stato.ordine.length = Q.taglia(stato.n, stato.versione); salva(); umori(); await Promise.all([abbassa(), escono()]); base = atmosfera(ultima()); accendiTitoli(T[ultima()]); palco.luce({ colori: base }, 900); presenta(); return; }
+    await abbassa(); specie = -1; palco.accendi(-1); freccia(stato.n > 0); riempi(corrente.testo, vociDi(corrente), corrente.veste, corrente.muta); disponi(320); veline(); alza(); occupato = false; domanda.focus({ preventScroll: true });
   }
 
   // ---- Sipario ----
@@ -121,7 +131,12 @@
   // ---- Testi: si riscrivono tutti quando cambia la lingua ----
   let ripresa = null, svelato = null;
   const lettere = nome => { let i = 0; return nome.split(' ').map(p => `<span class="parola" aria-hidden="true">${[...p].map(l => `<span><i style="--i:${i++}">${l}</i></span>`).join('')}</span>`).join(' '); };
-  function scriviEsito() { const nome = t(svelato.nome); $('casa').setAttribute('aria-label', nome); $('casa').innerHTML = lettere(nome); $('frase').textContent = t(svelato.frase); $('nota').textContent = t(svelato.nota); $('nota').hidden = !stato.quote || !svelato.nota; adattaNome(); }
+  function scriviEsito() { const nome = t(svelato.nome); $('casa').setAttribute('aria-label', nome); $('casa').innerHTML = lettere(nome); $('frase').textContent = t(svelato.frase); $('nota').textContent = t(svelato.nota); $('nota').hidden = !stato.quote || !svelato.nota; scriviStrumenti(); adattaNome(); }
+  // Dopo il risultato: la spiegazione, il quadretto da condividere, il profilo, un altro giro e il test che manca.
+  function scriviStrumenti() {
+    const nome = (id, p) => $(id).lastElementChild.textContent = t(p), q = Profilo.prossimo(Q.id); $('scopri').hidden = !svelato.guida; $('scopri').textContent = t(svelato.invito || PAROLE.scopri);
+    nome('condividi', PAROLE.condividi); nome('profilo', PAROLE.profilo); nome('ricomincia', PAROLE.ricomincia); $('prossimo').hidden = !q; if (q) { nome('prossimo', q.nome); $('prossimo').href = q.pagina; $('prossimo').title = t(q.invito); }
+  }
   // I nomi lunghi si rimpiccioliscono o vanno a capo, sempre dentro lo schermo.
   function adattaNome() {
     const c = $('casa'), W = esito.clientWidth - 32, alta = teatro.clientHeight * (basso.matches ? .3 : .24); c.style.fontSize = ''; c.classList.remove('lungo');
@@ -132,28 +147,62 @@
   }
   function scrivi() {
     const [sopra, sotto] = t(Q.titolo); document.title = `${sopra} ${sotto}`; $('titolo').innerHTML = `${sopra} <span>${sotto}</span>`; $('credito').textContent = t(Q.credito);
-    $('alza').textContent = t(ripresa ? PAROLE.riprendi(ripresa.n + 1) : PAROLE.alza); $('dacapo').textContent = t(PAROLE.dacapo); $('ricomincia').textContent = t(PAROLE.ricomincia); $('mostra').lastElementChild.textContent = t(P.etichetta);
+    $('dacapo').textContent = t(PAROLE.dacapo); scriviVersioni(); $('mostra').lastElementChild.textContent = t(P.etichetta);
     for (const [id, p] of [['raccolta', PAROLE.raccolta], ['indietro', PAROLE.indietro], ['audio', PAROLE.suono]]) { $(id).setAttribute('aria-label', t(p)); $(id).title = t(p); }
-    if (chiesto) { domanda.textContent = t(chiesto); for (const b of risposte.children) b.querySelector('.terra span').textContent = t(b._t); }
+    if (chiesto) { domanda.textContent = testoDomanda(); for (const b of risposte.children) b.querySelector('.terra span').textContent = t(b._t); }
     if (detto && fase === 'finale') voce.textContent = t(detto); if (svelato) scriviEsito(); contaQuote(); lampade();
   }
+  // La scelta della versione. Con un percorso a metà, la sua versione lo riprende; un'altra ne comincia uno nuovo.
+  const riprende = () => ripresa && ripresa.versione === stato.versione, versioni = $('versioni');
+  function scriviVersioni() {
+    const r = riprende(); $('alza').textContent = t(r ? PAROLE.riprendi(ripresa.n + 1) : PAROLE.alza); $('dacapo').hidden = !r; versioni.hidden = !V; if (!V) return; versioni.setAttribute('aria-label', t(PAROLE.versioni));
+    if (!versioni.children.length) versioni.append(...V.map((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = '<strong></strong><small></small>'; b.onclick = e => { e.stopPropagation(); versione(i); }; return b; }));
+    V.forEach((v, i) => { const b = versioni.children[i], ora = v.id === stato.versione; b.setAttribute('aria-checked', String(ora)); b.tabIndex = ora ? 0 : -1; b.firstElementChild.textContent = t(v.nome); b.lastElementChild.textContent = t(v.nota); });
+  }
+  function versione(i) { stato.versione = V[i].id; try { localStorage.setItem(SCELTA, stato.versione); } catch { } scriviVersioni(); lampade(); }
+  versioni.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = (V.findIndex(v => v.id === stato.versione) + d + V.length) % V.length; versione(i); versioni.children[i].focus(); });
+
+  // ---- La spiegazione del risultato ----
+  function apriGuida() {
+    const tue = { nome: svelato.nome, tinta: svelato.tinta, capitoli: svelato.guida.capitoli }, tutte = [tue, ...(svelato.guida.altri || []).filter(a => a.id !== svelato.id)]; let quale = 0;
+    const crea = (tag, testo) => { const e = document.createElement(tag); if (testo !== undefined) e.textContent = testo; return e; };
+    // Una voce d'elenco è un testo, oppure un nome con la sua descrizione.
+    const riga = x => { const li = crea('li'), [n, s] = Array.isArray(x) ? x : [x.nome || x.titolo, x.nome || x.titolo ? x.testo : x]; if (n) li.append(crea('strong', t(n))); if (s) li.append(crea('span', t(s))); return li; };
+    Pannello.apri({
+      titolo: () => tutte[quale].nome, tinta: () => tutte[quale].tinta, tipo: 'guida',
+      disegna(corpo, piede, linguette) {
+        if (tutte.length > 1) linguette.append(...tutte.map((v, i) => { const b = crea('button', t(v.nome)), c = Cartolina.cartone(v.tinta); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === quale)); b.tabIndex = i === quale ? 0 : -1; b.style.cssText = `--terra:${c.terra};--testo:${c.testo}`;
+          const vai = k => { quale = k; Pannello.ridisegna(); corpo.scrollTop = 0; linguette.children[k].focus({ preventScroll: true }); }; b.onclick = () => vai(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vai((quale + d + tutte.length) % tutte.length); } }; return b; }));
+        for (const c of tutte[quale].capitoli) { const s = crea('section'); if (c.titolo) s.append(crea('h3', t(c.titolo))); if (c.testo) s.append(...t(c.testo).split('\n\n').map(p => crea('p', p))); const voci = Array.isArray(c.elenco) ? c.elenco : t(c.elenco); if (voci?.length) { const ul = crea('ul'); ul.append(...voci.map(riga)); s.append(ul); } corpo.append(s); }
+      },
+    });
+  }
+  $('scopri').onclick = apriGuida; $('profilo').onclick = Profilo.apri;
+  $('condividi').onclick = () => { const e = svelato, q = Profilo.QUIZ.find(q => q.id === Q.id); Cartolina.condividi({ titolo: PAROLE.condividi, tinta: e.tinta, file: Cartolina.nomeFile(t(e.nome)), testo: () => `${t(q.mio)}: ${t(e.nome)}.`, crea: () => Cartolina.quadretto({ sopra: q.mio, nome: e.nome, frase: e.frase, scena: e.scena, tinta: e.tinta, terreno: e.terreno }) }); };
+  Profilo.alChiudere(() => { if (svelato) scriviStrumenti(); });
+  // Il risultato entra subito nel profilo; la figura lo raggiunge durante il dialogo, prima che si possa cambiare pagina.
+  function ricordaRisultato(e) {
+    const r = { id: e.id, nome: e.nome, frase: e.frase, tinta: e.tinta, data: new Date().toISOString(), ...(V && { versione: stato.versione }) }; Profilo.salva(Q.id, { ...r, foto: '' });
+    return () => Cartolina.miniatura(e.scena, e.tinta).then(foto => { if (Profilo.risultato(Q.id)?.data === r.data) Profilo.salva(Q.id, { ...r, foto }); }, () => { });
+  }
+
   Lingua.pulsante($('lingua')); Lingua.alCambio(() => { scrivi(); rimisura(); });
 
   // ---- Inizio e fine ----
   function inizio() {
-    fase = 'intro'; svelato = null; ripresa = ricorda(); mostraQuote(ripresa ? !!ripresa.quote : stato.quote); $('dacapo').hidden = !ripresa; proscenio.className = ''; proscenio.hidden = false; esito.hidden = true; esito.classList.remove('svelato'); freccia(false); scheda.style.visibility = 'hidden'; posaTelo(0); luceFaro(1); figura.inizio(); ribalta.style.opacity = 0; scrivi();
+    fase = 'intro'; svelato = null; ripresa = ricorda(); mostraQuote(ripresa ? !!ripresa.quote : stato.quote); stato.versione = ripresa ? ripresa.versione : preferita(); proscenio.className = ''; proscenio.hidden = false; esito.hidden = true; esito.classList.remove('svelato'); freccia(false); scheda.style.visibility = 'hidden'; posaTelo(0); luceFaro(1); figura.inizio(); ribalta.style.opacity = 0; scrivi();
     palco.buio = 0; palco.colori = atmosfera(PRIMA); palco.monta(Q.scena(Q.domande[0])); montata = null; base = palco.colori; accendiTitoli(T[ultima()]); $('alza').focus({ preventScroll: true });
   }
-  $('alza').onclick = () => apri(ripresa); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); };
+  $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); };
   async function apri(s) {
-    if (occupato === 'apro') return; occupato = 'apro'; Suono.avvia(); if (Suono.muto) Suono.muta(true); const accese = stato.quote; if (s) Object.assign(stato, s, { quote: accese }); else { scorda(); Object.assign(stato, { ordine: Q.mescola(), scelte: {}, n: 0 }); }
+    if (occupato === 'apro') return; occupato = 'apro'; Suono.avvia(); if (Suono.muto) Suono.muta(true); const accese = stato.quote; if (s) Object.assign(stato, s, { quote: accese }); else { scorda(); Object.assign(stato, { ordine: Q.mescola(stato.versione), scelte: {}, n: 0 }); }
     parlaFino = adesso + 1; Suono.parola(); base = atmosfera(ultima()); palco.colori = base; accendiTitoli(T[ultima()]); umori(); await anima(1, 0, 520, luceFaro, { curva: E.entra }); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;
     const su = presenta(); await muoviTelo(1, 1500); await su;
   }
   async function finale() {
-    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date()); await muoviTelo(0, 1300);
+    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date(), stato.versione), ritrai = ricordaRisultato(e); await muoviTelo(0, 1300);
     scheda.style.visibility = 'hidden'; proscenio.className = 'dialogo'; proscenio.hidden = false; figura.attesa(); luceFaro(.001); await anima(0, 1, 700, luceFaro); await figura.arriva(); Suono.passa(2);
-    for (const riga of e.battute) await dice(riga);
+    aspetta(300).then(ritrai); for (const riga of e.battute) await dice(riga);
     // Buio in sala: si spengono le luci di ribalta, poi il faro.
     Suono.buio(); const li = [...ribalta.children], centro = (li.length - 1) / 2; li.forEach((l, i) => setTimeout(() => l.classList.remove('accesa'), ridotto.matches ? 0 : Math.abs(i - centro) * 42)); await anima(1, 0, 900, luceFaro, { curva: E.entra }); proscenio.hidden = true; await anima(1, 0, 500, k => sipario.style.filter = `brightness(${k})`, { curva: E.lin });
     // A sipario buio si monta l'ultima scena; poi si accende la sua luce.
@@ -167,14 +216,14 @@
   // ---- Comandi ----
   const audio = $('audio'), icAudio = () => audio.setAttribute('aria-pressed', String(!Suono.muto)); audio.onclick = () => { Suono.muta(!Suono.muto); icAudio(); }; icAudio(); $('indietro').onclick = indietro;
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'l') { $('lingua').click(); return; } if (e.key === 'm') { audio.click(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') { $('lingua').click(); return; } if (e.key === 'm') { audio.click(); return; } if (Pannello.aperto) return;
     if (fase === 'finale') { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('#comandi')) salta?.(); return; } if (fase !== 'gioco') return; if (e.key === 'Backspace') { indietro(); return; }
     const b = [...risposte.querySelectorAll('button:not(:disabled)')], n = +e.key; if (!b.length) return; if (n >= 1 && n <= b.length) { b[n - 1].click(); return; }
     const col = getComputedStyle(risposte).gridTemplateColumns.split(' ').length, d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: col, ArrowUp: -col }[e.key]; if (!d) return; e.preventDefault(); const i = b.indexOf(document.activeElement); b[i < 0 ? 0 : Math.max(0, Math.min(b.length - 1, i + d))].focus();
   });
   addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
 
-  palco.colori = atmosfera(PRIMA); corrente = Q.domande[0]; riempi(corrente.testo, corrente.specie || corrente.risposte, corrente.veste); disponi(); inizio(); disponi(); occupato = false;
+  palco.colori = atmosfera(PRIMA); corrente = Q.domande[0]; riempi(corrente.testo, corrente.specie || corrente.risposte, corrente.veste, corrente.muta); disponi(); inizio(); disponi(); occupato = false;
   ciclo((ora, dt) => { adesso = ora; palco.passo(ora, dt); if (!proscenio.hidden) figura.passo(ora, parlaFino > ora); }); document.fonts?.ready.then(rimisura);
 
   // Per le prove: salta a una domanda o alla rivelazione senza rifare il giro. Non è usato dalla pagina.

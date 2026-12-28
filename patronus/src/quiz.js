@@ -1,7 +1,7 @@
-// Il patronus: 27 domande, fino a 38 per i più rari, e 142 esiti. La regia è in comune/teatro.js.
+// Il patronus: da 5 a 38 domande secondo la versione, e 142 esiti. La regia è in comune/teatro.js.
 (function () {
   const { DOMANDE } = Dati, { PATRONUS } = Nomi, F = Forbici, { anima, ridotto, misto, E } = Motore, OMBRA = '#14060f';
-  const classifica = date => Punteggio.quote(date).map(([n, quota]) => ({ nome: PATRONUS[n].nome, quota }));
+  const classifica = (date, versione) => Punteggio.quote(date, versione).map(([n, quota]) => ({ nome: PATRONUS[n].nome, quota }));
 
   // Un lume d'argento sospeso sopra la bacchetta: è ancora senza forma.
   const giro = n => Array.from({ length: n }, (_, i) => `<path fill="none" stroke="#7fb2e6" stroke-width="${9 - i * 2}" stroke-linecap="round" d="M${F.ricciolo(0, 0, 128, 1, i * 2.094, 70).slice(1)}"/>`).join('');
@@ -22,17 +22,23 @@
   window.Quiz = {
     id: 'patronus', chiave: 'wizard-quiz-patronus', lampade: 27,
     titolo: { it: ['La radura', 'del Patronus'], en: ['The Patronus', 'Glade'] },
-    credito: { it: 'Parole e percorsi da un quiz di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz. A fan project, not official.' },
-    domande: DOMANDE, mescola: () => Punteggio.inizio(), prosegui: date => Punteggio.prosegui(date), taglia: Punteggio.taglia, scena: d => Scene.SCENE[d.gruppo],
+    credito: { it: 'Parole e percorsi da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz, animal shapes from PhyloPic. A fan project, not official.' },
+    // La completissima fa anche le undici domande che di solito toccano a pochi: la regola è la stessa, quindi l'esito non cambia.
+    versioni: [
+      { id: 'breve', nome: { it: 'Breve', en: 'Short' }, nota: { it: 'Da 5 parole', en: 'From 5 words' }, lampade: 5 },
+      { id: 'completa', nome: { it: 'Completa', en: 'Full' }, nota: { it: 'Da 27 parole', en: 'From 27 words' }, lampade: 27 },
+      { id: 'completissima', nome: { it: 'Completissima', en: 'Everything' }, nota: { it: 'Tutte e 38', en: 'All 38' }, lampade: 38 },
+    ],
+    domande: DOMANDE, mescola: versione => Punteggio.inizio(versione), prosegui: (date, versione) => Punteggio.prosegui(date, versione), taglia: Punteggio.taglia, scena: Scene.scena,
     aria: date => ({ umori: [0, 0, 3, 1], folla: .2 + .8 * Math.min(1, date.length / 27) }),
     // Sempre notte: la luce della scelta si vede, ma i lumi d'argento restano i più chiari.
     prima: 'notte', atmosfera: ([fondo, luce, centro, medio, contrasto, scuro], nero) => [misto(fondo, nero, .7), misto(misto(luce, fondo, .6), nero, .3), misto(misto(centro, fondo, .45), nero, .12), misto(misto(medio, fondo, .5), nero, .5), contrasto, scuro],
     percentuali: { etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, posto: 64, valori: classifica, monta: el => Quote.strisce(el, 3) },
     figura: { svg, prepara },
-    esito(date) {
-      const n = Punteggio.esito(date), p = PATRONUS[n], q = Punteggio.quote([]).find(([x]) => x === n)[1], raro = date.length > 27;
+    esito(date, versione) {
+      const n = Punteggio.esito(date, versione), p = PATRONUS[n], q = Punteggio.quote([], versione).find(([x]) => x === n)[1], raro = q < .003;
       return {
-        id: n, nome: p.nome, frase: p.frase, scena: Scene.rivela(p.sagoma), tinta: 'patrono', terreno: Scene.TERRENO, suono: 'patronus',
+        id: n, nome: p.nome, frase: p.frase, scena: Scene.rivela(n), guida: Guida.di(n), invito: { it: 'Leggi che cosa dice di te', en: 'Read what it says about you' }, tinta: 'patrono', terreno: Scene.TERRENO, suono: 'patronus',
         nota: q < .001 ? { it: 'Rispondendo a caso, questo patronus esce in meno di un caso su mille.', en: 'Answering at random, this Patronus turns up less than once in a thousand.' }
           : { it: `Rispondendo a caso, questo patronus esce ${Quote.nel(Quote.cifra(q, 'it'))} dei casi.`, en: `Answering at random, this Patronus turns up ${Quote.cifra(q, 'en')} of the time.` },
         battute: [

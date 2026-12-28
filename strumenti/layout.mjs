@@ -1,6 +1,6 @@
 // Controlla che ogni schermata stia nella prima vista, in italiano e in inglese, con le percentuali accese:
-// niente scroll, niente testi tagliati, niente controlli fuori o coperti.
-// Uso: node strumenti/layout.mjs                        tutto (circa 10 minuti)
+// niente scroll, niente testi tagliati, niente controlli fuori o coperti. Guarda anche il pannello: spiegazione, quadretto e profilo.
+// Uso: node strumenti/layout.mjs                        tutto (circa 15 minuti)
 //      node strumenti/layout.mjs patronus 390x664       solo le pagine e i formati indicati
 import { createRequire } from 'node:module';
 import { pilota } from './pilota.mjs';
@@ -19,15 +19,15 @@ function controlla(nome) {
   // Il rettangolo delle sole parole, senza i margini degli elementi che le contengono.
   const testo = e => { const g = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), q = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }; while (g.nextNode()) { const r = document.createRange(); r.selectNodeContents(g.currentNode); const b = r.getBoundingClientRect(); if (!b.width) continue; q.left = Math.min(q.left, b.left); q.top = Math.min(q.top, b.top); q.right = Math.max(q.right, b.right); q.bottom = Math.max(q.bottom, b.bottom); } return q; };
   function guarda() {
-    const no = d => difetti.push(Lingua.ora + ' ' + d), comandi = [...document.querySelectorAll('#comandi button, #comandi a')].filter(visibile).map(box), scheda = $('scheda'), largo = W / H >= 1.2;
+    const no = d => difetti.push(Lingua.ora + ' ' + d), comandi = [...document.querySelectorAll('#comandi button, #comandi a')].filter(visibile).map(box), scheda = $('scheda'), largo = W / H >= 1.2, muta = scheda?.classList.contains('muta');
     if (document.documentElement.scrollHeight > H || document.documentElement.scrollWidth > W) no('la pagina scorre');
     for (const c of comandi) if (c.top < 0 || c.left < 0 || c.right > W || c.width < 44 || c.height < 44) no('comando fuori o piccolo');
     if (visibile(scheda) && Teatro.fase === 'gioco') {
-      const h = box($('domanda'));
+      const h = box($('domanda')); if (muta && (h.width > 2 || h.height > 2)) no('la domanda muta si vede'); if (!$('domanda').textContent.trim()) no('domanda senza testo per i lettori di schermo');
       if (!largo && (H - scheda.offsetHeight) / H < .27) no('scena troppo bassa');
       if (h.top < 0 || h.bottom > H) no('domanda fuori');
       if (box(scheda).top < -1 || scheda.scrollHeight > scheda.clientHeight + 1) no('scheda trabocca');
-      if (largo && comandi.some(c => tocca(c, testo($('domanda'))))) no('domanda sotto i comandi');
+      if (!muta && largo && comandi.some(c => tocca(c, testo($('domanda'))))) no('domanda sotto i comandi');
     }
     for (const b of [...document.querySelectorAll('.finestra')].filter(visibile)) {
       if (!b.classList.contains('locandina') && Teatro.fase !== 'gioco') break;
@@ -35,22 +35,43 @@ function controlla(nome) {
       if (q.bottom > H + .5 || q.right > W + .5 || q.left < -.5 || q.top < 0) no(n + ': fuori');
       if (q.height < 44) no(n + ': bersaglio basso');
       if (t.bottom > q.bottom - 2 || t.right > q.right - 3 || t.left < q.left + 3 || carta.scrollHeight > carta.clientHeight + 1) no(n + ': testo tagliato');
-      if (icona) { const i = box(icona); if (i.height < 26) no(n + ': icona piccola'); if (i.left < q.left - 1 || i.right > q.right + 1) no(n + ': icona fuori'); }
+      if (muta && !icona) no(n + ': senza icona');
+      if (icona) { const i = box(icona); if (i.height < (muta ? 64 : 26)) no(n + ': icona piccola'); if (i.left < q.left - 1 || i.right > q.right + 1) no(n + ': icona fuori'); }
       if (comandi.some(c => tocca(c, q))) no(n + ': sotto i comandi');
     }
-    for (const id of ['casa', 'frase', 'nota', 'ricomincia', 'titolo', 'alza', 'dacapo', 'mostra', 'credito']) {
+    for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'mostra', 'credito']) {
       const e = $(id); if (!visibile(e)) continue; const q = testo(e);
       if (q.top < 0 || q.bottom > H + .5 || q.left < -.5 || q.right > W + .5) no(id + ' fuori');
       if (comandi.some(c => tocca(c, q))) no(id + ' sotto i comandi');
     }
+    for (const b of [...document.querySelectorAll('#azioni button, #azioni a, #versioni button, .raccolta #profilo')].filter(visibile)) { const q = box(b), t = testo(b), n = b.textContent.slice(0, 18); if (q.height < 44 || q.width < 44) no(n + ': bersaglio basso'); if (q.left < 0 || q.right > W || q.bottom > H + .5) no(n + ': fuori'); if (t.left < q.left + 1 || t.right > q.right - 1 || t.bottom > q.bottom) no(n + ': testo tagliato'); }
     if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa');
     if (visibile($('quote'))) for (const li of [...$('quote').children].filter(visibile)) { const q = box(li), b = box(li.querySelector('b')); if (q.left < 0 || q.right > W || comandi.some(c => tocca(c, q))) no('percentuali coperte'); if (b.bottom > q.bottom + 1 || b.right > q.right + 1) no('percentuale tagliata'); }
   }
   guarda(); $('lingua').click(); guarda();
   return difetti.length ? 'DIFETTO ' + nome + ': ' + [...new Set(difetti)].join('; ') : undefined;
 }
-const esame = nome => ({ js: `(${controlla})(${JSON.stringify(nome)})` }), apri = js => [{ js: `${js}.then(() => 0)`, zitto: true }, { attendi: 90 }];
-const finale = (nome, trucco) => [{ js: `${trucco}; Teatro.finale(Object.fromEntries(Dati.DOMANDE.filter(d => !(d.gruppo > 4)).map(d => [d.id, 0]))).then(() => 0)`, zitto: true }, { attendi: 200 }, esame('rivelazione ' + nome), { js: "document.getElementById('proscenio').hidden = true; 0", zitto: true }];
+// Il pannello aperto: testata, linguette e tasti sempre in vista; la pagina non scorre mai, il corpo solo in verticale e solo se serve.
+async function controllaPannello(nome, tipo) {
+  const W = innerWidth, H = innerHeight, difetti = [], box = e => e.getBoundingClientRect(), $ = id => document.getElementById(id), corpo = $('pannello-corpo');
+  const largoTesto = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  async function guarda() {
+    const no = d => difetti.push(Lingua.ora + ' ' + d); if (!Pannello.aperto || $('pannello').dataset.tipo !== tipo) return no('pannello chiuso');
+    if (tipo === 'condividi') for (let i = 0; i < 80 && !corpo.querySelector('img')?.naturalWidth; i++) await new Promise(r => setTimeout(r, 100));
+    if (document.documentElement.scrollHeight > H || document.documentElement.scrollWidth > W) no('la pagina scorre'); if (corpo.scrollWidth > corpo.clientWidth + 1) no('il corpo scorre di lato');
+    if (!$('teatro').inert || !$('pannello').contains(document.activeElement)) no('fuoco fuori dal pannello');
+    for (const b of $('pannello').querySelectorAll('header button, #pannello-linguette button, #pannello-piede button, #pannello-piede a')) { const q = box(b), t = largoTesto(b), n = b.textContent.trim().slice(0, 18) || b.id; if (q.height < 44 && !b.classList.contains('filo') || q.height < 30) no(n + ': bersaglio basso'); if (q.top < 0 || q.left < 0 || q.right > W || q.bottom > H) no(n + ': fuori'); if (b.textContent.trim() && (t.left < q.left || t.right > q.right || t.bottom > q.bottom + 1)) no(n + ': testo tagliato'); }
+    const ti = largoTesto($('pannello-titolo')), li = box($('pannello-lingua')); if (ti.right > li.left || ti.bottom > box($('pannello-titolo').parentElement).bottom) no('titolo tagliato');
+    if (tipo === 'guida') { if (corpo.clientHeight < H * .4) no('spiegazione troppo stretta'); if (!corpo.querySelector('h3') || corpo.textContent.length < 300) no('spiegazione vuota'); if (/undefined|\[object/.test(corpo.textContent)) no('spiegazione rotta'); if (corpo.scrollHeight > corpo.clientHeight + 1 && corpo.tabIndex !== 0) no('non scorre da tastiera'); }
+    if (tipo === 'condividi') { const i = corpo.querySelector('img'), q = i && box(i); if (!i?.naturalWidth) return no('immagine mancante'); if (i.naturalWidth !== 1080 || i.naturalHeight !== 1350) no('immagine di misura sbagliata'); if (q.height < H * .4 || Math.abs(q.width / q.height - .8) > .01) no('anteprima piccola o deformata'); if (q.bottom > box($('pannello-piede')).top || q.top < box(corpo).top) no('anteprima tagliata'); }
+    if (tipo === 'profilo') { if (corpo.scrollHeight > corpo.clientHeight + 1) no('il profilo scorre'); for (const a of corpo.querySelectorAll('.ritratto')) { const q = box(a), t = box(a.querySelector('.didascalia')), s = largoTesto(a.querySelector('strong')); if (a.scrollWidth > a.clientWidth + 1 || s.left < q.left || s.right > q.right || t.bottom > q.bottom + 1 || q.bottom > box(corpo).bottom + .5) no(a.textContent.slice(0, 22) + ': tagliato'); } }
+  }
+  await guarda(); $('pannello-lingua').click(); await guarda();
+  return difetti.length ? 'DIFETTO ' + nome + ': ' + [...new Set(difetti)].join('; ') : undefined;
+}
+const esame = nome => ({ js: `(${controlla})(${JSON.stringify(nome)})` }), pannello = (nome, tipo) => ({ js: `(${controllaPannello})(${JSON.stringify(nome)}, '${tipo}')` }), fai = (js, ms = 120) => [{ js: js + '; 0', zitto: true }, { attendi: ms }], tocco = q => fai(`document.querySelector('${q}').click()`), chiudi = fai('Pannello.chiudi()', 200), ricarica = [...fai('location.reload()', 1000)];
+const apri = js => [{ js: `${js}.then(() => 0)`, zitto: true }, { attendi: 90 }];
+const finale = (nome, trucco, tutto) => [{ js: `${trucco}; Teatro.finale(Object.fromEntries(Dati.DOMANDE.filter(d => !(d.gruppo > 4)).map(d => [d.id, 0]))).then(() => 0)`, zitto: true }, { attendi: 200 }, esame('rivelazione ' + nome), ...tocco('#scopri'), pannello('spiegazione ' + nome, 'guida'), ...chiudi, ...(tutto ? [...tocco('#condividi'), pannello('quadretto ' + nome, 'condividi'), ...chiudi, ...tocco('#profilo'), pannello('profilo dopo ' + nome, 'profilo'), ...chiudi] : []), { js: "document.getElementById('proscenio').hidden = true; 0", zitto: true }];
 
 // Le rivelazioni da provare: tutte le case, e per gli altri due i nomi e le frasi più lunghi e più corti.
 const FINALI = {
@@ -58,14 +79,20 @@ const FINALI = {
   bacchetta: () => [['Silver Lime', 'Dragon heartstring', '14 ½', 'Surprisingly Swishy'], ['English Oak', 'Dragon heartstring', '10', 'Slightly Springy'], ['Fir', 'Unicorn hair', '9 ½', 'Hard']].map(([legno, nucleo, lunghezza, flessibilita]) => [legno, `Punteggio.esito = () => (${JSON.stringify({ legno, nucleo, lunghezza, flessibilita })})`]),
   patronus: () => ['Tortoiseshell Cat', 'Dapple Grey Stallion', 'Granian Winged Horse', 'West Highland Terrier', 'Fire-dwelling Salamander', 'Bat'].map(n => [n, `Punteggio.esito = () => ${JSON.stringify(n)}`]),
 };
+// Un profilo pieno con i nomi più lunghi, senza rifare i tre test. La figura è un rettangolo colorato.
+const PIENO = `(() => { const c = document.createElement('canvas'); c.width = 480; c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#24407f'; g.fillRect(0, 0, 480, 600); const foto = c.toDataURL('image/jpeg'), r = (id, it, en, tinta, f) => ({ id, nome: { it, en }, frase: { it: f, en: f }, tinta, data: '2026-01-01T00:00:00.000Z', foto }), F = 'Una frase di prova lunga quanto quelle vere, che nel manifesto deve andare a capo senza uscire dal cartoncino.';
+  Profilo.salva('cappello', r('H', 'Tassorosso', 'Hufflepuff', 'H', F)); Profilo.salva('bacchetta', r('Silver Lime', 'Tiglio argentato', 'Silver Lime', 'argento', F)); Profilo.salva('patronus', r('Fire-dwelling Salamander', 'Salamandra del fuoco', 'Fire-dwelling Salamander', 'patrono', F)); const p = Profilo.leggi(); p.nome = 'Wilhelmina Wilhelmsdotter'.slice(0, 24); localStorage.setItem('wizard-quiz-profilo', JSON.stringify(p)); })()`;
+// Un percorso lasciato alla seconda domanda: l'apertura mostra anche «Ricomincia da capo».
+const META = "(() => { const o = Quiz.mescola(Teatro.stato.versione); localStorage.setItem(Quiz.chiave, JSON.stringify({ ordine: o, scelte: { [o[0]]: 0 }, n: 1, versione: Teatro.stato.versione })); })()";
 function passi(pagina) {
-  if (pagina === 'raccolta') return [esame('raccolta'), { js: "'controllato'" }];
-  const p = [esame('apertura'), { js: 'Teatro.percentuali(true); 0', zitto: true }];
+  if (pagina === 'raccolta') return [esame('raccolta'), ...tocco('#profilo'), pannello('profilo vuoto', 'profilo'), ...chiudi, ...fai(PIENO), ...ricarica, esame('raccolta con i risultati'), ...tocco('#profilo'), pannello('profilo pieno', 'profilo'),
+    ...tocco('#pannello-piede .filo'), pannello('conferma di cancellazione', 'profilo'), ...tocco('#pannello-piede .filo'), ...tocco('#pannello-piede .biglietto'), pannello('manifesto', 'condividi'), ...chiudi, { js: "'controllato'" }];
+  const p = [esame('apertura'), ...fai(META), ...ricarica, esame('apertura con ripresa'), ...fai('localStorage.clear()'), ...ricarica, { js: 'Teatro.percentuali(true); 0', zitto: true }];
   for (const d of req(`../${pagina}/src/domande.js`).DOMANDE) {
     p.push(...apri(`Teatro.vai('${d.id}')`), esame(d.id));
     d.specie?.forEach((_, i) => p.push({ js: `Teatro.vai('${d.id}').then(() => document.querySelectorAll('.finestra')[${i}].click())`, zitto: true }, { attendi: 1100 }, esame(`${d.id}, specie ${i}`)));
   }
-  for (const f of FINALI[pagina]()) p.push(...finale(...f));
+  FINALI[pagina]().forEach((f, i) => p.push(...finale(...f, !i)));
   return [...p, { js: "'controllato'" }];
 }
 

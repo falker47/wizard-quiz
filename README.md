@@ -6,9 +6,9 @@ Una raccolta di quiz sul mondo magico, disegnati come un teatro d'ombre di carta
 |---|---|---|
 | **Cappello** (`cappello/`) | la casa | 28 |
 | **Bacchetta** (`bacchetta/`) | legno, nucleo, lunghezza e flessibilità | 7 |
-| **Patronus** (`patronus/`) | uno di 142 patronus | 27, fino a 38 per i più rari |
+| **Patronus** (`patronus/`) | uno di 142 patronus | breve 5, completa 27 o completissima 38 |
 
-Si gioca qui, in italiano e in inglese: **<https://falker47.github.io/wizard-quiz/>**. È un progetto amatoriale e gratuito, senza pubblicità né raccolta di dati. Le immagini sono provvisorie. Il piano di lavoro è in `docs/piano.md`.
+Si gioca qui, in italiano e in inglese: **<https://falker47.github.io/wizard-quiz/>**. È un progetto amatoriale e gratuito, senza pubblicità né raccolta di dati. Il piano di lavoro è in `docs/piano.md`.
 
 ## Crediti
 
@@ -22,7 +22,8 @@ Le frasi sono riscritte con parole nuove in tutte e due le lingue, con lo stesso
 
 Non è un prodotto ufficiale e non è collegato a chi detiene i diritti di Harry Potter. I nomi delle case e del mondo magico appartengono ai rispettivi titolari. Non ci sono stemmi, loghi, immagini, musiche o font ufficiali:
 
-- scene, icone e animali sono disegnati da zero in SVG e canvas
+- scene e icone sono disegnate da zero in SVG e canvas
+- le sagome degli animali vengono in gran parte da [PhyloPic](https://www.phylopic.org/), con licenze libere: autori, licenze e modifiche sono in `docs/crediti-sagome.md`. Le creature fantastiche sono composte o disegnate per questo progetto
 - musica ed effetti sono generati dal browser mentre si gioca, senza file audio
 - il font è [Federo](https://fonts.google.com/specimen/Federo), con licenza SIL Open Font License 1.1 (testo in `comune/fonts/OFL-federo.txt`)
 
@@ -35,20 +36,29 @@ Online all'indirizzo qui sopra, oppure sul proprio computer con un doppio clic s
 | da `1` a `9` | sceglie la risposta; nella pagina iniziale, il quiz |
 | frecce e `Invio` | si sposta tra le risposte e conferma |
 | `Backspace` | torna alla domanda precedente |
+| `Esc` | chiude il pannello aperto |
 | `L` | passa dall'italiano all'inglese e viceversa |
 | `M` | accende e spegne il suono |
 
 La lingua di partenza è quella del browser. Aggiungendo `?lang=en` o `?lang=it` all'indirizzo si sceglie a mano.
 
-Se si chiude la pagina a metà, alla riapertura si può riprendere dalla stessa domanda. Le risposte e le preferenze restano solo nel browser (`localStorage`).
+Dal pulsante con la casa si torna alla pagina iniziale in qualunque momento. Se si esce a metà, si può riprendere dalla stessa domanda.
 
 Se nel sistema è attiva la riduzione delle animazioni, i movimenti diventano semplici dissolvenze.
+
+## Dopo il risultato
+
+- **Spiegazione.** Il carattere della casa e i suoi maghi famosi, con le altre tre case da sfogliare; legno, nucleo, lunghezza e flessibilità della bacchetta; l'animale del patronus e chi lo evoca nella saga.
+- **Quadretto.** Un'immagine del risultato pronta da condividere, scaricare o copiare.
+- **Profilo.** Raccoglie i tre risultati, con un nome facoltativo, e si condivide in un'immagine sola. Si apre dalla pagina iniziale e si cancella da lì.
+
+Risposte, preferenze e profilo restano solo nel browser (`localStorage`). Le immagini nascono sul dispositivo e non vengono inviate a nessuno se non le condividi tu.
 
 ## Come si decide il risultato
 
 - **Cappello.** Ogni risposta aggiunge punti fissi a una o più case e vince il totale più alto. A pari merito vale l'ordine Grifondoro, Tassorosso, Corvonero, Serpeverde. Di casuale c'è solo l'ordine delle domande, che non cambia il risultato.
 - **Bacchetta.** Nessun punteggio: quattro tabelle fisse danno legno, nucleo, lunghezza e flessibilità.
-- **Patronus.** Le domande sono divise in gruppi e in ogni gruppo vince il tipo di risposta più scelto. I tipi vincenti, in fila, portano al patronus. Quando il percorso ne ha più di uno, si sceglie a caso.
+- **Patronus.** Le domande sono divise in gruppi e in ogni gruppo vince il tipo di risposta più scelto. I tipi vincenti, in fila, portano al patronus. Quando il percorso ne ha più di uno, si sceglie a caso. La versione breve fa una domanda per gruppo; la completa è quella di WizardMore e aggiunge gli ultimi due gruppi solo per i patronus rari; la completissima li chiede sempre.
 
 Le analisi complete sono in `docs/analisi-cappello.md`, `docs/analisi-bacchetta.md` e `docs/analisi-patronus.md`.
 
@@ -78,11 +88,15 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `<quiz>/src/domande.js` | domande e risposte nelle due lingue |
 | `<quiz>/src/punteggio.js` | regole del risultato |
 | `<quiz>/src/scene.js` | le scene |
+| `<quiz>/src/guida.js` | le spiegazioni finali |
+| `<quiz>/src/icone.js` | icone di quel quiz (cappello e patronus) |
+| `patronus/src/bestiario.js` | la figura di ognuno dei 142 patronus |
 | `<quiz>/src/quiz.js` | titolo, apertura, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
 | `comune/teatro.js`, `telaio.js`, `stile.css` | svolgimento dei quiz e impaginazione |
-| `comune/forbici.js`, `icone.js`, `ombre.js` | figure ritagliate, icone e animali |
+| `comune/profilo.js`, `cartolina.js` | profilo, pannelli e immagini da condividere |
+| `comune/forbici.js`, `icone.js`, `ombre.js`, `sagome.js` | figure ritagliate, icone e animali |
 | `comune/palco.js`, `motore.js`, `tinte.js`, `suono.js` | luce, animazioni, colori, musica ed effetti |
 | `comune/lingua.js`, `quote.js` | lingua e percentuali |
-| `docs/` | piano, analisi e le tre proposte grafiche iniziali (è stata scelta la C) |
+| `docs/` | piano, analisi, crediti delle sagome e le tre proposte grafiche iniziali (è stata scelta la C) |
 | `strumenti/` | controlli automatici in Chrome e generatore delle tabelle |

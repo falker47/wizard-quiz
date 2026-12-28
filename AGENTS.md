@@ -1,14 +1,16 @@
 # Wizard Quiz: istruzioni per gli agenti
 
-Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Sono tutti e tre giocabili, in italiano e in inglese; le immagini sono da rifare. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Se c'è, leggi anche `NOTE-LOCALI.md`: sono appunti di lavoro che restano sul PC. Il proprietario è Maurizio: rispondigli in italiano, in breve.
+Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Sono tutti e tre giocabili, in italiano e in inglese. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Se c'è, leggi anche `NOTE-LOCALI.md`: sono appunti di lavoro che restano sul PC. Il proprietario è Maurizio: rispondigli in italiano, in breve.
 
 ## Vincoli
 
-- La grafica è la priorità. Tipografia, composizione e interazione del cappello sono approvate e valgono per tutti i quiz: non cambiarle senza una richiesta. Le immagini invece sono da rifare.
+- La grafica è la priorità. Tipografia, composizione e interazione del cappello sono approvate e valgono per tutti i quiz: non cambiarle senza una richiesta.
 - Nessun asset ufficiale: niente stemmi, loghi, immagini, musiche o font di Harry Potter. Solo materiale originale o con licenza libera. Nelle richieste di immagini descrivi il soggetto, senza nominare film, marchi o personaggi.
 - I testi dei quiz sono riscritti con parole nuove, in italiano e in inglese. Non copiare nel progetto le frasi originali; le parole singole e le opzioni brevi restano quelle.
 - WizardMore resta accreditato nel README, anche per i quiz nuovi.
 - Repository pubblica: ogni push su `main` aggiorna anche il sito (GitHub Pages). Commit e push solo quando Maurizio li chiede, e niente dati personali nei file.
+- Ogni sagoma di terzi va in `docs/crediti-sagome.md` con autore, licenza e modifiche. Si scarica solo con il sì di Maurizio e solo se la licenza permette modifiche e uso libero.
+- Risultati, nome e preferenze restano nel browser: niente invii in rete.
 - Mai punteggi visibili di base. Le percentuali sono una modalità facoltativa, spenta all'inizio.
 
 ## Tecnica
@@ -16,7 +18,10 @@ Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di 
 - HTML, CSS e JavaScript statici, senza dipendenze. Script classici, niente moduli né `fetch`: ogni pagina si deve aprire con un doppio clic.
 - Un quiz per cartella (`cappello/`, `bacchetta/`, `patronus/`), ognuno con `src/`, `data/` e `test/`. Il codice comune sta in `comune/`; `index.html` alla radice è la pagina iniziale (`comune/raccolta.js`).
 - Lo svolgimento è uno solo, `comune/teatro.js`: legge `window.Quiz`, definito in `<quiz>/src/quiz.js`. Quello che vale per un quiz solo va lì, non nella regia.
-- Ogni testo è `{ it, en }`. `npm test` controlla che ci siano tutte e due le lingue.
+- Ogni testo è `{ it, en }`. `npm test` controlla che ci siano tutte e due le lingue, comprese le spiegazioni in `<quiz>/src/guida.js`.
+- Gli animali sono sagome vettoriali in `comune/sagome.js`; `patronus/src/bestiario.js` dice quale usa ogni patronus, con che misura e in quale luogo appare.
+- `comune/cartolina.js` ridipinge la scena fuori dallo schermo per le immagini da condividere: una scena nuova deve reggere anche a 1080×1350.
+- Due palchi possono stare nella stessa pagina: gli identificativi dei ritagli si prendono dal contatore di `palco.js`, mai scritti a mano.
 - I file in `*/data/` e i `vettori-wizardmore.json` in `*/test/` sono dati rilevati da WizardMore: non modificarli a mano. `bacchetta/src/tabelle.js` e `patronus/src/percorsi.js` si generano da lì con `node strumenti/dati.mjs`.
 - `window.Teatro` esiste per le prove: `vai(id)` apre una domanda, `finale(scelte)` la rivelazione.
 - In `forbici.js` i sottotracciati di una stessa figura devono avere lo stesso verso, altrimenti dove si sovrappongono si bucano.
