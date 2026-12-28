@@ -13,6 +13,7 @@ Aggiornato il 28/12/2026.
 - Dopo la quarta prova (28/12/2026): nel patronus prima il mago e poi la magia, colori che corrispondono alle parole (nero, bianco, grigio), «codardo» al posto di «vile», luci spente finché non si indica una risposta, gatto poggiato sul muretto, proporzioni tra le persone, bacchette impugnate, voce ridicola riconoscibile, titolo italiano sensato, favicon, sfondo della pagina iniziale.
 - Dopo la quinta prova (28/12/2026): pezzi nascosti che si accendevano da soli nella domanda sullo sguardo degli altri, vasca staccata dai funghi, monete senza il segno sul bordo, domanda sulle creature riscritta, creature, rospi e scatole ridisegnati partendo dalla sagoma, immagini da condividere anche con tutta la spiegazione.
 - Dopo la seconda prova (28/12/2026): Tassofrasso, lingua con le due scelte in vista, animali del patronus solo alla fine, frase dell'esito coerente con la spiegazione, finale più rapido con battute semplici, oggetti e creature da scegliere disegnati bene ma sempre come ombre, una scena per ogni specie di animale, testi inglesi controllati e poi adattati in italiano, il suo footer.
+- Scene meno curate rifatte (28/12/2026): statura, compleanno e incrocio nella bacchetta; sinistra o destra, come vorresti che ti guardassero, il compagno che ha barato, quando non ci sarai più e il troll nello studio nel cappello. Le risposte sono cose vere dentro la scena, non icone in cerchi. Maurizio ha confrontato prima e dopo e ha promosso tutto tranne il troll del ponte, che resta quello alto con la clava alzata.
 
 ## Decisioni
 
@@ -35,7 +36,7 @@ Aggiornato il 28/12/2026.
 | Cappello, percentuali | quattro stendardi con la quota di punti di ogni casa, aggiornati a ogni risposta |
 | Patronus, versioni | breve (la domanda più adatta di ogni gruppo, 5, o 7 per i percorsi rari), completa (27, fino a 38: quella di WizardMore), completissima (sempre 38). La regola è la stessa: nella completissima gli ultimi due gruppi pesano solo se il percorso è raro |
 | Patronus, domande | senza testo in vista: restano solo le parole da scegliere. Il titolo c'è per i lettori di schermo |
-| Profilo e quadretti | solo nel browser, senza invii. Il quadretto è un PNG 1080×1350 creato sul dispositivo; la versione con i dettagli aggiunge la spiegazione e si allunga quanto serve (il profilo con più risultati va su due colonne) |
+| Profilo e quadretti | solo nel browser, senza invii. Il quadretto è un PNG 1080×1350 creato sul dispositivo; la versione con i dettagli aggiunge la spiegazione e si allunga quanto serve (il profilo con più risultati va su due colonne che finiscono alla stessa altezza) |
 | Patronus, percentuali | i primi 3, in strisce. La misura è la probabilità esatta di ogni patronus date le risposte già scelte, non le due della pagina estesa: lì a pari merito più patronus arrivano al 100%, qui la somma fa 100 e alla fine resta in testa quello assegnato |
 | Lingue | italiano e inglese in ogni testo. Le frasi inglesi sono riscritte vicine al senso, perché le originali sono protette e la repository è pubblica |
 | Struttura | pagina iniziale più una cartella per quiz, codice comune in `comune/`, una sola regia |

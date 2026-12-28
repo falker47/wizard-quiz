@@ -103,11 +103,11 @@
   // ---- La spiegazione sulla tela ----
   // Una voce d'elenco è un testo, oppure un nome con la sua descrizione: [nome, testo].
   const voci = c => ((Array.isArray(c.elenco) ? c.elenco : t(c.elenco)) || []).map(x => { const [n, s] = Array.isArray(x) ? x : [x.nome || x.titolo, x.nome || x.titolo ? x.testo : x]; return [n && t(n), s && t(s)]; });
-  // I capitoli in colonna, dall'alto y. Senza disegna misura soltanto. Restituisce dove finisce.
-  function capitoli(g, lista, x, y, largo, disegna = true) {
+  // I capitoli in colonna, dall'alto y. Senza disegna misura soltanto; aria allarga gli stacchi tra i capitoli. Restituisce dove finisce.
+  function capitoli(g, lista, x, y, largo, disegna = true, aria = 0) {
     const scrive = (testo, px, passo, sx, w, colore) => { g.font = carattere(px); for (const r of righe(g, testo, w)) { y += passo; if (disegna) scrivi(g, r, sx, y, px, colore, 'left'); } };
     lista.forEach((c, i) => {
-      if (i) y += 34; if (c.titolo) { scrive(t(c.titolo), 45, 52, x, largo, '#8b2a40'); y += 5; }
+      if (i) y += 34 + aria; if (c.titolo) { scrive(t(c.titolo), 45, 52, x, largo, '#8b2a40'); y += 5; }
       if (c.testo) t(c.testo).split('\n\n').forEach((p, k) => { if (k) y += 16; scrive(p, 34, 45, x, largo, '#2a0b1c'); });
       for (const [n, s] of voci(c)) { y += 13; const cima = y + 13; if (n) scrive(n, 36, 45, x + 26, largo - 26, '#8b2a40'); if (s) scrive(s, 34, 43, x + 26, largo - 26, '#2a0b1c'); if (disegna) { g.fillStyle = '#a5533f'; g.fillRect(x, cima, 5, y - cima + 9); } }
     });
@@ -115,9 +115,9 @@
   }
   // Un foglio di pergamena con i capitoli scritti sopra. Restituisce dove finisce il foglio.
   const MARGINE = 40;
-  function pergamena(g, lista, x, y, largo, seme, disegna = true) {
-    const fine = capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2, false) + 44; if (!disegna) return fine;
-    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = '#fff1d9'; g.fill(bordo(x, y, largo, fine - y, seme, 4)); g.restore(); capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2); return fine;
+  function pergamena(g, lista, x, y, largo, seme, disegna = true, aria = 0) {
+    const fine = capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2, false, aria) + 44; if (!disegna) return fine;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = '#fff1d9'; g.fill(bordo(x, y, largo, fine - y, seme, 4)); g.restore(); capitoli(g, lista, x + MARGINE, y + 26, largo - MARGINE * 2, true, aria); return fine;
   }
 
   // Il quadretto di un risultato: { sopra, nome, frase, scena, tinta, terreno }.
@@ -141,6 +141,11 @@
   }
   // Una locandina: figura a sinistra, nome e frase a destra.
   const FOTO = 246;
+  // Nome e frase alla misura della locandina. stretta: 0 respira, 1 la riempie, 2 la frase non ci sta intera.
+  function parole(g, v, w) {
+    const largo = w - FOTO - 82, n = adatta(g, v.manca ? t(v.manca) : t(v.nome), largo, v.manca ? 50 : 84, v.manca ? 34 : 52), max = 5 - n.r.length; g.font = carattere(31);
+    let f = v.frase ? pari(g, t(v.frase), largo) : []; if (f.length >= max) f = righe(g, t(v.frase), largo); return { n, f: f.slice(0, max), stretta: Math.min(2, Math.max(0, f.length - max + 1)) };
+  }
   async function locandina(g, v, x, y, w, h, i) {
     const q = v.manca ? { terra: '#2c0a1b', testo: CREMA, dosso: '#4d1229' } : cartone(v.tinta), taglio = bordo(x, y, w, h, 30 + i, 4);
     g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.fillStyle = q.terra; g.fill(taglio); g.restore(); g.save(); g.clip(taglio);
@@ -148,7 +153,7 @@
     // Il bordo strappato tra figura e parole, su due fogli.
     for (const [o, colore] of [[0, q.dosso], [12, q.terra]]) { const r = caso(50 + i + o); g.fillStyle = colore; g.beginPath(); g.moveTo(x + w + 9, y - 9); for (let k = 0; k <= 8; k++) g.lineTo(x + FOTO + o + (r() - .5) * 18, y - 9 + k * (h + 18) / 8); g.lineTo(x + w + 9, y + h + 9); g.fill(); }
     if (v.manca) { g.globalAlpha = .55; scrivi(g, '?', x + FOTO / 2, y + h / 2 + 62, 180, CREMA); g.globalAlpha = 1; }
-    g.restore(); const sx = x + FOTO + 46, largo = w - FOTO - 82, n = adatta(g, v.manca ? t(v.manca) : t(v.nome), largo, v.manca ? 50 : 84, v.manca ? 34 : 52); g.font = carattere(31); let f = v.frase ? pari(g, t(v.frase), largo) : []; if (f.length > 4 - n.r.length) f = righe(g, t(v.frase), largo).slice(0, 5 - n.r.length);
+    g.restore(); const sx = x + FOTO + 46, { n, f } = parole(g, v, w);
     let Y = y + (h - (34 + 12 + n.r.length * n.s + 14 + f.length * 40)) / 2 + 26; scrivi(g, t(v.sopra), sx, Y, 31, q.testo, 'left'); Y += 10; for (const r of n.r) { Y += n.s * .95; scrivi(g, r, sx, Y, n.s, q.testo, 'left'); } Y += 14; for (const r of f) { Y += 40; scrivi(g, r, sx, Y, 31, q.testo, 'left'); }
   }
   // Il sipario chiuso dietro alle locandine, con il titolo in alto.
@@ -163,13 +168,24 @@
     for (const [i, v] of voci.entries()) await locandina(g, v, 78, 262 + i * (h + 18), L - 156, h, i);
     cornice(g, 26); firma(g, A - 62); return inPng(c);
   }
-  // Lo stesso profilo con le spiegazioni: ogni locandina ha sotto la sua pergamena. Con più di un risultato i fogli stanno su due colonne,
-  // così l'immagine resta un manifesto e non una striscia. In più, per ogni voce: capitoli.
+  // Lo stesso profilo con le spiegazioni: ogni locandina ha sotto la sua pergamena. In più, per ogni voce: capitoli.
+  // Con più di un risultato i fogli stanno su due colonne che finiscono alla stessa altezza: chi ha meno testo prende la colonna più larga, e gli ultimi pixel vanno negli stacchi.
   async function manifestone(intestazione, voci) {
-    await pronto(); const due = voci.filter(v => v.capitoli).length > 1, w = L - 156, larga = due ? L * 2 - 114 : L, prova = tela(1, 1).getContext('2d'), h = 318, cima = due ? 300 : 262, colonne = Array.from({ length: due ? 2 : 1 }, () => cima), posti = [];
-    for (const [i, v] of [...voci.entries()].sort(([, a], [, b]) => !!b.capitoli - !!a.capitoli)) { const k = colonne.indexOf(Math.min(...colonne)), y = colonne[k], sotto = v.capitoli ? pergamena(prova, v.capitoli, 0, y + h - 6, w - 24, 80 + i, false) : y + h; posti.push([v, i, 78 + k * (w + 42), y]); colonne[k] = sotto + 40; }
-    const alta = Math.ceil(Math.max(...colonne) + 90), c = tela(larga, alta), g = c.getContext('2d'); await fondale(g, intestazione, due ? 124 : 92, due ? 236 : 214);
-    for (const [v, i, x, y] of posti) { if (v.capitoli) pergamena(g, v.capitoli, x + 12, y + h - 6, w - 24, 80 + i); await locandina(g, v, x, y, w, h, i); }
+    await pronto(); const due = voci.filter(v => v.capitoli).length > 1, w = L - 156, larga = due ? L * 2 - 114 : L, prova = tela(1, 1).getContext('2d'), h = 318, cima = due ? 300 : 262, STACCO = 40;
+    const note = new Map(), alto = (i, largo) => { const k = i + ':' + largo; if (!note.has(k)) note.set(k, voci[i].capitoli ? pergamena(prova, voci[i].capitoli, 0, h - 6, largo - 24, 0, false) : h); return note.get(k); };
+    const pila = (fila, largo) => fila.reduce((s, i) => s + alto(i, largo), STACCO * (fila.length - 1)); let scelta = null;
+    // Tutti i modi di dividere le voci in due colonne (la prima resta in alto a sinistra), con larghezze tra il 38 e il 62 per cento, scartando quelle in cui una frase non entrerebbe nella sua locandina.
+    if (due) for (let m = 0; m < 2 ** (voci.length - 1) - 1; m++) for (let q = -15; q <= 15; q++) {
+      const file = [[0], []], larghe = [w + q * 15, w - q * 15]; for (let i = 1; i < voci.length; i++) file[m >> (i - 1) & 1 ? 0 : 1].push(i);
+      const strette = file.flatMap((f, k) => f.map(i => parole(prova, voci[i], larghe[k]).stretta)); if (q && strette.includes(2)) continue;
+      const alte = file.map((f, k) => pila(f, larghe[k])), costo = Math.max(...alte) + Math.abs(alte[0] - alte[1]) * 2 + Math.abs(q) * 10 + strette.reduce((a, b) => a + b, 0) * 150; if (!scelta || costo < scelta.costo) scelta = { file, larghe, alte, costo };
+    }
+    else { const fila = [...voci.keys()].sort((a, b) => !!voci[b].capitoli - !!voci[a].capitoli); scelta = { file: [fila], larghe: [w], alte: [pila(fila, w)] }; }
+    const lunga = Math.max(...scelta.alte), alta = Math.ceil(cima + lunga + STACCO + 90), c = tela(larga, alta), g = c.getContext('2d'); await fondale(g, intestazione, due ? 124 : 92, due ? 236 : 214);
+    for (const [k, fila] of scelta.file.entries()) {
+      const largo = scelta.larghe[k], x = k ? 78 + scelta.larghe[0] + 42 : 78, stacchi = fila.reduce((s, i) => s + Math.max(0, (voci[i].capitoli?.length || 0) - 1), 0), aria = stacchi ? (lunga - scelta.alte[k]) / stacchi : 0; let y = cima;
+      for (const i of fila) { const v = voci[i], fine = v.capitoli ? pergamena(g, v.capitoli, x + 12, y + h - 6, largo - 24, 80 + i, true, aria) : y + h; await locandina(g, v, x, y, largo, h, i); y = fine + STACCO; }
+    }
     cornice(g, 26); firma(g, alta - 62); return inPng(c);
   }
 

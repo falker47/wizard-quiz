@@ -42,7 +42,7 @@ Online all'indirizzo qui sopra, oppure sul proprio computer con un doppio clic s
 
 La lingua di partenza è quella del browser. Aggiungendo `?lang=en` o `?lang=it` all'indirizzo si sceglie a mano.
 
-Dal pulsante con la casa si torna alla pagina iniziale in qualunque momento. Se si esce a metà, si può riprendere dalla stessa domanda.
+Dal pulsante con la casa si torna alla pagina iniziale in qualunque momento, e a fine quiz c'è anche il tasto Menu. Se si esce a metà, si può riprendere dalla stessa domanda.
 
 Se nel sistema è attiva la riduzione delle animazioni, i movimenti diventano semplici dissolvenze.
 

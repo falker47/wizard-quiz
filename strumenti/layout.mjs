@@ -40,13 +40,13 @@ function controlla(nome) {
       if (icona) { const i = box(icona); if (i.height < (muta ? 64 : 26)) no(n + ': icona piccola'); if (i.left < q.left - 1 || i.right > q.right + 1) no(n + ': icona fuori'); }
       if (comandi.some(c => tocca(c, q))) no(n + ': sotto i comandi');
     }
-    for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'mostra', 'credito']) {
+    for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'menu', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'mostra', 'credito']) {
       const e = $(id); if (!visibile(e)) continue; const q = testo(e);
       if (q.top < 0 || q.bottom > H + .5 || q.left < -.5 || q.right > W + .5) no(id + ' fuori');
       if (comandi.some(c => tocca(c, q))) no(id + ' sotto i comandi');
     }
     for (const b of [...document.querySelectorAll('#azioni button, #azioni a, #versioni button, .raccolta #profilo')].filter(visibile)) { const q = box(b), t = testo(b), n = b.textContent.slice(0, 18); if (q.height < 44 || q.width < 44) no(n + ': bersaglio basso'); if (q.left < 0 || q.right > W || q.bottom > H + .5) no(n + ': fuori'); if (t.left < q.left + 1 || t.right > q.right - 1 || t.bottom > q.bottom) no(n + ': testo tagliato'); }
-    if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa');
+    if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa'); if (visibile($('casa')) && !visibile($('menu'))) no('manca il menu');
     if (visibile($('quote'))) for (const li of [...$('quote').children].filter(visibile)) { const q = box(li), b = box(li.querySelector('b')); if (q.left < 0 || q.right > W || comandi.some(c => tocca(c, q))) no('percentuali coperte'); if (b.bottom > q.bottom + 1 || b.right > q.right + 1) no('percentuale tagliata'); }
   }
   guarda(); Lingua.altra(); guarda();

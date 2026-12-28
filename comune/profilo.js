@@ -2,9 +2,9 @@
 (function () {
   const { t } = Lingua, { el, cartone } = Cartolina, CHIAVE = 'wizard-quiz-profilo', RADICE = new URL('..', document.currentScript.src).href;
   const QUIZ = [
-    { id: 'cappello', nome: { it: 'Il Cappello Parlante', en: 'The Sorting Hat' }, mio: { it: 'La mia casa', en: 'My house' }, tuo: { it: 'La tua casa', en: 'Your house' }, manca: { it: 'Casa ancora da scoprire', en: 'House yet to be found' }, invito: { it: 'Scopri la tua casa', en: 'Find your house' } },
-    { id: 'bacchetta', nome: { it: 'La Bacchetta', en: 'The Wand' }, mio: { it: 'La mia bacchetta', en: 'My wand' }, tuo: { it: 'La tua bacchetta', en: 'Your wand' }, manca: { it: 'Bacchetta ancora da trovare', en: 'Wand yet to be found' }, invito: { it: 'Trova la tua bacchetta', en: 'Find your wand' } },
-    { id: 'patronus', nome: { it: 'Il Patronus', en: 'The Patronus' }, mio: { it: 'Il mio Patronus', en: 'My Patronus' }, tuo: { it: 'Il tuo Patronus', en: 'Your Patronus' }, manca: { it: 'Patronus ancora da evocare', en: 'Patronus yet to be conjured' }, invito: { it: 'Evoca il tuo Patronus', en: 'Conjure your Patronus' } },
+    { id: 'cappello', nome: { it: 'Il Cappello Parlante', en: 'The Sorting Hat' }, corto: { it: 'Cappello', en: 'Hat' }, mio: { it: 'La mia casa', en: 'My house' }, tuo: { it: 'La tua casa', en: 'Your house' }, manca: { it: 'Casa ancora da scoprire', en: 'House yet to be found' }, invito: { it: 'Scopri la tua casa', en: 'Find your house' } },
+    { id: 'bacchetta', nome: { it: 'La Bacchetta', en: 'The Wand' }, corto: { it: 'Bacchetta', en: 'Wand' }, mio: { it: 'La mia bacchetta', en: 'My wand' }, tuo: { it: 'La tua bacchetta', en: 'Your wand' }, manca: { it: 'Bacchetta ancora da trovare', en: 'Wand yet to be found' }, invito: { it: 'Trova la tua bacchetta', en: 'Find your wand' } },
+    { id: 'patronus', nome: { it: 'Il Patronus', en: 'The Patronus' }, corto: { it: 'Patronus', en: 'Patronus' }, mio: { it: 'Il mio Patronus', en: 'My Patronus' }, tuo: { it: 'Il tuo Patronus', en: 'Your Patronus' }, manca: { it: 'Patronus ancora da evocare', en: 'Patronus yet to be conjured' }, invito: { it: 'Evoca il tuo Patronus', en: 'Conjure your Patronus' } },
   ].map(q => ({ ...q, pagina: `${RADICE}${q.id}/index.html` }));
 
   const leggi = () => { try { const p = JSON.parse(localStorage.getItem(CHIAVE)); return p && typeof p === 'object' ? p : {}; } catch { return {}; } };

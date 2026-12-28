@@ -5,7 +5,7 @@
   const ala = matchMedia('(min-aspect-ratio: 6/5)'), basso = matchMedia('(min-aspect-ratio: 6/5) and (max-height: 520px)'), T = Object.fromEntries(Object.entries(TINTE).map(([k, v]) => [k, v.map(rgb)])), perId = Object.fromEntries(Q.domande.map(d => [d.id, d])), NERO = rgb('#0b0a14');
   const palco = Palco.Palco({ cielo: $('cielo'), svg: $('fondali'), aria: $('aria') });
   const PAROLE = {
-    alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Rifai il quiz', en: 'Play again' },
+    alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Rifai', en: 'Replay' }, rifai: { it: 'Rifai il quiz', en: 'Play this quiz again' }, menu: { it: 'Menu', en: 'Menu' }, principale: { it: 'Menu principale', en: 'Main menu' },
     riprendi: n => ({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }), conta: (a, b) => ({ it: `Domanda ${a} di ${b}`, en: `Question ${a} of ${b}` }),
     raccolta: { it: 'Tutti i quiz', en: 'All quizzes' }, indietro: { it: 'Torna alla domanda precedente', en: 'Back to the previous question' }, suono: { it: 'Suono', en: 'Sound' }, nessuna: { it: 'Percentuali: ancora nessuna risposta', en: 'Percentages: no answers yet' },
     scegli: { it: 'Scegli una parola', en: 'Choose a word' }, versioni: { it: 'Lunghezza del quiz', en: 'How long a quiz?' }, scopri: { it: 'Leggi che cosa vuol dire', en: 'Read what it means' }, condividi: { it: 'Condividi', en: 'Share' }, profilo: { it: 'Profilo', en: 'Profile' }, altri: { it: 'Guarda anche', en: 'See also' },
@@ -135,10 +135,10 @@
   let ripresa = null, svelato = null;
   const lettere = nome => { let i = 0; return nome.split(' ').map(p => `<span class="parola" aria-hidden="true">${[...p].map(l => `<span><i style="--i:${i++}">${l}</i></span>`).join('')}</span>`).join(' '); };
   function scriviEsito() { const nome = t(svelato.nome); $('casa').setAttribute('aria-label', nome); $('casa').innerHTML = lettere(nome); $('frase').textContent = t(svelato.frase); $('nota').textContent = t(svelato.nota); $('nota').hidden = !stato.quote || !svelato.nota; scriviStrumenti(); adattaNome(); }
-  // Dopo il risultato: la spiegazione, il quadretto da condividere, il profilo, un altro giro e il test che manca.
+  // Dopo il risultato: la spiegazione, il quadretto da condividere, il profilo, un altro giro, il menu principale e il test che manca. Cinque tasti in fila: nomi corti, quelli interi nel suggerimento.
   function scriviStrumenti() {
     const nome = (id, p) => $(id).lastElementChild.textContent = t(p), q = Profilo.prossimo(Q.id); $('scopri').hidden = !svelato.guida; $('scopri').textContent = t(svelato.invito || PAROLE.scopri);
-    nome('condividi', PAROLE.condividi); nome('profilo', PAROLE.profilo); nome('ricomincia', PAROLE.ricomincia); $('prossimo').hidden = !q; if (q) { nome('prossimo', q.nome); $('prossimo').href = q.pagina; $('prossimo').title = t(q.invito); }
+    nome('condividi', PAROLE.condividi); nome('profilo', PAROLE.profilo); nome('ricomincia', PAROLE.ricomincia); nome('menu', PAROLE.menu); $('ricomincia').title = t(PAROLE.rifai); $('menu').title = t(PAROLE.principale); $('prossimo').hidden = !q; if (q) { nome('prossimo', q.corto); $('prossimo').href = q.pagina; $('prossimo').title = t(q.invito); }
   }
   // I nomi lunghi si rimpiccioliscono o vanno a capo, sempre dentro lo schermo.
   function adattaNome() {

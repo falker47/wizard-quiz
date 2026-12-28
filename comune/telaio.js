@@ -19,6 +19,7 @@ document.getElementById('teatro').innerHTML = `
         <button type="button" id="condividi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 7.500L12 2.500L17 7.500M5 11.500V21H19V11.500"/></svg><span></span></button>
         <button type="button" id="profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 3.500H20.500V20.500H3.500ZM12 7a3 3 0 1 0 .1 0ZM6.500 20.500q0-6 5.500-6t5.500 6"/></svg><span></span></button>
         <button type="button" id="ricomincia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 13A7.500 7.500 0 1 1 17 6.500L20 9M20 3.500V9H14.500"/></svg><span></span></button>
+        <a id="menu" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4L21 11.500M5.500 10V20H18.500V10M10 20V14.500H14V20"/></svg><span></span></a>
         <a id="prossimo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12H20M13.500 5.500L20 12L13.500 18.500"/></svg><span></span></a>
       </div>
     </div>
