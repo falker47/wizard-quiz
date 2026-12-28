@@ -30,7 +30,9 @@ Aggiornato il 28/12/2026.
 **Cappello.** Giocabile. 64 percorsi su 64 danno la stessa casa di WizardMore. 
 **Bacchetta e patronus.** Giocabili, con la stessa regia del cappello. Stessi esiti di WizardMore su 200 percorsi della bacchetta e 38 prove del patronus. Le scene sono composte con le figure già disegnate per il cappello. Solo i patronus che hanno già una sagoma la mostrano (gatto, gufo, lupo, pipistrello, rapaci, serpenti, leone); per gli altri c'è una spirale di luce, segnaposto.
 
-**Da provare**, per tutti e tre: un telefono vero, l'ascolto dell'audio e un giro completo con le animazioni normali.
+Tutti e tre giocati per intero sul sito il 28/12/2026, con le animazioni normali e senza errori.
+
+**Da provare**, per tutti e tre: un telefono vero e l'ascolto dell'audio.
 
 **Difetti visti da Maurizio nella scena foresta/fiume**
 - le onde escono dal bordo del fiume
