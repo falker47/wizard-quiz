@@ -1,0 +1,50 @@
+{
+  "source": "https://wizardmore.com/wand/ (domande, lette il 2026-12-28) e https://wizardmore.com/want-that-wand/ (tabelle cores, lengths, woods, flexibilities, lette il 2026-12-28). Etichette delle risposte in italiano: riassunti, non i testi originali. Legni, nuclei e flessibilità hanno il nome inglese restituito dal server.",
+  "questions": [
+    { "id": "height", "topic": "Altezza", "answers": ["Nella media", "Bassa", "Alta"] },
+    { "id": "eyes", "topic": "Colore degli occhi", "answers": ["Marrone scuro o neri", "Marroni", "Nocciola", "Azzurri", "Grigio-azzurri", "Verde-azzurri", "Verdi", "Grigi", "Altro"] },
+    { "id": "birth", "topic": "Giorno di nascita", "answers": ["Pari", "Dispari"] },
+    { "id": "pride", "topic": "La qualità di cui vai più fiero", "answers": ["Gentilezza", "Ottimismo", "Determinazione", "Resilienza", "Immaginazione", "Intelligenza", "Originalità"] },
+    { "id": "road", "topic": "Al bivio, da solo", "answers": ["A sinistra, verso il mare", "Dritto, verso la foresta", "A destra, verso il castello"] },
+    { "id": "fear", "topic": "Cosa temi di più", "answers": ["Fuoco", "Buio", "Isolamento", "Spazi stretti", "Altezze"] },
+    { "id": "artefact", "topic": "Quale oggetto prendi dal baule", "answers": ["Specchio ornato", "Bottiglia polverosa", "Chiave d'oro", "Pugnale d'argento", "Pergamena legata", "Gioiello scintillante", "Guanto nero"] }
+  ],
+  "wood": { "by": ["eyes", "pride", "road"], "table": [
+    [["Silver Lime", "Rowan", "Vine"], ["Laurel", "Spruce", "Hornbeam"], ["Beech", "Ebony", "Aspen"], ["Larch", "Apple", "Pine"], ["Sycamore", "English Oak", "Alder"], ["Ash", "Hazel", "Black Walnut"], ["Acacia", "Cedar", "Redwood"]],
+    [["Acacia", "Pear", "Laurel"], ["Vine", "Apple", "Elm"], ["Fir", "Yew", "Sycamore"], ["Laurel", "Rowan", "Maple"], ["Cypress", "Cedar", "Spruce"], ["Redwood", "Dogwood", "Chestnut"], ["Pine", "Hazel", "Beech"]],
+    [["Cherry", "Red Oak", "Maple"], ["Redwood", "Pear", "Beech"], ["Cedar", "English Oak", "Hazel"], ["Vine", "Ebony", "Laurel"], ["Dogwood", "Yew", "Hawthorn"], ["Elm", "Blackthorn", "Fir"], ["Chestnut", "Sycamore", "Ash"]],
+    [["Willow", "English Oak", "Hawthorn"], ["Maple", "Rowan", "Pine"], ["Hazel", "Cedar", "Beech"], ["Redwood", "Yew", "Walnut"], ["Larch", "Holly", "Laurel"], ["Cypress", "Dogwood", "Elder"], ["Elm", "Fir", "Sycamore"]],
+    [["Pear", "Larch", "Redwood"], ["Hornbeam", "Alder", "Ash"], ["Sycamore", "Holly", "Cedar"], ["Maple", "Cypress", "Poplar"], ["Rowan", "Pear", "Ebony"], ["Hawthorn", "Spruce", "Sycamore"], ["Cherry", "Beech", "Elm"]],
+    [["Rowan", "Beech", "Spruce"], ["Dogwood", "Cedar", "Fir"], ["Pear", "Cypress", "Hawthorn"], ["Hornbeam", "English Oak", "Redwood"], ["Maple", "Alder", "Hazel"], ["Laurel", "Ebony", "Pine"], ["Larch", "Ash", "Alder"]],
+    [["Cypress", "Ash", "Ebony"], ["Elm", "Beech", "Cedar"], ["Rowan", "Walnut", "Fir"], ["Dogwood", "Holly", "Black Walnut"], ["Hornbeam", "Apple", "Maple"], ["Vine", "Larch", "Hazel"], ["Beech", "Pine", "Spruce"]],
+    [["Red Oak", "Alder", "Poplar"], ["Pine", "Dogwood", "Black Walnut"], ["Cypress", "Hornbeam", "Ash"], ["Elm", "Fir", "Spruce"], ["Silver Lime", "Beech", "Cedar"], ["Pear", "Chestnut", "Ebony"], ["Hawthorn", "Larch", "Maple"]],
+    [["Larch", "Cypress", "Blackthorn"], ["Ash", "Elm", "Walnut"], ["Red Oak", "Rowan", "Black Walnut"], ["Pine", "Dogwood", "Ebony"], ["Chestnut", "Fir", "Aspen"], ["Maple", "Sycamore", "Poplar"], ["Silver Lime", "Alder", "Cedar"]]
+  ] },
+  "core": { "by": ["artefact", "fear"], "table": [
+    ["Unicorn hair", "Unicorn hair", "Dragon heartstring", "Dragon heartstring", "Unicorn hair"],
+    ["Unicorn hair", "Dragon heartstring", "Unicorn hair", "Unicorn hair", "Unicorn hair"],
+    ["Unicorn hair", "Phoenix feather", "Unicorn hair", "Phoenix feather", "Unicorn hair"],
+    ["Dragon heartstring", "Dragon heartstring", "Phoenix feather", "Dragon heartstring", "Dragon heartstring"],
+    ["Unicorn hair", "Phoenix feather", "Unicorn hair", "Phoenix feather", "Unicorn hair"],
+    ["Unicorn hair", "Phoenix feather", "Dragon heartstring", "Phoenix feather", "Unicorn hair"],
+    ["Dragon heartstring", "Dragon heartstring", "Unicorn hair", "Unicorn hair", "Dragon heartstring"]
+  ] },
+  "length": { "by": ["artefact", "height"], "unit": "pollici", "table": [
+    ["11 ½", "10 ¼", "14 ¼"],
+    ["11 ¼", "10 ½", "13 ½"],
+    ["12 ¼", "11", "13 ¾"],
+    ["12 ½", "10 ¾", "13"],
+    ["12 ¾", "10", "14 ½"],
+    ["11 ¾", "9 ¾", "13 ¼"],
+    ["12", "9 ½", "14"]
+  ] },
+  "flexibility": { "by": ["pride", "birth"], "table": [
+    ["Slightly Yielding", "Quite Flexible"],
+    ["Solid", "Pliant"],
+    ["Unbending", "Reasonably Supple"],
+    ["Rigid", "Supple"],
+    ["Surprisingly Swishy", "Slightly Springy"],
+    ["Unyielding", "Hard"],
+    ["Quite Bendy", "Brittle"]
+  ] }
+}

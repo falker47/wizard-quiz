@@ -1,12 +1,12 @@
 // I 28 fondali. q = inquadratura [alto, basso, larghezza minima]; sole = [x, y, raggio] della luce; p() = piani dal più lontano al più vicino.
 (function () {
   const F = Forbici, { caso, f1, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, ragazzo, bimbo, maga, professore, signore, troll, centauro, volante, candela, lampione, posa, disco } = F;
-  const { DOMANDE, TINTE } = Dati, tinta = (id, i) => TINTE[DOMANDE.find(d => d.id === id).risposte[i].c];
+  const { DOMANDE } = Dati, tinta = (id, i) => TINTE[DOMANDE.find(d => d.id === id).risposte[i].c];
   const archi = (xs, y, w, h) => xs.map(x => arco(x, y, w, h)).join(''), finestre = (punti, w, h) => punti.map(([x, y]) => `M${x - w / 2} ${y}v${-h * .7}q${w / 2} ${-h * .5} ${w} 0v${h * .7}z`).join('');
 
   const SCENE = {
     // ---- Apertura ----
-    'dawn-dusk': { q: [240, 935, 560], sole: [500, 650, .075], p: () => [
+    'dawn-dusk': { q: [240, 935, 560], sole: [500, 650, .075], luci: [[290, 700, .09], [710, 700, .09]], p: () => [
       { z: .12, p: [{ d: colle(640, 70, 3) + guglia(250, 545, 34, 70) + guglia(300, 500, 44, 92) + guglia(352, 560, 30, 62) + merli(236, 590, 130, 6), v: .34 }] },
       { z: .3, p: [{ d: colle(735, 90, 8) + albero(745, 740, 190, 12) + albero(840, 748, 150, 19) + albero(120, 730, 130, 4), v: .62 }, { d: uccelli(520, 300, 6), v: .7 }] },
       { z: .62, p: [terra(850, 21), ragazzo(520, 852, 1.45)] },

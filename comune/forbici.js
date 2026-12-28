@@ -20,9 +20,9 @@
     return d + `M${f1(x - h * .07)} ${y + 6}Q${f1(x - h * .02)} ${f1(y - h * .02)} ${f1(x - h * .022)} ${f1(y - h * .08)}H${f1(x + h * .022)}Q${f1(x + h * .02)} ${f1(y - h * .02)} ${f1(x + h * .08)} ${y + 6}Z`;
   }
   const abete = (x, y, h, seme) => { const r = caso(seme), n = 7; let s = '', q = ''; for (let i = 0; i < n; i++) { const a = h * (1 - i * .125), w = h * (.05 + i * .038) * (1 + r() * .25), w2 = h * (.05 + i * .038) * (1 + r() * .25); s += `L${f1(x - w)} ${f1(y - a + h * .15)}L${f1(x - w * .5)} ${f1(y - a + h * .125)}`; q = `L${f1(x + w2 * .5)} ${f1(y - a + h * .125)}L${f1(x + w2)} ${f1(y - a + h * .15)}` + q; } return `M${x} ${f1(y - h)}${s}L${f1(x - h * .02)} ${y}h${f1(h * .04)}${q}Z`; };
-  const colle = (y, a, seme, passo = 100) => { const r = caso(seme); let d = `M-900 2600V${y}`, px = -900, py = y; for (let x = -900 + passo; x <= 1900; x += passo) { const ny = y + (r() - .5) * a; d += `Q${px + passo / 2} ${f1(py + (r() - .5) * a * .5)} ${x} ${f1(ny)}`; px = x; py = ny; } return d + 'V2600Z'; };
+  const colle = (y, a, seme, passo = 100) => { const r = caso(seme); let d = `M-3400 2600V${y}H-900`, px = -900, py = y; for (let x = -900 + passo; x <= 1900; x += passo) { const ny = y + (r() - .5) * a; d += `Q${px + passo / 2} ${f1(py + (r() - .5) * a * .5)} ${x} ${f1(ny)}`; px = x; py = ny; } return d + 'H4400V2600Z'; };
   const erba = (y, seme, h = 26, da = -900, a = 1900) => { const r = caso(seme); let d = ''; for (let x = da; x < a; x += 6 + r() * 11) { const l = h * (.4 + r()), k = (r() - .5) * l * .9; d += `M${f1(x - 2)} ${y + 8}Q${f1(x + k * .2)} ${f1(y - l * .5)} ${f1(x + k)} ${f1(y - l)}Q${f1(x + k * .2 + 3)} ${f1(y - l * .4)} ${f1(x + 3)} ${y + 8}Z`; } return d; };
-  const terra = (y, seme, h = 22) => ({ d: colle(y, 8, seme) + erba(y - 2, seme + 1, h) }), piano = y => ({ d: `M-900 ${y}H1900V2600H-900Z` });
+  const terra = (y, seme, h = 22) => ({ d: colle(y, 8, seme) + erba(y - 2, seme + 1, h) }), piano = y => ({ d: `M-3400 ${y}H4400V2600H-3400Z` });
   const felci = (x, y, l, a, n = 11) => { let d = ''; for (let i = 0; i < n; i++) { const t = i / n, cx = x + Math.cos(a) * l * t, cy = y + Math.sin(a) * l * t + t * t * l * .28, s = l * .24 * (1 - t) + 4; for (const q of [-1, 1]) d += foglia(cx, cy, s * .5, a + q * 1.05 + t * .5); } return d; };
   const cespuglio = (x, y, w, h, seme) => { // una massa di gobbe, ognuna orlata di foglie
     const r = caso(seme), u = Math.min(w, h), n = 7; let d = `M${f1(x - w)} ${y}C${f1(x - w)} ${f1(y - h * .6)} ${f1(x - w * .5)} ${f1(y - h * .86)} ${x} ${f1(y - h * .86)}C${f1(x + w * .5)} ${f1(y - h * .86)} ${f1(x + w)} ${f1(y - h * .6)} ${f1(x + w)} ${y}Z`;
@@ -44,7 +44,7 @@
   const stella = (x, y, s) => `M${x} ${f1(y - s)}Q${x} ${y} ${f1(x + s)} ${y}Q${x} ${y} ${x} ${f1(y + s)}Q${x} ${y} ${f1(x - s)} ${y}Q${x} ${y} ${x} ${f1(y - s)}Z`;
   const raggi = (x, y, a, b, n, da = -Math.PI, giro = Math.PI, l = .03) => Array.from({ length: n }, (_, k) => { const t = da + (k + .5) * giro / n, X = (r, o) => `${f1(x + Math.cos(t + o) * r)} ${f1(y + Math.sin(t + o) * r)}`; return `M${X(a, -l)}L${X(k % 2 ? b : b * .86, 0)}L${X(a, l)}Z`; }).join('');
   const fiamma = (x, y, s) => `M${x} ${f1(y - 34 * s)}q${13 * s} ${17 * s} ${5 * s} ${28 * s}q${-5 * s} ${5 * s} ${-10 * s} 0q${-8 * s} ${-10 * s} ${5 * s} ${-28 * s}z`;
-  const ricciolo = (x, y, r, verso = 1, da = 0) => { let d = ''; for (let i = 0; i <= 26; i++) { const t = i / 26, a = da + verso * t * 8, q = r * (1 - t * .86); d += `L${f1(x + Math.cos(a) * q)} ${f1(y + Math.sin(a) * q)}`; } return d; };
+  const ricciolo = (x, y, r, verso = 1, da = 0, punti = 26) => { let d = ''; for (let i = 0; i <= punti; i++) { const t = i / punti, a = da + verso * t * 8, q = r * (1 - t * .86); d += `L${f1(x + Math.cos(a) * q)} ${f1(y + Math.sin(a) * q)}`; } return d; };
 
   // ---- Figure (origine ai piedi) ----
   const G = (x, y, s, verso, d, altro) => ({ t: `translate(${x} ${y}) scale(${s * verso} ${s})`, d, ...altro });

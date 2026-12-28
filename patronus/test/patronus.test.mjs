@@ -1,0 +1,36 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url), D = req('../src/percorsi.js'), { DOMANDE } = req('../src/domande.js'), { PATRONUS } = req('../src/nomi.js'), P = req('../src/punteggio.js');
+const leggi = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')), dati = leggi('../data/percorsi.json'), perId = Object.fromEntries(DOMANDE.map(d => [d.id, d]));
+const caso = seme => () => { seme = seme + 0x6D2B79F5 | 0; let t = Math.imul(seme ^ seme >>> 15, 1 | seme); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// Un giro intero, come lo fa la pagina.
+function gioca(scegli, dado = Math.random) { const ordine = P.inizio(dado), date = []; for (let n = 0; n < ordine.length; n++) { const d = perId[ordine[n]]; date.push([d, scegli(d)]); if (date.length === ordine.length) ordine.push(...P.prosegui(date, dado)); } return date; }
+
+test('gruppi, categorie e percorsi uguali a quelli letti da WizardMore', () => {
+  assert.deepEqual(D, { precedenza: dati.tieBreak, gruppi: dati.groups, percorsi: dati.paths });
+  assert.deepEqual(dati.groups.map((_, g) => DOMANDE.filter(d => d.gruppo === g).map(d => d.risposte.map(r => r.categoria))), dati.groups.map(g => g.map(q => q.map(p => p[1])))); assert.equal(DOMANDE.length, 38);
+});
+test('ogni patronus ha nome e frase, e nessuno è di troppo', () => { const visti = [...new Set(dati.paths.flatMap(p => p[1]))].sort(); assert.equal(visti.length, 142); assert.deepEqual(Object.keys(PATRONUS).sort(), visti); assert.equal(new Set(Object.values(PATRONUS).map(p => p.nome.it)).size, 142); });
+test('stesse prove, stesso patronus di WizardMore', () => {
+  const { prove } = leggi('./vettori-wizardmore.json'); assert.ok(prove.length >= 38);
+  for (const p of prove) {
+    const esito = p.at(-1), date = p.slice(0, 5).flatMap((s, g) => DOMANDE.filter(d => d.gruppo === g).map((d, i) => [d, d.risposte.findIndex(r => r.categoria === +s[i])]));
+    assert.ok(date.every(([, i]) => i >= 0)); const altre = P.prosegui(date);
+    if (esito === 'incompleto') assert.equal(altre.length, 6, p.join(' ')); else { assert.equal(altre.length, 0); assert.ok(P.FOGLIE[P.percorso(date)].includes(esito), p.join(' ')); }
+  }
+});
+test('gruppi in fila, poi 33 o 38 domande solo per i percorsi rari; tutti i 142 escono', () => {
+  const dado = caso(5), lunghi = new Set(), usciti = new Set();
+  for (const [codice, nomi] of dati.paths) { const date = gioca(d => d.risposte.findIndex(r => r.categoria === +codice[d.gruppo]), dado); assert.equal(P.percorso(date), codice); assert.deepEqual(date.map(([d]) => d.gruppo), date.map(([d]) => d.gruppo).sort()); assert.equal(new Set(date.map(([d]) => d.id)).size, date.length); assert.equal(date.length, { 5: 27, 6: 33, 7: 38 }[codice.length]); lunghi.add(date.length); for (let k = 0; k < 40; k++) usciti.add(P.esito(date, dado)); assert.ok(nomi.includes(P.esito(date, dado))); }
+  assert.deepEqual([...lunghi].sort(), [27, 33, 38]); assert.equal(usciti.size, 142);
+});
+test('tornando indietro restano in fila solo i gruppi raggiunti', () => { assert.deepEqual([0, 5, 26, 27, 32, 33, 37].map(P.taglia), [27, 27, 27, 33, 33, 38, 38]); });
+test('percentuali: sommano 1, partono dalle rarità note e finiscono sul patronus assegnato', () => {
+  const inizio = Object.fromEntries(P.quote([])); assert.equal(Object.keys(inizio).length, 142); assert.equal((inizio.Dolphin * 100).toFixed(2), '4.10'); assert.equal((inizio.Heron * 100).toFixed(2), '0.17'); assert.equal((inizio['Black Mamba'] * 100).toFixed(2), '0.17');
+  const dado = caso(11);
+  for (let k = 0; k < 60; k++) { const date = gioca(d => Math.floor(dado() * d.risposte.length), dado); for (const n of [0, 9, 20, 26, date.length]) assert.ok(Math.abs(P.quote(date.slice(0, n)).reduce((a, [, q]) => a + q, 0) - 1) < 1e-9); const fine = P.quote(date), nomi = P.FOGLIE[P.percorso(date)]; assert.deepEqual(fine.map(([n]) => n).sort(), [...nomi].sort()); }
+});
+test('percentuali: a metà strada coincidono con 20.000 finali tirati a caso', () => {
+  const dado = caso(23), meta = gioca(d => Math.floor(dado() * d.risposte.length), dado).slice(0, 14), fisse = new Map(meta.map(([d, i]) => [d.id, i])), conti = {}, N = 20000;
+  for (let k = 0; k < N; k++) { const n = P.esito(gioca(d => fisse.get(d.id) ?? Math.floor(dado() * d.risposte.length), dado), dado); conti[n] = (conti[n] || 0) + 1; }
+  for (const [n, q] of P.quote(meta)) assert.ok(Math.abs((conti[n] || 0) / N - q) < .015, `${n}: ${q} contro ${(conti[n] || 0) / N}`);
+});

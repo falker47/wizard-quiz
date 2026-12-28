@@ -5,7 +5,7 @@
   const hz = n => 220 * Math.pow(2, n / 12); // n semitoni sopra il la3
   // Accordi in re dorico: colore sospeso, mai risolto prima del finale.
   const ACCORDI = [[-19, -7, 0, 3], [-14, -2, 5, 8], [-17, -5, 2, 7], [-12, 0, 3, 10], [-21, -9, -2, 5], [-16, -4, 3, 8]], NOTE = [5, 7, 8, 12, 15, 17, 19, 20, 24, 27];
-  const FINALI = { G: [-19, -7, -3, 0, 5], R: [-14, -2, 2, 5, 12], H: [-16, -4, 0, 3, 8], S: [-21, -9, -6, -2, 6] };
+  const FINALI = { G: [-19, -7, -3, 0, 5], R: [-14, -2, 2, 5, 12], H: [-16, -4, 0, 3, 8], S: [-21, -9, -6, -2, 6], bacchetta: [-17, -5, 2, 7, 10], patronus: [-14, -2, 3, 7, 14] };
 
   function avvia() {
     if (cx) { cx.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; cx = new AC();

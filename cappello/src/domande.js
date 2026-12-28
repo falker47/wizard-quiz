@@ -1,67 +1,178 @@
-// Le 28 domande. Testi scritti per questo progetto; pesi [G, R, H, S] uguali a data/weights.json (lo controlla test/punteggio.test.mjs).
-// Ogni risposta: [testo, pesi, sagoma, tavolozza].
+// Le 28 domande in italiano e in inglese. Testi scritti per questo progetto; pesi [G, R, H, S] uguali a data/weights.json (lo controlla test/punteggio.test.mjs).
+// Domanda: id, blocco, [italiano, inglese], risposte. Risposta: [italiano, inglese, pesi, sagoma, tavolozza].
 (function (radice) {
-  const D = (id, blocco, testo, risposte) => ({ id, blocco, testo, risposte: risposte.map(([t, p, k, c]) => ({ t, p, k, c })) });
+  const D = (id, blocco, [it, en], risposte, altro) => ({ id, blocco, testo: { it, en }, risposte: risposte.map(([it, en, p, k, c]) => ({ t: { it, en }, p, k, c })), ...altro });
   const DOMANDE = [
-    D('dawn-dusk', 'apertura', 'Quale ora ti somiglia di più?', [['L’alba', [100, 100, 0, 0], 'alba', 'alba'], ['Il tramonto', [0, 0, 100, 100], 'tramonto', 'tramonto']]),
-    D('forest-river', 'apertura', 'Dove andresti a perderti?', [['Nella foresta', [100, 100, 0, 0], 'foresta', 'bosco'], ['Lungo il fiume', [0, 0, 100, 100], 'fiume', 'cielo']]),
-    D('moon-stars', 'apertura', 'È notte e alzi gli occhi. Che cosa cerchi?', [['La luna', [0, 100, 0, 100], 'luna', 'argento'], ['Le stelle', [100, 0, 100, 0], 'stelle', 'indaco']]),
+    D('dawn-dusk', 'apertura', ['Quale ora ti somiglia di più?', 'Dawn or dusk?'], [
+      ['L’alba', 'Dawn', [100, 100, 0, 0], 'alba', 'alba'],
+      ['Il tramonto', 'Dusk', [0, 0, 100, 100], 'tramonto', 'tramonto']]),
+    D('forest-river', 'apertura', ['Dove andresti a perderti?', 'Forest or river?'], [
+      ['Nella foresta', 'Forest', [100, 100, 0, 0], 'foresta', 'bosco'],
+      ['Lungo il fiume', 'River', [0, 0, 100, 100], 'fiume', 'cielo']]),
+    D('moon-stars', 'apertura', ['È notte e alzi gli occhi. Che cosa cerchi?', 'Moon or stars?'], [
+      ['La luna', 'Moon', [0, 100, 0, 100], 'luna', 'argento'],
+      ['Le stelle', 'Stars', [100, 0, 100, 0], 'stelle', 'indaco']]),
 
-    D('label', 'identita', 'Quale frase su di te ti farebbe più male?', [['Che sei una persona qualunque', [0, 0, 0, 100], 'pedine', 'argento'], ['Che non sai niente', [0, 100, 0, 0], 'librochiuso', 'terra'], ['Che non hai coraggio', [100, 0, 0, 0], 'piuma', 'rosa'], ['Che pensi solo a te', [0, 0, 100, 0], 'specchio', 'petrolio']]),
-    D('legacy', 'identita', 'Tra cent’anni qualcuno dice il tuo nome. Che cosa vorresti?', [['Un sorriso, e un po’ di nostalgia', [0, 0, 100, 0], 'sorriso', 'corallo'], ['Che chiedano un’altra delle mie avventure', [100, 0, 0, 0], 'veliero', 'menta'], ['Ammirazione per quello che ho fatto', [0, 100, 0, 0], 'medaglia', 'sabbia'], ['Non importa: conta che cosa pensano finché ci sono', [0, 0, 0, 100], 'clessidra', 'prugna']]),
-    D('legacy-2', 'identita', 'Nei libri di storia, quale parola accanto al tuo nome?', [['Saggezza', [0, 100, 0, 0], 'libro', 'indaco'], ['Bontà', [0, 0, 100, 0], 'cuore', 'rosa'], ['Grandezza', [0, 0, 0, 100], 'corona', 'oliva'], ['Audacia', [100, 0, 0, 0], 'spada', 'corallo']]),
-    D('potion', 'identita', 'Inventi una pozione che non sbaglia mai. Che cosa regala?', [['Amore', [0, 0, 100, 0], 'cuore', 'rosa'], ['Gloria', [100, 0, 0, 0], 'coppa', 'oro'], ['Saggezza', [0, 100, 0, 0], 'libro', 'cielo'], ['Potere', [0, 0, 0, 100], 'fulmine', 'viola']]),
-    D('bush', 'identita', 'Un cespuglio incantato cambia profumo per attirarti. Di che cosa sa?', [['Di legna che arde', [100, 0, 0, 0], 'fuoco', 'corallo'], ['Di mare', [0, 0, 0, 100], 'mare', 'petrolio'], ['Di pergamena nuova', [0, 100, 0, 0], 'pergamena', 'sabbia'], ['Di casa', [0, 0, 100, 0], 'casa', 'prugna']]),
+    D('label', 'identita', ['Quale frase su di te ti farebbe più male?', 'Which word about you would sting the most?'], [
+      ['Che sei una persona qualunque', 'Ordinary', [0, 0, 0, 100], 'pedine', 'argento'],
+      ['Che non sai niente', 'Ignorant', [0, 100, 0, 0], 'librochiuso', 'terra'],
+      ['Che non hai coraggio', 'Cowardly', [100, 0, 0, 0], 'piuma', 'rosa'],
+      ['Che pensi solo a te', 'Selfish', [0, 0, 100, 0], 'specchio', 'petrolio']]),
+    D('legacy', 'identita', ['Tra cent’anni qualcuno dice il tuo nome. Che cosa vorresti?', 'A hundred years from now, someone hears your name. What should they do?'], [
+      ['Un sorriso, e un po’ di nostalgia', 'Smile, and miss me a little', [0, 0, 100, 0], 'sorriso', 'corallo'],
+      ['Che chiedano un’altra delle mie avventure', 'Ask for another of my adventures', [100, 0, 0, 0], 'veliero', 'menta'],
+      ['Ammirazione per quello che ho fatto', 'Admire what I achieved', [0, 100, 0, 0], 'medaglia', 'sabbia'],
+      ['Non importa: conta che cosa pensano finché ci sono', 'Never mind them: what counts is what people think while I’m here', [0, 0, 0, 100], 'clessidra', 'prugna']]),
+    D('legacy-2', 'identita', ['Nei libri di storia, quale parola accanto al tuo nome?', 'In the history books, which word goes beside your name?'], [
+      ['Saggezza', 'The Wise', [0, 100, 0, 0], 'libro', 'indaco'],
+      ['Bontà', 'The Good', [0, 0, 100, 0], 'cuore', 'rosa'],
+      ['Grandezza', 'The Great', [0, 0, 0, 100], 'corona', 'oliva'],
+      ['Audacia', 'The Bold', [100, 0, 0, 0], 'spada', 'corallo']]),
+    D('potion', 'identita', ['Inventi una pozione che non sbaglia mai. Che cosa regala?', 'You invent a potion that never fails. What does it bring?'], [
+      ['Amore', 'Love', [0, 0, 100, 0], 'cuore', 'rosa'],
+      ['Gloria', 'Glory', [100, 0, 0, 0], 'coppa', 'oro'],
+      ['Saggezza', 'Wisdom', [0, 100, 0, 0], 'libro', 'cielo'],
+      ['Potere', 'Power', [0, 0, 0, 100], 'fulmine', 'viola']]),
+    D('bush', 'identita', ['Un cespuglio incantato cambia profumo per attirarti. Di che cosa sa?', 'An enchanted bush changes its scent to lure you in. What does it smell of?'], [
+      ['Di legna che arde', 'A crackling log fire', [100, 0, 0, 0], 'fuoco', 'corallo'],
+      ['Di mare', 'The sea', [0, 0, 0, 100], 'mare', 'petrolio'],
+      ['Di pergamena nuova', 'Fresh parchment', [0, 100, 0, 0], 'pergamena', 'sabbia'],
+      ['Di casa', 'Home', [0, 0, 100, 0], 'casa', 'prugna']]),
 
-    D('goblets', 'oggetti', 'Quattro calici ti aspettano sul tavolo. Da quale bevi?', [['Quello d’argento, che frizza e scintilla', [0, 100, 0, 0], 'calice1', 'argento'], ['Quello viola, denso, che sa di dolce', [0, 0, 100, 0], 'calice2', 'viola'], ['Quello d’oro, così vivo che abbaglia', [100, 0, 0, 0], 'calice3', 'oro'], ['Quello nero, dal fumo pieno di visioni', [0, 0, 0, 100], 'calice4', 'nero']]),
-    D('instrument', 'oggetti', 'Quale suono ti incanta?', [['Il violino', [0, 0, 0, 100], 'violino', 'terra'], ['La tromba', [0, 0, 100, 0], 'tromba', 'sabbia'], ['Il pianoforte', [0, 100, 0, 0], 'pianoforte', 'indaco'], ['Il tamburo', [100, 0, 0, 0], 'tamburo', 'chiedere']]),
-    D('garden', 'oggetti', 'Entri in un giardino incantato. Dove vai prima di tutto?', [['All’albero d’argento con le mele d’oro', [0, 100, 0, 0], 'melo', 'argento'], ['Ai funghi rossi, che stanno chiacchierando', [0, 0, 100, 0], 'funghi', 'corallo'], ['Alla vasca, dove si muove una luce', [0, 0, 0, 100], 'vasca', 'petrolio'], ['Alla statua di un vecchio mago, che mi strizza l’occhio', [100, 0, 0, 0], 'busto', 'oliva']]),
-    D('boxes', 'oggetti', 'Quattro scatole chiuse. Quale provi ad aprire?', [['Quella di tartaruga: dentro qualcosa squittisce', [0, 0, 100, 0], 'scatola1', 'terra'], ['Quella nera, con la runa di un grande mago', [0, 0, 0, 100], 'scatola2', 'nero'], ['Lo scrigno d’oro, che promette segreti e tentazioni', [0, 100, 0, 0], 'scatola3', 'oro'], ['Quella di peltro: si apre solo a chi è degno', [100, 0, 0, 0], 'scatola4', 'pietra']]),
+    D('goblets', 'oggetti', ['Quattro calici ti aspettano sul tavolo. Da quale bevi?', 'Four goblets are waiting on the table. Which one do you drink from?'], [
+      ['Quello d’argento, che frizza e scintilla', 'The silver one, fizzing and sparkling', [0, 100, 0, 0], 'calice1', 'argento'],
+      ['Quello viola, denso, che sa di dolce', 'The purple one, thick and sweet-smelling', [0, 0, 100, 0], 'calice2', 'viola'],
+      ['Quello d’oro, così vivo che abbaglia', 'The golden one, almost too bright to look at', [100, 0, 0, 0], 'calice3', 'oro'],
+      ['Quello nero, dal fumo pieno di visioni', 'The black one, its smoke full of visions', [0, 0, 0, 100], 'calice4', 'nero']]),
+    D('instrument', 'oggetti', ['Quale suono ti incanta?', 'Which sound enchants you?'], [
+      ['Il violino', 'The violin', [0, 0, 0, 100], 'violino', 'terra'],
+      ['La tromba', 'The trumpet', [0, 0, 100, 0], 'tromba', 'sabbia'],
+      ['Il pianoforte', 'The piano', [0, 100, 0, 0], 'pianoforte', 'indaco'],
+      ['Il tamburo', 'The drum', [100, 0, 0, 0], 'tamburo', 'chiedere']]),
+    D('garden', 'oggetti', ['Entri in un giardino incantato. Dove vai prima di tutto?', 'You step into an enchanted garden. Where do you go first?'], [
+      ['All’albero d’argento con le mele d’oro', 'To the silver tree with the golden apples', [0, 100, 0, 0], 'melo', 'argento'],
+      ['Ai funghi rossi, che stanno chiacchierando', 'To the red toadstools, deep in conversation', [0, 0, 100, 0], 'funghi', 'corallo'],
+      ['Alla vasca, dove si muove una luce', 'To the pool, where a light is moving', [0, 0, 0, 100], 'vasca', 'petrolio'],
+      ['Alla statua di un vecchio mago, che mi strizza l’occhio', 'To the statue of an old wizard, who winks at me', [100, 0, 0, 0], 'busto', 'oliva']]),
+    D('boxes', 'oggetti', ['Quattro scatole chiuse. Quale provi ad aprire?', 'Four closed boxes. Which one do you try to open?'], [
+      ['Quella di tartaruga: dentro qualcosa squittisce', 'The tortoiseshell one: something inside is squeaking', [0, 0, 100, 0], 'scatola1', 'terra'],
+      ['Quella nera, con la runa di un grande mago', 'The black one, marked with a great wizard’s rune', [0, 0, 0, 100], 'scatola2', 'nero'],
+      ['Lo scrigno d’oro, che promette segreti e tentazioni', 'The golden casket, promising secrets and temptation', [0, 100, 0, 0], 'scatola3', 'oro'],
+      ['Quella di peltro: si apre solo a chi è degno', 'The pewter one: it opens only for the worthy', [100, 0, 0, 0], 'scatola4', 'pietra']]),
 
-    D('troll', 'indole', 'Un troll devasta lo studio del preside. In che ordine salvi la cura, i registri e il libro di rune?', [['Cura, registri, libro', [100, 0, 100, 0], 'fiala registri rune', 'menta'], ['Registri, libro, cura', [0, 0, 0, 100], 'registri rune fiala', 'terra'], ['Libro, cura, registri', [0, 100, 0, 0], 'rune fiala registri', 'indaco'], ['Cura, libro, registri', [100, 0, 0, 0], 'fiala rune registri', 'corallo'], ['Registri, cura, libro', [0, 0, 100, 0], 'registri fiala rune', 'sabbia'], ['Libro, registri, cura', [0, 100, 0, 100], 'rune registri fiala', 'prugna']]),
-    D('difficulty', 'indole', 'Che cosa sopporti peggio?', [['La fame', [0, 100, 100, 0], 'piatto', 'terra'], ['Il freddo', [0, 0, 100, 100], 'neve', 'cielo'], ['La solitudine', [100, 0, 100, 0], 'solo', 'indaco'], ['La noia', [100, 0, 0, 100], 'orologio', 'sabbia'], ['L’indifferenza degli altri', [0, 100, 0, 100], 'cieco', 'prugna']]),
-    D('vanity', 'indole', 'Come vorresti che ti guardassero gli altri?', [['Con invidia', [0, 100, 0, 100], 'occhio', 'prima'], ['Come un esempio', [0, 100, 0, 0], 'faro', 'cielo'], ['Con fiducia', [100, 0, 100, 0], 'chiave', 'sabbia'], ['Con ammirazione', [100, 0, 0, 50], 'medaglia', 'corallo'], ['Con affetto', [0, 0, 100, 0], 'cuore', 'rosa'], ['Con timore', [0, 0, 0, 100], 'artigli', 'viola']]),
+    D('troll', 'indole', ['Un troll devasta lo studio del preside. In che ordine salvi la cura, i registri e il libro di rune?', 'A troll is wrecking the study. In what order do you save the cure, the records and the book of runes?'], [
+      ['Cura, registri, libro', 'Cure, records, book', [100, 0, 100, 0], 'fiala registri rune', 'menta'],
+      ['Registri, libro, cura', 'Records, book, cure', [0, 0, 0, 100], 'registri rune fiala', 'terra'],
+      ['Libro, cura, registri', 'Book, cure, records', [0, 100, 0, 0], 'rune fiala registri', 'indaco'],
+      ['Cura, libro, registri', 'Cure, book, records', [100, 0, 0, 0], 'fiala rune registri', 'corallo'],
+      ['Registri, cura, libro', 'Records, cure, book', [0, 0, 100, 0], 'registri fiala rune', 'sabbia'],
+      ['Libro, registri, cura', 'Book, records, cure', [0, 100, 0, 100], 'rune registri fiala', 'prugna']], { veste: 'terne' }),
+    D('difficulty', 'indole', ['Che cosa sopporti peggio?', 'What do you find hardest to bear?'], [
+      ['La fame', 'Hunger', [0, 100, 100, 0], 'piatto', 'terra'],
+      ['Il freddo', 'Cold', [0, 0, 100, 100], 'neve', 'cielo'],
+      ['La solitudine', 'Loneliness', [100, 0, 100, 0], 'solo', 'indaco'],
+      ['La noia', 'Boredom', [100, 0, 0, 100], 'orologio', 'sabbia'],
+      ['L’indifferenza degli altri', 'Being ignored', [0, 100, 0, 100], 'cieco', 'prugna']]),
+    D('vanity', 'indole', ['Come vorresti che ti guardassero gli altri?', 'Which would you rather be?'], [
+      ['Con invidia', 'Envied', [0, 100, 0, 100], 'occhio', 'prima'],
+      ['Come un esempio', 'Imitated', [0, 100, 0, 0], 'faro', 'cielo'],
+      ['Con fiducia', 'Trusted', [100, 0, 100, 0], 'chiave', 'sabbia'],
+      ['Con ammirazione', 'Praised', [100, 0, 0, 50], 'medaglia', 'corallo'],
+      ['Con affetto', 'Liked', [0, 0, 100, 0], 'cuore', 'rosa'],
+      ['Con timore', 'Feared', [0, 0, 0, 100], 'artigli', 'viola']]),
 
-    D('power', 'magia', 'Puoi avere un solo potere. Quale?', [['Leggere nel pensiero', [0, 100, 0, 100], 'mente', 'indaco'], ['Diventare invisibile', [100, 0, 50, 0], 'mantello', 'argento'], ['Una forza sovrumana', [0, 0, 100, 50], 'pesi', 'corallo'], ['Parlare con gli animali', [0, 100, 100, 0], 'zampa', 'viale'], ['Cambiare il passato', [50, 0, 0, 100], 'clessidra', 'sabbia'], ['Cambiare aspetto', [50, 100, 0, 0], 'maschera', 'viola']]),
-    D('study', 'magia', 'Che cosa non vedi l’ora di imparare?', [['Sparire qui e riapparire altrove', [100, 0, 0, 100], 'spirale', 'prugna'], ['Trasformare una cosa in un’altra', [0, 100, 0, 0], 'scambio', 'menta'], ['Volare su una scopa', [100, 0, 100, 0], 'scopa', 'cielo'], ['Fatture e malefici', [0, 0, 0, 100], 'bacchetta', 'nero'], ['Curare le creature magiche', [0, 0, 100, 0], 'uovo', 'oliva'], ['I segreti del castello', [100, 0, 0, 0], 'castello', 'terra'], ['Tutto quello che posso', [0, 100, 0, 0], 'libro', 'verita']]),
-    D('study-2', 'magia', 'Quali creature vorresti studiare?', [['I centauri', [100, 100, 0, 0], 'arcofreccia', 'bosco'], ['I goblin', [0, 100, 0, 50], 'moneta', 'sabbia'], ['Le sirene', [0, 0, 100, 100], 'sirena', 'petrolio'], ['I fantasmi', [100, 100, 0, 0], 'fantasma', 'neve'], ['I vampiri', [0, 0, 0, 100], 'pipistrello', 'chiedere'], ['I lupi mannari', [100, 0, 100, 0], 'lupo', 'notte'], ['I troll', [0, 0, 100, 100], 'clava', 'oliva']]),
+    D('power', 'magia', ['Puoi avere un solo potere. Quale?', 'You can have one power. Which?'], [
+      ['Leggere nel pensiero', 'Reading minds', [0, 100, 0, 100], 'mente', 'indaco'],
+      ['Diventare invisibile', 'Becoming invisible', [100, 0, 50, 0], 'mantello', 'argento'],
+      ['Una forza sovrumana', 'Superhuman strength', [0, 0, 100, 50], 'pesi', 'corallo'],
+      ['Parlare con gli animali', 'Talking to animals', [0, 100, 100, 0], 'zampa', 'viale'],
+      ['Cambiare il passato', 'Changing the past', [50, 0, 0, 100], 'clessidra', 'sabbia'],
+      ['Cambiare aspetto', 'Changing how I look', [50, 100, 0, 0], 'maschera', 'viola']]),
+    D('study', 'magia', ['Che cosa non vedi l’ora di imparare?', 'What can’t you wait to learn?'], [
+      ['Sparire qui e riapparire altrove', 'Vanishing here and appearing there', [100, 0, 0, 100], 'spirale', 'prugna'],
+      ['Trasformare una cosa in un’altra', 'Turning one thing into another', [0, 100, 0, 0], 'scambio', 'menta'],
+      ['Volare su una scopa', 'Flying on a broomstick', [100, 0, 100, 0], 'scopa', 'cielo'],
+      ['Fatture e malefici', 'Hexes and jinxes', [0, 0, 0, 100], 'bacchetta', 'nero'],
+      ['Curare le creature magiche', 'Caring for magical creatures', [0, 0, 100, 0], 'uovo', 'oliva'],
+      ['I segreti del castello', 'The secrets of the castle', [100, 0, 0, 0], 'castello', 'terra'],
+      ['Tutto quello che posso', 'Everything I can', [0, 100, 0, 0], 'libro', 'verita']]),
+    D('study-2', 'magia', ['Quali creature vorresti studiare?', 'Which creatures would you like to study?'], [
+      ['I centauri', 'Centaurs', [100, 100, 0, 0], 'arcofreccia', 'bosco'],
+      ['I goblin', 'Goblins', [0, 100, 0, 50], 'moneta', 'sabbia'],
+      ['Le sirene', 'Merpeople', [0, 0, 100, 100], 'sirena', 'petrolio'],
+      ['I fantasmi', 'Ghosts', [100, 100, 0, 0], 'fantasma', 'neve'],
+      ['I vampiri', 'Vampires', [0, 0, 0, 100], 'pipistrello', 'chiedere'],
+      ['I lupi mannari', 'Werewolves', [100, 0, 100, 0], 'lupo', 'notte'],
+      ['I troll', 'Trolls', [0, 0, 100, 100], 'clava', 'oliva']]),
 
-    D('bridge', 'dilemmi', 'Un troll sbarra il ponte: si passa solo se uno di voi tre lo affronta. Che fai?', [['Provo a confonderlo, così passiamo tutti', [0, 100, 0, 0], 'spirale', 'cielo'], ['Propongo di tirare a sorte', [0, 0, 100, 0], 'dado', 'sabbia'], ['Attacchiamo in tre, senza avvertirlo', [0, 0, 0, 100], 'pedine', 'prugna'], ['Mi faccio avanti io', [100, 0, 0, 0], 'mano', 'corallo']]),
-    D('cheat', 'dilemmi', 'Un compagno ti ha battuto barando, e il professore chiede a te. Che fai?', [['Dico che non ne so nulla, e spero che lo capisca da solo', [0, 0, 100, 0], 'lucchetto', 'tacere'], ['Lo mando dal mio compagno. Se lui mente, parlerò io', [100, 0, 0, 0], 'fumetto', 'chiedere'], ['Dico la verità: chi bara va scoperto', [0, 100, 0, 0], 'bilancia', 'verita'], ['Non avrei aspettato: lo avrei detto prima dell’esame', [0, 0, 0, 100], 'campana', 'prima']]),
-    D('muggle', 'dilemmi', 'Uno sconosciuto senza magia ti ferma: è sicuro che tu faccia incantesimi. Che gli dici?', [['«E che cosa te lo fa pensare?»', [0, 100, 0, 0], 'domanda', 'indaco'], ['«Certo. Vuoi provare una fattura?»', [0, 0, 0, 100], 'bacchetta', 'prima'], ['«Vero.» E me ne vado, lasciandolo nel dubbio', [100, 0, 0, 0], 'porta', 'corallo'], ['«Non hai una bella cera. Chiamo un medico?»', [0, 0, 100, 0], 'croce', 'neve']]),
-    D('nightmare', 'dilemmi', 'Quale incubo ti sveglia di colpo?', [['Un’altezza enorme, e niente a cui aggrapparsi', [0, 100, 0, 0], 'torre', 'cielo'], ['Una stanza buia chiusa a chiave, e un occhio alla serratura', [100, 0, 0, 0], 'serratura', 'viola'], ['Nessuno, nemmeno chi amo, sa più chi sono', [0, 0, 100, 0], 'senzavolto', 'pietra'], ['Mi esce una voce ridicola, e tutti ridono', [0, 0, 0, 100], 'urlo', 'rosa']]),
-    D('road', 'dilemmi', 'Davanti a te si aprono quattro strade. Quale ti chiama?', [['Il viale erboso, pieno di sole', [0, 0, 100, 0], 'sole', 'viale'], ['Il vicolo stretto, con le lanterne accese', [0, 0, 0, 100], 'lanterna', 'vicolo'], ['Il sentiero che si perde nel bosco', [100, 0, 0, 0], 'foresta', 'bosco'], ['L’acciottolato fra i palazzi antichi', [0, 100, 0, 0], 'palazzi', 'pietra']]),
-    D('street', 'dilemmi', 'Di notte, per strada, senti un grido che sa di magia. Che fai?', [['Vado avanti piano, la mano sulla bacchetta nascosta', [0, 0, 100, 0], 'orme', 'tacere'], ['Bacchetta in pugno, cerco da dove viene', [100, 0, 0, 0], 'bacchetta', 'corallo'], ['Bacchetta in pugno, non arretro di un passo', [0, 0, 0, 100], 'scudo', 'prima'], ['Resto nell’ombra e ripasso gli incantesimi', [0, 100, 0, 0], 'mantello', 'notte']]),
+    D('bridge', 'dilemmi', ['Un troll sbarra il ponte: si passa solo se uno di voi tre lo affronta. Che fai?', 'A troll blocks the bridge: you may cross only if one of you three fights it. What do you do?'], [
+      ['Provo a confonderlo, così passiamo tutti', 'Try to confuse it, so we all get across', [0, 100, 0, 0], 'spirale', 'cielo'],
+      ['Propongo di tirare a sorte', 'Suggest we draw lots', [0, 0, 100, 0], 'dado', 'sabbia'],
+      ['Attacchiamo in tre, senza avvertirlo', 'All three of us attack, without warning', [0, 0, 0, 100], 'pedine', 'prugna'],
+      ['Mi faccio avanti io', 'Step forward myself', [100, 0, 0, 0], 'mano', 'corallo']]),
+    D('cheat', 'dilemmi', ['Un compagno ti ha battuto barando, e il professore chiede a te. Che fai?', 'A classmate beat you by cheating, and now the professor is asking you. What do you do?'], [
+      ['Dico che non ne so nulla, e spero che lo capisca da solo', 'Say I know nothing, and hope the truth comes out', [0, 0, 100, 0], 'lucchetto', 'tacere'],
+      ['Lo mando dal mio compagno. Se lui mente, parlerò io', 'Send him to my classmate. If they lie, I’ll speak up', [100, 0, 0, 0], 'fumetto', 'chiedere'],
+      ['Dico la verità: chi bara va scoperto', 'Tell the truth: cheats should be found out', [0, 100, 0, 0], 'bilancia', 'verita'],
+      ['Non avrei aspettato: lo avrei detto prima dell’esame', 'I wouldn’t have waited: I’d have said so before the exam', [0, 0, 0, 100], 'campana', 'prima']]),
+    D('muggle', 'dilemmi', ['Uno sconosciuto senza magia ti ferma: è sicuro che tu faccia incantesimi. Che gli dici?', 'A stranger without magic stops you, certain that you cast spells. What do you say?'], [
+      ['«E che cosa te lo fa pensare?»', '“And what makes you think that?”', [0, 100, 0, 0], 'domanda', 'indaco'],
+      ['«Certo. Vuoi provare una fattura?»', '“Of course. Care to try a jinx?”', [0, 0, 0, 100], 'bacchetta', 'prima'],
+      ['«Vero.» E me ne vado, lasciandolo nel dubbio', '“True.” And I walk off, leaving him to wonder', [100, 0, 0, 0], 'porta', 'corallo'],
+      ['«Non hai una bella cera. Chiamo un medico?»', '“You don’t look well. Shall I call a doctor?”', [0, 0, 100, 0], 'croce', 'neve']]),
+    D('nightmare', 'dilemmi', ['Quale incubo ti sveglia di colpo?', 'Which nightmare wakes you with a start?'], [
+      ['Un’altezza enorme, e niente a cui aggrapparsi', 'A dizzying height, and nothing to hold on to', [0, 100, 0, 0], 'torre', 'cielo'],
+      ['Una stanza buia chiusa a chiave, e un occhio alla serratura', 'A dark, locked room, and an eye at the keyhole', [100, 0, 0, 0], 'serratura', 'viola'],
+      ['Nessuno, nemmeno chi amo, sa più chi sono', 'No one, not even those I love, knows who I am', [0, 0, 100, 0], 'senzavolto', 'pietra'],
+      ['Mi esce una voce ridicola, e tutti ridono', 'My voice comes out silly, and everyone laughs', [0, 0, 0, 100], 'urlo', 'rosa']]),
+    D('road', 'dilemmi', ['Davanti a te si aprono quattro strade. Quale ti chiama?', 'Four roads open before you. Which one calls you?'], [
+      ['Il viale erboso, pieno di sole', 'The grassy lane, full of sunlight', [0, 0, 100, 0], 'sole', 'viale'],
+      ['Il vicolo stretto, con le lanterne accese', 'The narrow alley, lit by lanterns', [0, 0, 0, 100], 'lanterna', 'vicolo'],
+      ['Il sentiero che si perde nel bosco', 'The path that loses itself in the woods', [100, 0, 0, 0], 'foresta', 'bosco'],
+      ['L’acciottolato fra i palazzi antichi', 'The cobbled street between ancient buildings', [0, 100, 0, 0], 'palazzi', 'pietra']]),
+    D('street', 'dilemmi', ['Di notte, per strada, senti un grido che sa di magia. Che fai?', 'At night, in the street, you hear a cry with magic in it. What do you do?'], [
+      ['Vado avanti piano, la mano sulla bacchetta nascosta', 'Go on slowly, my hand on my hidden wand', [0, 0, 100, 0], 'orme', 'tacere'],
+      ['Bacchetta in pugno, cerco da dove viene', 'Draw my wand and look for where it came from', [100, 0, 0, 0], 'bacchetta', 'corallo'],
+      ['Bacchetta in pugno, non arretro di un passo', 'Draw my wand and stand my ground', [0, 0, 0, 100], 'scudo', 'prima'],
+      ['Resto nell’ombra e ripasso gli incantesimi', 'Stay in the shadows and go over my spells', [0, 100, 0, 0], 'mantello', 'notte']]),
 
-    D('pet', 'animale', 'Chi porti con te a scuola?', [['Tigrato', [50, 0, 0, 50], 'gatto', 'sabbia'], ['Siamese', [25, 0, 0, 100], 'gatto', 'terra'], ['Rosso', [25, 0, 0, 100], 'gatto', 'corallo'], ['Nero', [25, 0, 0, 100], 'gatto', 'nero'], ['Bianco', [25, 0, 0, 100], 'gatto', 'neve'],
-      ['Allocco', [25, 100, 0, 0], 'gufo', 'terra'], ['Assiolo', [25, 100, 0, 0], 'gufo', 'pietra'], ['Gufo bruno', [25, 100, 0, 0], 'gufo', 'tacere'], ['Civetta delle nevi', [25, 50, 50, 0], 'gufo', 'neve'], ['Barbagianni', [25, 100, 0, 0], 'gufo', 'sabbia'],
-      ['Rospo comune', [25, 0, 100, 0], 'rospo', 'oliva'], ['Rospo calamita', [25, 0, 100, 0], 'rospo', 'viale'], ['Rospo drago', [50, 0, 50, 0], 'rospo', 'corallo'], ['Rospo arlecchino', [25, 0, 100, 0], 'rospo', 'viola'], ['Raganella a tre dita', [25, 50, 50, 0], 'rospo', 'menta']]),
+    // L'animale si sceglie in due tocchi: prima la specie, poi quale. I pesi restano quelli delle 15 risposte.
+    D('pet', 'animale', ['Chi porti con te a scuola?', 'Who comes to school with you?'], [
+      ['Tigrato', 'Tabby', [50, 0, 0, 50], 'gatto', 'sabbia'],
+      ['Siamese', 'Siamese', [25, 0, 0, 100], 'gatto', 'terra'],
+      ['Rosso', 'Ginger', [25, 0, 0, 100], 'gatto', 'corallo'],
+      ['Nero', 'Black', [25, 0, 0, 100], 'gatto', 'nero'],
+      ['Bianco', 'White', [25, 0, 0, 100], 'gatto', 'neve'],
+      ['Allocco', 'Tawny owl', [25, 100, 0, 0], 'gufo', 'terra'],
+      ['Assiolo', 'Screech owl', [25, 100, 0, 0], 'gufo', 'pietra'],
+      ['Gufo bruno', 'Brown owl', [25, 100, 0, 0], 'gufo', 'tacere'],
+      ['Civetta delle nevi', 'Snowy owl', [25, 50, 50, 0], 'gufo', 'neve'],
+      ['Barbagianni', 'Barn owl', [25, 100, 0, 0], 'gufo', 'sabbia'],
+      ['Rospo comune', 'Common toad', [25, 0, 100, 0], 'rospo', 'oliva'],
+      ['Rospo calamita', 'Natterjack toad', [25, 0, 100, 0], 'rospo', 'viale'],
+      ['Rospo drago', 'Dragon toad', [50, 0, 50, 0], 'rospo', 'corallo'],
+      ['Rospo arlecchino', 'Harlequin toad', [25, 0, 100, 0], 'rospo', 'viola'],
+      ['Raganella a tre dita', 'Three-toed tree toad', [25, 50, 50, 0], 'rospo', 'menta']], {
+      specie: [
+        { t: { it: 'Un gatto', en: 'A cat' }, k: 'gatto', c: 'prugna', da: 0, chiedi: { it: 'Quale gatto?', en: 'Which cat?' } },
+        { t: { it: 'Un gufo', en: 'An owl' }, k: 'gufo', c: 'cielo', da: 5, chiedi: { it: 'Quale rapace notturno?', en: 'Which owl?' } },
+        { t: { it: 'Un rospo', en: 'A toad' }, k: 'rospo', c: 'viale', da: 10, chiedi: { it: 'Quale anfibio?', en: 'Which toad?' } }] }),
 
-    D('black-white', 'chiusura', 'Nero o bianco?', [['Nero', [100, 0, 0, 100], 'pieno', 'nero'], ['Bianco', [0, 100, 100, 0], 'vuoto', 'neve']]),
-    D('heads-tails', 'chiusura', 'Testa o croce?', [['Testa', [0, 100, 100, 0], 'testa', 'sabbia'], ['Croce', [100, 0, 0, 100], 'crocemoneta', 'prugna']]),
-    D('left-right', 'chiusura', 'Sinistra o destra?', [['Sinistra', [0, 100, 0, 100], 'sinistra', 'petrolio'], ['Destra', [100, 0, 100, 0], 'destra', 'corallo']]),
+    D('black-white', 'chiusura', ['Nero o bianco?', 'Black or white?'], [
+      ['Nero', 'Black', [100, 0, 0, 100], 'pieno', 'nero'],
+      ['Bianco', 'White', [0, 100, 100, 0], 'vuoto', 'neve']]),
+    D('heads-tails', 'chiusura', ['Testa o croce?', 'Heads or tails?'], [
+      ['Testa', 'Heads', [0, 100, 100, 0], 'testa', 'sabbia'],
+      ['Croce', 'Tails', [100, 0, 0, 100], 'crocemoneta', 'prugna']]),
+    D('left-right', 'chiusura', ['Sinistra o destra?', 'Left or right?'], [
+      ['Sinistra', 'Left', [0, 100, 0, 100], 'sinistra', 'petrolio'],
+      ['Destra', 'Right', [100, 0, 100, 0], 'destra', 'corallo']]),
   ];
-  // L'animale si sceglie in due tocchi: prima la specie, poi quale. I pesi restano quelli delle 15 risposte.
-  const SPECIE = [{ t: 'Un gatto', k: 'gatto', c: 'prugna', da: 0, chiedi: 'Quale gatto?' }, { t: 'Un gufo', k: 'gufo', c: 'cielo', da: 5, chiedi: 'Quale rapace notturno?' }, { t: 'Un rospo', k: 'rospo', c: 'viale', da: 10, chiedi: 'Quale anfibio?' }];
-
-  // Tavolozze: [fondo, luce, centro, medio, contrasto, scuro].
-  const TINTE = {
-    alba: ['#f0876b', '#ffd27a', '#fff3e6', '#c23a5b', '#35507a', '#2e0f22'], tramonto: ['#46246b', '#ff9b54', '#ffe2c4', '#e2497a', '#1d5b86', '#180b30'], argento: ['#9fb9ca', '#f2f7fa', '#ffffff', '#5d86ab', '#7a4fae', '#122436'], viola: ['#6a2360', '#f0c27b', '#fbeedd', '#d4699b', '#8a4522', '#27091f'],
-    oro: ['#f0a81c', '#ffe48a', '#fffbe0', '#d9481c', '#1f6a6b', '#3b1607'], nero: ['#17302a', '#4fbf9c', '#d5ecdf', '#5b3585', '#a9b52f', '#070d0b'], viale: ['#5fa045', '#f1e45c', '#fbf9dc', '#2d6b3c', '#f0a63a', '#123019'], vicolo: ['#2b3658', '#f2a93b', '#ffe9bd', '#66779c', '#c8452e', '#0b0e17'],
-    bosco: ['#1f553a', '#b7cf5c', '#f4f3cf', '#e0752f', '#7b3420', '#0b1f16'], pietra: ['#7387a0', '#efe3c2', '#fffaf0', '#c25a34', '#3a4a63', '#182031'], tacere: ['#d98a3d', '#ffe3a8', '#fff8ea', '#7a3f1d', '#4f7f6a', '#36180a'], chiedere: ['#b8283a', '#ffb347', '#fff0d8', '#6b1230', '#22506b', '#2e0714'],
-    verita: ['#2b62ad', '#ffd98f', '#fff8e6', '#8fc3e6', '#e39a3b', '#0a1838'], prima: ['#125a50', '#d9c65a', '#f7f4cf', '#3f8f78', '#3f2a5e', '#061a18'], rosa: ['#d9577e', '#ffc9b8', '#fff1e6', '#8f2c5e', '#3f6f8f', '#2a0c1f'], menta: ['#4fae95', '#e4f2a4', '#fbfff0', '#1f6f74', '#e0964a', '#0a2526'],
-    indaco: ['#34408f', '#b9c6ff', '#f2f0ff', '#7a4fae', '#e8a04c', '#0c0f2e'], terra: ['#9a5a34', '#f3cf93', '#fff4dc', '#5c2c1c', '#5f8a6b', '#24100a'], cielo: ['#4f9cc2', '#fff0bf', '#fffdf0', '#e79a6a', '#2b5f8a', '#0b2233'], prugna: ['#7b3a6b', '#ffb98a', '#fff0dc', '#c25a78', '#c9a13c', '#1d0b22'],
-    oliva: ['#8a8f35', '#fbe79a', '#fffbe2', '#4f5a1e', '#b5522c', '#1a1d08'], corallo: ['#e8694f', '#ffd9a0', '#fff5e2', '#a32f3f', '#2e6f7a', '#33100f'], notte: ['#1f2f66', '#8fb4e8', '#e6f0ff', '#5a3c8a', '#d8a24a', '#080c20'], neve: ['#b9d3dc', '#ffffff', '#ffffff', '#7fa6b8', '#c0637a', '#14262f'],
-    sabbia: ['#d9b36a', '#fff3cf', '#fffbee', '#b07a3a', '#3f6f72', '#2b1c0a'], petrolio: ['#1f6674', '#f0c67a', '#fff2d4', '#3f97a0', '#c2573e', '#07191f'],
-    inizio: ['#1f6f8a', '#ffd68a', '#fff6df', '#e8776a', '#2b3f78', '#0b0a14'], buio: ['#0f0c1c', '#2a2140', '#3a2f55', '#1a1530', '#2a2140', '#07060d'],
-    // Finale: colori scelti per questo teatro.
-    G: ['#b3261e', '#ffc247', '#fff1c9', '#ec6a2c', '#7a1420', '#2a0708'], R: ['#1c3f94', '#a9d0ff', '#fff3dc', '#4f7fd0', '#b9814a', '#070f2c'], H: ['#e2a512', '#fff0a6', '#fffdf0', '#c9761a', '#5a3a14', '#241503'], S: ['#0f6b46', '#cfeeda', '#fbfff8', '#3fa878', '#8c9aa0', '#04190f'],
-  };
   const CASE = {
-    G: { nome: 'Grifondoro', frase: 'La tua ombra non arretra. Quando la porta è chiusa e nessuno si muove, qualcuno deve pur bussare: di solito sei tu.' },
-    R: { nome: 'Corvonero', frase: 'La tua ombra guarda dall’alto. Dove gli altri vedono una risposta, tu trovi una domanda più bella.' },
-    H: { nome: 'Tassorosso', frase: 'La tua ombra tiene caldo. Resti quando la festa finisce, e chi ti sta accanto lo sa.' },
-    S: { nome: 'Serpeverde', frase: 'La tua ombra sa aspettare. Vedi la strada prima che ci sia, e poi la percorri senza far rumore.' },
+    G: { nome: { it: 'Grifondoro', en: 'Gryffindor' }, frase: { it: 'La tua ombra non arretra. Quando la porta è chiusa e nessuno si muove, qualcuno deve pur bussare: di solito sei tu.', en: 'Your shadow does not step back. When the door is shut and nobody moves, someone has to knock: it is usually you.' } },
+    R: { nome: { it: 'Corvonero', en: 'Ravenclaw' }, frase: { it: 'La tua ombra guarda dall’alto. Dove gli altri vedono una risposta, tu trovi una domanda più bella.', en: 'Your shadow looks down from above. Where others see an answer, you find a better question.' } },
+    H: { nome: { it: 'Tassorosso', en: 'Hufflepuff' }, frase: { it: 'La tua ombra tiene caldo. Resti quando la festa finisce, e chi ti sta accanto lo sa.', en: 'Your shadow keeps others warm. You stay when the party is over, and those beside you know it.' } },
+    S: { nome: { it: 'Serpeverde', en: 'Slytherin' }, frase: { it: 'La tua ombra sa aspettare. Vedi la strada prima che ci sia, e poi la percorri senza far rumore.', en: 'Your shadow knows how to wait. You see the road before it exists, then walk it without a sound.' } },
   };
-  const pub = { DOMANDE, SPECIE, TINTE, CASE }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Dati = pub;
+  const pub = { DOMANDE, CASE }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Dati = pub;
 })(typeof window === 'object' ? window : globalThis);

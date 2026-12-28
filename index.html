@@ -2,11 +2,30 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14060f">
 <title>Wizard Quiz</title>
-<!-- Finché c'è un solo quiz, la raccolta apre direttamente il Cappello. -->
-<meta http-equiv="refresh" content="0; url=cappello/index.html">
+<link rel="preload" href="comune/fonts/federo-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="comune/stile.css">
 </head>
-<body style="background:#14060f;color:#ffe6bd"><a href="cappello/index.html" style="color:inherit">Apri il quiz del Cappello</a></body>
+<body>
+<main id="teatro" class="raccolta">
+  <div id="sipario" aria-hidden="true"></div>
+  <h1 id="titolo">Wizard Quiz</h1>
+  <nav id="locandine"></nav>
+  <p id="credito"></p>
+  <div id="comandi"><div id="destra"><button type="button" id="lingua"></button></div></div>
+</main>
+<noscript><a href="cappello/index.html">Cappello</a> <a href="bacchetta/index.html">Bacchetta</a> <a href="patronus/index.html">Patronus</a></noscript>
+<script src="comune/motore.js"></script>
+<script src="comune/lingua.js"></script>
+<script src="comune/tinte.js"></script>
+<script src="comune/icone.js"></script>
+<script src="comune/forbici.js"></script>
+<script src="bacchetta/src/disegno.js"></script>
+<script src="comune/palco.js"></script>
+<script src="comune/sipario.js"></script>
+<script src="comune/raccolta.js"></script>
+</body>
 </html>

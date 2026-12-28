@@ -1,5 +1,5 @@
 // La rivelazione: una lanterna ai piedi del ragazzo proietta l'ombra enorme di un animale.
-// Animali generici disegnati qui: nessuno stemma e nessun riferimento a quelli ufficiali.
+// La usano il cappello (scuri sulla luce) e il patronus (d'argento sul buio). Animali generici disegnati qui: nessuno stemma e nessun riferimento a quelli ufficiali.
 (function () {
   const { caso, f1, foglia, terra, tondo, ovale, raggi, seduto, CAPPELLO, G } = Forbici, Q = Math.PI * 2;
   const qui = (x, y, d, altro, s = 1) => ({ t: `translate(${x} ${y}) scale(${s})`, d, ...altro });
@@ -11,8 +11,8 @@
   const penna = (x, y, l, w, a) => { const X = (r, o) => `${f1(x + Math.cos(a) * r - Math.sin(a) * o)} ${f1(y + Math.sin(a) * r + Math.cos(a) * o)}`; return `M${X(0, -w * .5)}C${X(l * .4, -w * 1.1)} ${X(l * .8, -w)} ${X(l, -w * .1)}C${X(l * .96, w * .5)} ${X(l * .84, w * .7)} ${X(l * .74, w * .72)}L${X(l * .7, w * .42)}L${X(l * .64, w * .86)}C${X(l * .4, w)} ${X(l * .2, w * .8)} ${X(0, w * .5)}Z`; };
   // La lanterna e il ragazzo, uguali per tutti.
   const lanterna = c => ({ z: .5, p: [{ d: tondo(500, 800, 176), luce: c[1], f: .32 }, { d: tondo(500, 800, 144), luce: c[1], f: .6 }, { d: tondo(500, 800, 112), luce: c[2] }, { d: raggi(500, 800, 118, 214, 25, -Math.PI, Math.PI, .02), luce: c[2], f: .6, vivo: 1 }] });
-  const platea = seme => ({ z: .8, p: [terra(872, seme, 20), seduto(500, 874, 1.2), { t: 'translate(500 706) scale(.37)', d: CAPPELLO }] });
-  const ORIGINE = [500, 800], scena = (k, l, p) => ({ q: [205, 905, l], sole: [500, 790, .05], tinta: k, p: () => { const c = Dati.TINTE[k]; return [...p(c).map((d, i) => ({ z: .1 + i * .05, cresce: ORIGINE, p: d })), lanterna(c), platea(170)]; } });
+  const platea = (seme, luce) => ({ z: .8, p: [terra(872, seme, 20), seduto(500, 874, 1.2), { t: 'translate(500 706) scale(.37)', d: CAPPELLO }].map(p => luce ? { ...p, luce } : p) });
+  const ORIGINE = [500, 800];
 
   const LEONE = c => { const y = 480, l = { luce: c[2] }; return [
     [{ d: criniera(500, y, 1.02, 1, 190, 318, 30, 3), v: .4 }, { d: 'M196 900C206 720 330 650 500 650S794 720 804 900Z', v: .4 }],
@@ -54,5 +54,11 @@
       [{ d: nastro(6), luce: c[1] }, capo(testa, { luce: c[1] }, ' scale(1.09)'), { d: nastro(0) }, capo(testa), { d: rombi, luce: c[1] }, { d: ventre, s: 3.5, luce: c[2], f: .55 },
         capo('M-140 8h-56l-26-16M-196 8l-24 18', { s: 6, luce: '#e2574a' }), capo('M-92-28Q-74-42-52-34Q-62-18-80-18Z', { luce: '#ffe07a' }), capo('M-73-34L-69-19', { s: 5 }), capo('M-138 12Q-100 22-62 16M-20-30Q-8 0-20 30M8-34Q18 0 8 34', { s: 4.5, ...l, f: .8 }), capo(tondo(-128, -2, 3.4), l)]];
   }
-  Object.assign(Scene.SCENE, { 'ombra-G': scena('G', 720, LEONE), 'ombra-R': scena('R', 880, AQUILA), 'ombra-H': scena('H', 760, TASSO), 'ombra-S': scena('S', 860, SERPE) });
+  const ANIMALI = { leone: [720, LEONE], aquila: [880, AQUILA], tasso: [760, TASSO], serpe: [860, SERPE] };
+  // segni: tavolozza dei particolari, se diversa da quella della luce; terreno: colore fisso di terra e ragazzo.
+  function ombra(animale, tinta, { segni, terreno } = {}) {
+    const [l, disegna] = ANIMALI[animale], c = TINTE[tinta];
+    return { q: [205, 905, l], sole: [500, 790, .05], p: () => [...disegna(segni || c).map((d, i) => ({ z: .1 + i * .05, cresce: ORIGINE, p: d })), lanterna(c), platea(170, terreno)] };
+  }
+  window.Ombre = { ombra, lanterna, platea };
 })();

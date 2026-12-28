@@ -1,21 +1,23 @@
 # Wizard Quiz: istruzioni per gli agenti
 
-Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Il cappello è giocabile, gli altri due sono da fare. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Se c'è, leggi anche `NOTE-LOCALI.md`: sono appunti di lavoro che restano sul PC. Il proprietario è Maurizio: rispondigli in italiano, in breve.
+Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di carta. Sono tutti e tre giocabili, in italiano e in inglese; le immagini sono da rifare. Prima di lavorare leggi `docs/piano.md`: contiene richieste, decisioni e prossimi passi. Se c'è, leggi anche `NOTE-LOCALI.md`: sono appunti di lavoro che restano sul PC. Il proprietario è Maurizio: rispondigli in italiano, in breve.
 
 ## Vincoli
 
-- La grafica è la priorità. Tipografia, composizione e interazione del cappello sono approvate: non cambiarle senza una richiesta. Le immagini invece sono da rifare.
+- La grafica è la priorità. Tipografia, composizione e interazione del cappello sono approvate e valgono per tutti i quiz: non cambiarle senza una richiesta. Le immagini invece sono da rifare.
 - Nessun asset ufficiale: niente stemmi, loghi, immagini, musiche o font di Harry Potter. Solo materiale originale o con licenza libera. Nelle richieste di immagini descrivi il soggetto, senza nominare film, marchi o personaggi.
-- I testi dei quiz sono riscritti in italiano con parole nuove. Non copiare nel progetto i testi originali.
+- I testi dei quiz sono riscritti con parole nuove, in italiano e in inglese. Non copiare nel progetto le frasi originali; le parole singole e le opzioni brevi restano quelle.
 - WizardMore resta accreditato nel README, anche per i quiz nuovi.
 - Repository pubblica: ogni push su `main` aggiorna anche il sito (GitHub Pages). Commit e push solo quando Maurizio li chiede, e niente dati personali nei file.
-- Mai punteggi visibili di base. Le percentuali saranno una modalità facoltativa, spenta all'inizio.
+- Mai punteggi visibili di base. Le percentuali sono una modalità facoltativa, spenta all'inizio.
 
 ## Tecnica
 
-- HTML, CSS e JavaScript statici, senza dipendenze. Script classici, niente moduli né `fetch`: ogni quiz si deve aprire con un doppio clic su `index.html`.
-- Un quiz per cartella (`cappello/`, poi `bacchetta/` e `patronus/`), ognuno con `src/`, `data/` e `test/`. Il codice comune si estrae quando nasce il secondo quiz, non prima.
-- `cappello/data/weights.json` e `cappello/test/vettori-wizardmore.json` sono dati rilevati da WizardMore: non modificarli a mano.
+- HTML, CSS e JavaScript statici, senza dipendenze. Script classici, niente moduli né `fetch`: ogni pagina si deve aprire con un doppio clic.
+- Un quiz per cartella (`cappello/`, `bacchetta/`, `patronus/`), ognuno con `src/`, `data/` e `test/`. Il codice comune sta in `comune/`; `index.html` alla radice è la pagina iniziale (`comune/raccolta.js`).
+- Lo svolgimento è uno solo, `comune/teatro.js`: legge `window.Quiz`, definito in `<quiz>/src/quiz.js`. Quello che vale per un quiz solo va lì, non nella regia.
+- Ogni testo è `{ it, en }`. `npm test` controlla che ci siano tutte e due le lingue.
+- I file in `*/data/` e i `vettori-wizardmore.json` in `*/test/` sono dati rilevati da WizardMore: non modificarli a mano. `bacchetta/src/tabelle.js` e `patronus/src/percorsi.js` si generano da lì con `node strumenti/dati.mjs`.
 - `window.Teatro` esiste per le prove: `vai(id)` apre una domanda, `finale(scelte)` la rivelazione.
 - In `forbici.js` i sottotracciati di una stessa figura devono avere lo stesso verso, altrimenti dove si sovrappongono si bucano.
 
@@ -23,6 +25,6 @@ Raccolta di tre quiz (cappello, bacchetta, patronus) in stile teatro d'ombre di 
 
 - Sempre: `npm test`.
 - Se tocchi lo svolgimento o le risposte: `npm run test:percorsi`.
-- Se tocchi testi, stile o impaginazione: `node strumenti/cappello-layout.mjs 390x664 844x390 1280x720`, e tutti i formati (`npm run test:layout`) prima di consegnare.
+- Se tocchi testi, stile o impaginazione: `node strumenti/layout.mjs 390x664 844x390 1280x720`, aggiungendo `raccolta`, `cappello`, `bacchetta` o `patronus` per una pagina sola, e tutti i formati (`npm run test:layout`) prima di consegnare.
 - Se tocchi le immagini: guarda le schermate a 390×664 e 1440×900. `strumenti/pilota.mjs` apre la pagina e salva le foto; mettile in `.prove/`, che Git ignora.
 - Ogni schermata sta nella prima vista, senza scorrere. Tutto si usa da tastiera e al tocco, anche con le animazioni ridotte.

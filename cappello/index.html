@@ -6,54 +6,27 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14060f">
 <title>Il teatro del Cappello</title>
-<link rel="preload" href="src/fonts/federo-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="src/stile.css">
+<link rel="preload" href="../comune/fonts/federo-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../comune/stile.css">
 </head>
 <body>
-<main id="teatro">
-  <div id="scena" aria-hidden="true"><canvas id="cielo"></canvas><svg id="fondali"></svg><canvas id="aria"></canvas></div>
-  <div id="quinta" aria-hidden="true"></div>
-  <ol id="ribalta" role="img" aria-label="Domanda 1 di 28"></ol>
-
-  <section id="scheda" aria-labelledby="domanda">
-    <h1 id="domanda" tabindex="-1"></h1>
-    <div id="risposte" role="group" aria-labelledby="domanda"></div>
-  </section>
-
-  <section id="esito" hidden>
-    <h1 id="casa" tabindex="-1"></h1>
-    <p id="frase"></p>
-    <button type="button" class="biglietto" id="ricomincia">Ricomincia</button>
-  </section>
-
-  <div id="sipario" aria-hidden="true"></div>
-
-  <section id="proscenio">
-    <h1 id="titolo">Il teatro <span>del Cappello</span></h1>
-    <p id="voce" aria-live="polite"></p>
-    <svg id="ribaltina" viewBox="0 0 600 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
-    <div id="biglietteria">
-      <button type="button" class="biglietto" id="alza">Alza il sipario</button>
-      <button type="button" class="filo" id="dacapo" hidden>Ricomincia da capo</button>
-      <p id="credito">Domande e punteggio da un quiz di WizardMore, riscritte in italiano. Progetto amatoriale, non ufficiale.</p>
-    </div>
-  </section>
-
-  <div id="comandi">
-    <button type="button" id="indietro" aria-label="Torna alla domanda precedente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5L3.500 11.500L10 18M4 11.500H14.500a5 5 0 0 1 0 10H12"/></svg></button>
-    <button type="button" id="audio" aria-label="Suono" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pieno" d="M3 9h4l6-5v16l-6-5H3z"/><path class="onde" d="M16.500 8.500q2.500 3.500 0 7M19 5.500q5 6.500 0 13"/><path class="barra" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-  </div>
-</main>
-<noscript>Questo teatro ha bisogno di JavaScript per accendere le luci.</noscript>
-<script src="src/motore.js"></script>
+<main id="teatro"></main>
+<noscript>Questo teatro ha bisogno di JavaScript per accendere le luci. This theatre needs JavaScript to turn on its lights.</noscript>
+<script src="../comune/motore.js"></script>
+<script src="../comune/lingua.js"></script>
+<script src="../comune/tinte.js"></script>
+<script src="../comune/icone.js"></script>
+<script src="../comune/forbici.js"></script>
 <script src="src/domande.js"></script>
 <script src="src/punteggio.js"></script>
-<script src="src/icone.js"></script>
-<script src="src/forbici.js"></script>
 <script src="src/scene.js"></script>
-<script src="src/ombre.js"></script>
-<script src="src/palco.js"></script>
-<script src="src/suono.js"></script>
-<script src="src/teatro.js"></script>
+<script src="../comune/ombre.js"></script>
+<script src="../comune/palco.js"></script>
+<script src="../comune/suono.js"></script>
+<script src="../comune/quote.js"></script>
+<script src="../comune/sipario.js"></script>
+<script src="../comune/telaio.js"></script>
+<script src="src/quiz.js"></script>
+<script src="../comune/teatro.js"></script>
 </body>
 </html>
