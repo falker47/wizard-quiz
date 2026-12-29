@@ -97,5 +97,7 @@
   }
   // Lo stendardo di una casa, anche fuori dalla sua sala: vessillo('G', x, y, largo, alto).
   const DI = { G: 'leone', R: 'aquila', H: 'tasso', S: 'serpe' }, vessillo = (casa, x, y, w, h) => stendardo(x, y, w, h, TINTE[casa], SEGNI[DI[casa]]);
-  window.Ombre = { ombra, vessillo };
+  // L'animale di una casa da solo, per la guida: { q, pezzi }.
+  const figura = casa => { const [l, disegna] = ANIMALI[DI[casa]]; return { q: [470 - l / 2, 130, l + 60, 790], pezzi: disegna(TINTE[casa]).flat() }; };
+  window.Ombre = { ombra, vessillo, figura };
 })();

@@ -1,5 +1,5 @@
 // Le spiegazioni della bacchetta: legno, nucleo, lunghezza, flessibilità, e una riga che li tiene insieme. Testi scritti per questo progetto.
-// Guida.di({ legno, nucleo, lunghezza, flessibilita }), con i valori restituiti da punteggio.js -> { capitoli }.
+// Guida.di({ legno, nucleo, lunghezza, flessibilita }), con i valori restituiti da punteggio.js -> { capitoli }. Guida.parti: le stesse descrizioni divise per parte, per la guida da sfogliare.
 (function (radice) {
   const nodo = typeof module === 'object' && module.exports, Dati = nodo ? require('./domande.js') : radice.Dati;
 
@@ -115,5 +115,15 @@
       C('Nella saga', 'In Harry’s world', `${s[0]} ${n[4]}`.trim(), `${s[1]} ${n[5]}`.trim()),
     ] };
   }
-  const pub = { di }; if (nodo) module.exports = pub; else radice.Guida = pub;
+  // La guida da sfogliare prima del quiz: le stesse descrizioni, una parte alla volta. Ogni voce: { id, nome, nota, capitoli }.
+  const NELLA_SAGA = [['Nella saga', 'In Harry’s world']], ESTREMI = [['9 ½', '10 ¼'], ['10 ½', '12'], ['12 ¼', '13 ¼'], ['13 ½', '14 ½']], cm = s => Math.round(pollici(s) * 2.54), unito = s => s.replace(' ', '\u202f');
+  const voce = (id, nome, nota, testo, saga) => ({ id, nome: { it: maiuscola(nome[0]), en: maiuscola(nome[1]) }, nota: { it: maiuscola(nota[0]), en: maiuscola(nota[1]) }, capitoli: [{ testo: { it: testo[0], en: testo[1] } }, ...(saga ? [C(...NELLA_SAGA[0], ...saga)] : [])] });
+  const parti = {
+    nuclei: Object.entries(NUCLEI).map(([k, n]) => voce(k, [Dati.NUCLEI[k][0], k], n, n.slice(2), n.slice(4))),
+    legni: Object.entries(LEGNI).map(([k, l]) => voce(k, [Dati.LEGNI[k], k], l, l.slice(2), SAGA[k])),
+    lunghezze: LUNGHEZZE.map((m, i) => { const [a, b] = ESTREMI[i]; return voce(b, [`da ${unito(a)} a ${unito(b)} pollici`, `${unito(a)} to ${unito(b)} inches`], [`${m[1]}, ${cm(a)}–${cm(b)} cm`, `${m[2]}, ${cm(a)}–${cm(b)} cm`], m.slice(3)); }),
+    // Per gruppo: morbide, di mezzo, dure.
+    flessibilita: [0, 1, 2].map(g => Object.entries(FLESSIBILITA).filter(([, f]) => f[0] === g).map(([k, f]) => voce(k, [Dati.FLESSIBILITA[k], k.toLowerCase()], f.slice(1), f.slice(3)))),
+  };
+  const pub = { di, parti }; if (nodo) module.exports = pub; else radice.Guida = pub;
 })(typeof window === 'object' ? window : globalThis);

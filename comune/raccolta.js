@@ -51,7 +51,7 @@
   function scrivi() {
     $('tappe').setAttribute('aria-label', t({ it: 'Scegli un quiz', en: 'Choose a quiz' }));
     // Su schermo stretto le parole nello span si tolgono, così resta una riga sola.
-    $('credito').innerHTML = t({ it: 'Domande <span>e punteggi dai quiz </span>di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions <span>and scoring </span>from WizardMore<span> quizzes</span>. An unofficial fan project.' });
+    Progetto.firma($('credito'), { it: 'Domande <span>e punteggi dai quiz </span>di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions <span>and scoring </span>from WizardMore<span> quizzes</span>. An unofficial fan project.' });
     tappe.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q), r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('strong').textContent = t(p.tuo); const s = a.querySelector('small'); if (n || r) s.textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }) : t(r.nome).replace(/-/g, '-\u2060'); else s.innerHTML = t(q.sotto); a.classList.toggle('fatta', !!r && !n); });
     const fatti = Profilo.fatti(), b = $('profilo'); b.querySelector('span').textContent = t({ it: 'Profilo', en: 'Profile' }); b.setAttribute('aria-label', t({ it: `Il tuo profilo, ${fatti} di 3`, en: `Your profile, ${fatti} of 3` })); b.querySelectorAll('i').forEach((e, i) => e.classList.toggle('acceso', !!Profilo.risultato(QUIZ[i].id)));
     monta();

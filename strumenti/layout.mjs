@@ -1,5 +1,5 @@
 // Controlla che ogni schermata stia nella prima vista, in italiano e in inglese, con le percentuali accese:
-// niente scroll, niente testi tagliati, niente controlli fuori o coperti. Guarda anche il pannello: spiegazione, quadretto e profilo.
+// niente scroll, niente testi tagliati, niente controlli fuori o coperti. Guarda anche il pannello: guida da sfogliare, racconto del progetto, spiegazione, quadretto e profilo.
 // Uso: node strumenti/layout.mjs                        tutto (circa 15 minuti)
 //      node strumenti/layout.mjs patronus 390x664       solo le pagine e i formati indicati
 import os from 'node:os';
@@ -40,7 +40,7 @@ function controlla(nome) {
       if (icona) { const i = box(icona); if (i.height < (muta ? 64 : 26)) no(n + ': icona piccola'); if (i.left < q.left - 1 || i.right > q.right + 1) no(n + ': icona fuori'); }
       if (comandi.some(c => tocca(c, q))) no(n + ': sotto i comandi');
     }
-    // La pagina iniziale: tre bottoni grandi con la figura in vista. Il castello sta in mezzo su schermo largo, sopra gli altri due su schermo stretto. Comandi e credito stanno nella scena, non sui teli.
+    // La pagina iniziale: tre bottoni grandi con la figura in vista. Il castello sta in mezzo su schermo largo, sopra gli altri due su schermo stretto. Comandi e credito stanno nella scena, non sui teli: i comandi nei due angoli in alto.
     const tappe = [...document.querySelectorAll('.tappa')];
     tappe.forEach((a, i) => {
       const q = box(a), t = testo(a.querySelector('.terra > span')), v = box(a.querySelector('.vetro')), e = box(a.querySelector('.terra')), n = a.querySelector('strong').textContent, titolo = testo($('titolo'));
@@ -48,13 +48,14 @@ function controlla(nome) {
       if (t.left < e.left + 5 || t.right > e.right - 5 || t.top < e.top + 2 || t.bottom > e.bottom - 2) no(n + ': testo fuori dal cartello'); if (v.width < 120 || v.height < H * (largo ? .4 : .2)) no(n + ': riquadro piccolo'); const sotto = a.querySelector('small'); if (box(sotto).height > parseFloat(getComputedStyle(sotto).fontSize) * 1.6) no(n + ': sottotitolo su più righe');
       if (!a.querySelector('.davanti').children.length || !a.querySelector('.fondo').children.length) no(n + ': senza figura'); if (i === (largo ? 1 : 0) && !a.href.includes('cappello')) no('il castello non è al suo posto');
     });
-    if (tappe.length) { const cielo = { left: box(document.querySelector('#sipario .sx')).right, right: box(document.querySelector('#sipario .dx')).left, top: box(document.querySelector('#sipario .mantovana')).bottom }, dentro = q => q.left >= cielo.left && q.right <= cielo.right && q.top >= cielo.top; if (!comandi.every(dentro)) no('comandi fuori dal cielo'); const v = box(tappe[0].querySelector('.vetro')); if (!largo && comandi.some(c => c.top < v.top || c.bottom > v.bottom)) no('comandi non accanto al castello'); const q = testo($('credito')); if (!dentro(q)) no('credito sui teli'); if (q.bottom - q.top > 24) no('credito su più righe'); }
-    for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'menu', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'mostra', 'credito']) {
+    if (tappe.length) { const cielo = { left: box(document.querySelector('#sipario .sx')).right, right: box(document.querySelector('#sipario .dx')).left, top: box(document.querySelector('#sipario .mantovana')).bottom }, dentro = q => q.left >= cielo.left && q.right <= cielo.right && q.top >= cielo.top; if (!comandi.every(dentro)) no('comandi fuori dal cielo'); const v = box(tappe[0].querySelector('.vetro')); if (comandi.some(c => c.bottom > v.top + v.height * .6)) no('comandi non negli angoli in alto'); if (!largo && v.top > H * .12) no('schede troppo in basso'); const q = testo($('credito')); if (!dentro(q)) no('credito sui teli'); if (q.bottom - q.top > 24) no('credito su più righe'); }
+    for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'menu', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'esplora', 'mostra', 'credito']) {
       const e = $(id); if (!visibile(e)) continue; const q = testo(e);
       if (q.top < 0 || q.bottom > H + .5 || q.left < -.5 || q.right > W + .5) no(id + ' fuori');
       if (!e.closest('#comandi') && comandi.some(c => tocca(c, q))) no(id + ' sotto i comandi');
     }
-    for (const b of [...document.querySelectorAll('#azioni button, #azioni a, #versioni button, .raccolta #profilo')].filter(visibile)) { const q = box(b), t = testo(b), n = b.textContent.slice(0, 18); if (q.height < 44 || q.width < 44) no(n + ': bersaglio basso'); if (q.left < 0 || q.right > W || q.bottom > H + .5) no(n + ': fuori'); if (t.left < q.left + 1 || t.right > q.right - 1 || t.bottom > q.bottom) no(n + ': testo tagliato'); }
+    if (visibile($('esplora'))) { const a = box($('esplora')), b = box($('mostra')); if (Math.abs(a.top + a.height / 2 - b.top - b.height / 2) > 4) no('guida e casella su due righe'); if (!largo && innerHeight < 700 && box($('ribaltina')).height < H * .2) no('figura di apertura piccola'); }
+    for (const b of [...document.querySelectorAll('#azioni button, #azioni a, #versioni button, #esplora, #mostra, .raccolta #profilo')].filter(visibile)) { const q = box(b), t = testo(b), n = b.textContent.slice(0, 18); if (q.height < 44 || q.width < 44) no(n + ': bersaglio basso'); if (q.left < 0 || q.right > W || q.bottom > H + .5) no(n + ': fuori'); if (t.left < q.left + 1 || t.right > q.right - 1 || t.bottom > q.bottom) no(n + ': testo tagliato'); }
     if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa'); if (visibile($('casa')) && !visibile($('menu'))) no('manca il menu');
     if (visibile($('quote'))) for (const li of [...$('quote').children].filter(visibile)) { const q = box(li), b = box(li.querySelector('b')); if (q.left < 0 || q.right > W || comandi.some(c => tocca(c, q))) no('percentuali coperte'); if (b.bottom > q.bottom + 1 || b.right > q.right + 1) no('percentuale tagliata'); }
   }
@@ -70,8 +71,28 @@ async function controllaPannello(nome, tipo) {
     if (tipo === 'condividi' || tipo === 'dettagli') for (let i = 0; i < 80 && !corpo.querySelector('img')?.naturalWidth; i++) await new Promise(r => setTimeout(r, 100));
     if (document.documentElement.scrollHeight > H || document.documentElement.scrollWidth > W) no('la pagina scorre'); if (corpo.scrollWidth > corpo.clientWidth + 1) no('il corpo scorre di lato');
     if (!$('teatro').inert || !$('pannello').contains(document.activeElement)) no('fuoco fuori dal pannello');
-    for (const b of $('pannello').querySelectorAll('header button, #pannello-linguette button, #pannello-piede button, #pannello-piede a')) { const q = box(b), t = largoTesto(b), n = b.textContent.trim().slice(0, 18) || b.id; if (q.height < 44 && !b.classList.contains('filo') || q.height < 30) no(n + ': bersaglio basso'); if (q.top < 0 || q.left < 0 || q.right > W || q.bottom > H) no(n + ': fuori'); if (b.textContent.trim() && (t.left < q.left || t.right > q.right || t.bottom > q.bottom + 1)) no(n + ': testo tagliato'); }
+    for (const b of [...$('pannello').querySelectorAll('header button, #pannello-linguette button, #pannello-piede button, #pannello-piede a')].filter(b => box(b).width)) { const q = box(b), t = largoTesto(b), n = b.textContent.trim().slice(0, 18) || b.id; if (q.height < 44 && !b.classList.contains('filo') || q.height < 30) no(n + ': bersaglio basso'); if (q.top < 0 || q.left < 0 || q.right > W || q.bottom > H) no(n + ': fuori'); if (b.textContent.trim() && (t.left < q.left || t.right > q.right || t.bottom > q.bottom + 1)) no(n + ': testo tagliato'); }
     const ti = largoTesto($('pannello-titolo')), li = box($('pannello-lingua')); if (ti.right > li.left || ti.bottom > box($('pannello-titolo').parentElement).bottom) no('titolo tagliato');
+    if (tipo === 'progetto') { if (corpo.querySelectorAll('p').length < 6 || !corpo.querySelector('.fascia svg path')) no('racconto incompleto'); if (corpo.scrollHeight > corpo.clientHeight + 1 && corpo.tabIndex !== 0) no('non scorre da tastiera'); }
+    // La guida da sfogliare: in ogni sezione l'elenco, tutte le famiglie aperte una per volta e tutte le schede, con la freccia. Su schermo stretto si vede l'elenco oppure la scheda.
+    if (tipo === 'atlante') {
+      const dentro = () => $('pannello').classList.contains('dentro'), largo = matchMedia('(min-width: 800px)').matches, linguette = () => [...document.querySelectorAll('#pannello-linguette button')], quante = Math.max(1, linguette().length);
+      const riquadri = dove => { for (const b of corpo.querySelectorAll('.tessera, .famiglia')) { const q = box(b), e = b.querySelector('.nome'), n = box(e), x = largoTesto(e), chi = dove + ', ' + e.textContent.slice(0, 22); if (!q.width) continue; if (q.height < 44) no(chi + ': bersaglio basso'); if (x.left < q.left + 1 || x.right > q.right - 1 || x.bottom > q.bottom || n.bottom > q.bottom + 1) no(chi + ': testo tagliato'); const c = e.querySelector('small'), r = document.createRange(); if (b.matches('.famiglia')) { r.selectNodeContents(e.firstChild); for (const y of r.getClientRects()) { const k = box(c); if (y.right > k.left && y.left < k.right && y.top < k.bottom - 2 && y.bottom > k.top + 2) no(chi + ': numero sul nome'); } } } };
+      for (let i = 0; i < quante; i++) {
+        linguette()[i]?.click(); const nome = linguette()[i]?.textContent || 'elenco', lista = corpo.querySelector('.lista'), scheda = corpo.querySelector('.voce'), visti = new Set();
+        const vede = e => box(e).width > 0 && getComputedStyle(e).visibility === 'visible'; if (!vede(lista) || vede(scheda) !== largo) no(nome + ': colonne sbagliate'); if (lista.scrollWidth > lista.clientWidth + 1) no(nome + ': scorre di lato'); riquadri(nome);
+        for (let k = 0; k < corpo.querySelectorAll('.famiglia').length; k++) { corpo.querySelectorAll('.famiglia')[k].click(); riquadri(nome); } corpo.querySelector('.famiglia[aria-expanded="true"]')?.click();
+        (corpo.querySelector('.prologo') || corpo.querySelector('.tessera')).click(); if (dentro() === largo || !vede(scheda) || vede(lista) !== largo) no(nome + ': la scheda non si apre');
+        for (let k = 0; k < 160; k++) {
+          const chi = scheda.querySelector('.chi'), x = largoTesto(chi), q = box(scheda), f = box(scheda.querySelector('.fascia')); if (visti.has(chi.textContent)) break; visti.add(chi.textContent);
+          if (scheda.scrollWidth > scheda.clientWidth + 1 || x.right > q.right || x.bottom > q.bottom) no(chi.textContent + ': scheda tagliata'); if (f.height < 90 || !scheda.querySelector('.fascia svg').innerHTML.includes('<path')) no(chi.textContent + ': senza figura');
+          if (/undefined|\[object|NaN/.test(scheda.innerHTML)) no(chi.textContent + ': scheda rotta'); if (scheda.scrollHeight > scheda.clientHeight + 1 && scheda.tabIndex !== 0) no(chi.textContent + ': non scorre da tastiera');
+          for (const b of scheda.querySelectorAll('.testa button, summary')) if (box(b).height < 44) no(chi.textContent + ': bersaglio basso'); scheda.querySelector('.dopo').click();
+        }
+        const attese = { cappello: [4], bacchetta: [3, 38, 4, 14], patronus: [143] }[location.pathname.split('/').at(-2)][i]; if (visti.size !== attese) no(`${nome}: ${visti.size} schede invece di ${attese}`);
+        if (!largo) { const b = $('pannello-indietro'); if (box(b).width < 44 || box(b).height < 44) no('manca la freccia per tornare all’elenco'); b.click(); await new Promise(r => setTimeout(r, 150)); if (dentro()) no(nome + ': non si torna all’elenco'); }
+      }
+    }
     if (tipo === 'guida') { if (corpo.clientHeight < H * .4) no('spiegazione troppo stretta'); if (!corpo.querySelector('h3') || corpo.textContent.length < 300) no('spiegazione vuota'); if (/undefined|\[object/.test(corpo.textContent)) no('spiegazione rotta'); if (corpo.scrollHeight > corpo.clientHeight + 1 && corpo.tabIndex !== 0) no('non scorre da tastiera'); }
     if (tipo === 'condividi') { const i = corpo.querySelector('img'), q = i && box(i); if (!i?.naturalWidth) return no('immagine mancante'); if (i.naturalWidth !== 1080 || i.naturalHeight !== 1350) no('immagine di misura sbagliata'); if (q.height < H * .4 || Math.abs(q.width / q.height - .8) > .01) no('anteprima piccola o deformata'); if (q.bottom > box($('pannello-piede')).top || q.top < box(corpo).top) no('anteprima tagliata'); }
     // Con i dettagli l'immagine è lunga: riempie la larghezza e si scorre, anche da tastiera.
@@ -98,9 +119,9 @@ const PIENO = `(() => { const c = document.createElement('canvas'); c.width = 48
 // Un percorso lasciato alla seconda domanda: l'apertura mostra anche «Ricomincia da capo».
 const META = "(() => { const o = Quiz.mescola(Teatro.stato.versione); localStorage.setItem(Quiz.chiave, JSON.stringify({ ordine: o, scelte: { [o[0]]: 0 }, n: 1, versione: Teatro.stato.versione })); })()";
 function passi(pagina) {
-  if (pagina === 'raccolta') return [esame('raccolta'), ...tocco('#profilo'), pannello('profilo vuoto', 'profilo'), ...chiudi, ...fai(PIENO), ...ricarica, esame('raccolta con i risultati'), ...tocco('#profilo'), pannello('profilo pieno', 'profilo'),
+  if (pagina === 'raccolta') return [esame('raccolta'), ...tocco('#credito'), pannello('racconto', 'progetto'), ...chiudi, ...tocco('#profilo'), pannello('profilo vuoto', 'profilo'), ...chiudi, ...fai(PIENO), ...ricarica, esame('raccolta con i risultati'), ...tocco('#profilo'), pannello('profilo pieno', 'profilo'),
     ...tocco('#pannello-piede .filo'), pannello('conferma di cancellazione', 'profilo'), ...tocco('#pannello-piede .filo'), ...tocco('#pannello-piede .biglietto'), pannello('manifesto', 'condividi'), ...DETTAGLI, pannello('manifesto con i dettagli', 'dettagli'), ...chiudi, { js: "'controllato'" }];
-  const p = [esame('apertura'), ...fai(META), ...ricarica, esame('apertura con ripresa'), ...fai('localStorage.clear()'), ...ricarica, { js: 'Teatro.percentuali(true); 0', zitto: true }];
+  const p = [esame('apertura'), ...tocco('#esplora'), pannello('guida da sfogliare', 'atlante'), ...chiudi, ...tocco('#credito'), pannello('racconto', 'progetto'), ...chiudi, ...fai(META), ...ricarica, esame('apertura con ripresa'), ...fai('localStorage.clear()'), ...ricarica, { js: 'Teatro.percentuali(true); 0', zitto: true }];
   for (const d of req(`../${pagina}/src/domande.js`).DOMANDE) {
     p.push(...apri(`Teatro.vai('${d.id}')`), esame(d.id));
     d.specie?.forEach((_, i) => p.push({ js: `Teatro.vai('${d.id}').then(() => document.querySelectorAll('.finestra')[${i}].click())`, zitto: true }, { attendi: 1100 }, esame(`${d.id}, specie ${i}`)));

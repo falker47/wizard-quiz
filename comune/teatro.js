@@ -147,8 +147,8 @@
     c.classList.add('lungo'); s = piena * .8; c.style.fontSize = s + 'px'; prova(18, () => largo() <= W && c.offsetHeight <= alta);
   }
   function scrivi() {
-    const [sopra, sotto] = t(Q.titolo); document.title = `${sopra} ${sotto}`; $('titolo').innerHTML = `${sopra} <span>${sotto}</span>`; $('credito').textContent = t(Q.credito);
-    $('dacapo').textContent = t(PAROLE.dacapo); scriviVersioni(); $('mostra').lastElementChild.textContent = t(P.etichetta);
+    const [sopra, sotto] = t(Q.titolo); document.title = `${sopra} ${sotto}`; $('titolo').innerHTML = `${sopra} <span>${sotto}</span>`; Progetto.firma($('credito'), Q.credito);
+    $('dacapo').textContent = t(PAROLE.dacapo); scriviVersioni(); $('mostra').querySelector('.piena').textContent = t(P.etichetta); $('mostra').querySelector('.breve').textContent = t(P.breve); $('esplora').lastElementChild.textContent = t(Q.atlante.invito);
     for (const [id, p] of [['raccolta', PAROLE.raccolta], ['indietro', PAROLE.indietro], ['audio', PAROLE.suono]]) { $(id).setAttribute('aria-label', t(p)); $(id).title = t(p); }
     if (chiesto) { domanda.textContent = testoDomanda(); for (const b of risposte.children) b.querySelector('.terra span').textContent = t(b._t); }
     if (detto && fase === 'finale') voce.textContent = t(detto); if (svelato) scriviEsito(); contaQuote(); lampade();
@@ -166,13 +166,11 @@
   // ---- La spiegazione del risultato ----
   function apriGuida() {
     const tue = { nome: svelato.nome, tinta: svelato.tinta, capitoli: svelato.guida.capitoli }, tutte = [tue, ...(svelato.guida.altri || []).filter(a => a.id !== svelato.id)]; let quale = 0;
-    const crea = (tag, testo) => { const e = document.createElement(tag); if (testo !== undefined) e.textContent = testo; return e; };
-    const riga = ([n, s]) => { const li = crea('li'); if (n) li.append(crea('strong', n)); if (s) li.append(crea('span', s)); return li; };
     Pannello.apri({
       titolo: () => tutte[quale].nome, tinta: () => tutte[quale].tinta, tipo: 'guida',
       disegna(corpo) {
         if (tutte.length > 1) Pannello.linguette(tutte, quale, i => quale = i);
-        for (const c of tutte[quale].capitoli) { const s = crea('section'), voci = Cartolina.voci(c); if (c.titolo) s.append(crea('h3', t(c.titolo))); if (c.testo) s.append(...t(c.testo).split('\n\n').map(p => crea('p', p))); if (voci.length) { const ul = crea('ul'); ul.append(...voci.map(riga)); s.append(ul); } corpo.append(s); }
+        corpo.classList.add('prosa'); corpo.append(...tutte[quale].capitoli.map(c => Cartolina.capitolo(c)));
       },
     });
   }
@@ -192,7 +190,7 @@
     fase = 'intro'; svelato = null; ripresa = ricorda(); mostraQuote(ripresa ? !!ripresa.quote : stato.quote); stato.versione = ripresa ? ripresa.versione : preferita(); proscenio.className = ''; proscenio.hidden = false; esito.hidden = true; esito.classList.remove('svelato'); freccia(false); scheda.style.visibility = 'hidden'; posaTelo(0); luceFaro(1); figura.inizio(); ribalta.style.opacity = 0; scrivi();
     palco.buio = 0; palco.colori = atmosfera(PRIMA); palco.monta(Q.scena(Q.domande[0])); montata = null; base = palco.colori; accendiTitoli(T[ultima()]); $('alza').focus({ preventScroll: true });
   }
-  $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); };
+  $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); }; $('esplora').onclick = () => Atlante.apri(Q.atlante);
   async function apri(s) {
     if (occupato === 'apro') return; occupato = 'apro'; Suono.avvia(); if (Suono.muto) Suono.muta(true); const accese = stato.quote; if (s) Object.assign(stato, s, { quote: accese }); else { scorda(); Object.assign(stato, { ordine: Q.mescola(stato.versione), scelte: {}, n: 0 }); }
     parlaFino = adesso + 1; Suono.parola(); palco.colori = clima(Q.scena(perId[stato.ordine[stato.n]])); umori(); await anima(1, 0, 520, luceFaro, { curva: E.entra }); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;

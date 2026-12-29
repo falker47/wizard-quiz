@@ -1,5 +1,5 @@
 // Le spiegazioni delle quattro case, in italiano e in inglese. Testi scritti per questo progetto.
-// Guida.di('G' | 'R' | 'H' | 'S') -> { capitoli, altri }; in altri ci sono le altre tre case, complete.
+// Guida.di('G' | 'R' | 'H' | 'S') -> { capitoli, altri }; in altri ci sono le altre tre case, complete. Guida.scheda(casa) -> una casa sola, per la guida da sfogliare.
 (function (radice) {
   const nodo = typeof module === 'object' && module.exports, Dati = nodo ? require('./domande.js') : radice.Dati;
   const C = ([it, en], [ti, te], elenco) => ({ titolo: { it, en }, testo: { it: ti, en: te }, ...(elenco ? { elenco: elenco.map(([it, en]) => ({ it, en })) } : {}) });
@@ -90,5 +90,5 @@
   };
   const scheda = id => ({ id, nome: Dati.CASE[id].nome, tinta: id, capitoli: GUIDE[id] });
   const di = id => ({ capitoli: GUIDE[id], altri: Object.keys(GUIDE).filter(k => k !== id).map(scheda) });
-  const pub = { di }; if (nodo) module.exports = pub; else radice.Guida = pub;
+  const pub = { di, scheda }; if (nodo) module.exports = pub; else radice.Guida = pub;
 })(typeof window === 'object' ? window : globalThis);

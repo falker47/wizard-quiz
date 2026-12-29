@@ -1,6 +1,7 @@
 // Il cappello: 28 domande, quattro case. Qui c'è solo ciò che lo distingue dagli altri quiz; la regia è in comune/teatro.js.
 (function () {
   const { DOMANDE, CASE } = Dati, F = Forbici, { anima, ridotto, E } = Motore, OMBRA = '#14060f', LUME = '#ffd68a', ANIMALE = { G: 'leone', R: 'aquila', H: 'tasso', S: 'serpe' };
+  const DOTE = { G: { it: 'Coraggio', en: 'Courage' }, R: { it: 'Ingegno', en: 'Wit' }, H: { it: 'Lealtà', en: 'Loyalty' }, S: { it: 'Ambizione', en: 'Ambition' } };
   const scelte = date => Object.fromEntries(date.map(([d, i]) => [d.id, i])), somma = date => Punteggio.somma(DOMANDE, scelte(date));
 
   // Il Cappello: sullo sgabello all'inizio, sulla testa di chi gioca alla fine.
@@ -26,10 +27,14 @@
     id: 'cappello', chiave: 'teatro-del-cappello', lampade: 28,
     titolo: { it: ['Il Cappello', 'Parlante'], en: ['The Sorting', 'Hat'] },
     credito: { it: 'Domande e punteggio da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Questions and scoring from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
+    atlante: {
+      invito: { it: 'Scopri le case', en: 'Explore the houses' }, titolo: { it: 'Le case', en: 'The houses' }, tinta: 'viola',
+      sezioni: [{ veste: 'grandi', alfabeto: false, gruppi: [{ voci: Punteggio.CASE.map(c => ({ ...Guida.scheda(c), nota: DOTE[c], chiusi: true, figura: () => Ombre.figura(c) })) }] }],
+    },
     domande: DOMANDE, mescola: () => Punteggio.mescola(DOMANDE), scena: d => Scene.SCENE[d.id],
     aria(date) { const t = somma(date), m = Math.max(1, ...t); return { umori: t.map(v => (v / m) ** 3), folla: .18 + .82 * date.length / 28 }; },
     percentuali: {
-      etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, posto: 46, valori: somma,
+      etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, breve: { it: 'Percentuali', en: 'Percentages' }, posto: 46, valori: somma,
       monta: el => Quote.stendardi(el, Punteggio.CASE.map(c => ({ nome: CASE[c].nome, fondo: TINTE[c][0], testo: c === 'H' ? '#241503' : '#fff' }))),
     },
     figura: { svg, prepara },

@@ -16,21 +16,22 @@
   const pannello = el('div'); pannello.id = 'pannello'; pannello.hidden = true;
   for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-labelledby', 'pannello-titolo']]) pannello.setAttribute(k, v);
   pannello.innerHTML = `<div class="pergamena">
-    <header><h2 id="pannello-titolo" tabindex="-1"></h2><div id="pannello-lingua"></div><button type="button" class="tondino" id="pannello-chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header>
+    <header><button type="button" class="tondino" id="pannello-indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.500M11 5L4 12L11 19"/></svg></button><h2 id="pannello-titolo" tabindex="-1"></h2><div id="pannello-lingua"></div><button type="button" class="tondino" id="pannello-chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header>
     <div id="pannello-linguette" role="tablist" hidden></div><div id="pannello-corpo"></div><footer id="pannello-piede"></footer></div>`;
   document.body.append(pannello);
-  const [titolo, linguette, corpo, piede, chiudiB] = ['titolo', 'linguette', 'corpo', 'piede', 'chiudi'].map(i => document.getElementById('pannello-' + i)), sotto = document.getElementById('teatro');
-  let voce = null, prima = null;
+  const [titolo, linguette, corpo, piede, chiudiB, indietroB] = ['titolo', 'linguette', 'corpo', 'piede', 'chiudi', 'indietro'].map(i => document.getElementById('pannello-' + i)), sotto = document.getElementById('teatro');
+  let voce = null, prima = null, dentro = null;
   const vale = v => typeof v === 'function' ? v() : v;
   function disegna() {
     const c = cartone(vale(voce.tinta)); for (const k in c) pannello.style.setProperty('--' + k, c[k]);
-    titolo.textContent = t(vale(voce.titolo)); const chiudi = t({ it: 'Chiudi', en: 'Close' }); chiudiB.setAttribute('aria-label', chiudi); chiudiB.title = chiudi;
+    titolo.textContent = t(vale(voce.titolo)); const chiudi = t({ it: 'Chiudi', en: 'Close' }); chiudiB.setAttribute('aria-label', chiudi); chiudiB.title = chiudi; const elenco = t({ it: 'Torna all’elenco', en: 'Back to the list' }); indietroB.setAttribute('aria-label', elenco); indietroB.title = elenco;
     pannello.dataset.tipo = voce.tipo || ''; corpo.className = ''; corpo.replaceChildren(); piede.replaceChildren(); linguette.replaceChildren(); voce.disegna(corpo, piede, linguette); linguette.hidden = !linguette.children.length; piede.hidden = !piede.children.length;
     scorribile();
   }
   // Un testo che scorre si deve poter scorrere anche da tastiera.
   function scorribile() { if (corpo.scrollHeight > corpo.clientHeight + 1) corpo.tabIndex = 0; else corpo.removeAttribute('tabindex'); }
-  function nascondi() { if (!voce) return; const v = voce; voce = null; pannello.hidden = true; if (sotto) sotto.inert = false; (prima?.isConnected ? prima : null)?.focus?.({ preventScroll: true }); prima = null; v.chiuso?.(); }
+  function esci() { const f = dentro; dentro = null; pannello.classList.remove('dentro'); f?.(); }
+  function nascondi() { if (!voce) return; const v = voce; voce = dentro = null; pannello.classList.remove('dentro'); pannello.hidden = true; if (sotto) sotto.inert = false; (prima?.isConnected ? prima : null)?.focus?.({ preventScroll: true }); prima = null; v.chiuso?.(); }
   const Pannello = {
     get aperto() { return !!voce; }, ridisegna() { if (!voce) return; disegna(); if (!pannello.contains(document.activeElement)) titolo.focus({ preventScroll: true }); },
     // { titolo, tinta, tipo, disegna(corpo, piede, linguette), chiuso() }: titolo e tinta possono essere funzioni.
@@ -38,7 +39,9 @@
       if (voce) voce.chiuso?.(); else { prima = document.activeElement; if (sotto) sotto.inert = true; if (!history.state?.pannello) try { history.pushState({ pannello: 1 }, ''); } catch { } }
       voce = v; pannello.hidden = false; disegna(); corpo.scrollTop = 0; titolo.focus({ preventScroll: true });
     },
-    chiudi() { nascondi(); if (history.state?.pannello) history.back(); },
+    chiudi() { const passi = history.state?.pannello; nascondi(); if (passi) history.go(-passi); },
+    // Un passo dentro, dall'elenco a una scheda: la freccia in alto e il tasto indietro riportano all'elenco e chiamano ritorno().
+    get dentro() { return !!dentro; }, entra(ritorno) { dentro = ritorno; pannello.classList.add('dentro'); if (history.state?.pannello === 1) try { history.pushState({ pannello: 2 }, ''); } catch { } },
     // Le linguette in alto: voci { nome, tinta }, quella aperta e che cosa fare quando se ne sceglie un'altra.
     linguette(voci, quale, scegli) {
       const vai = k => { scegli(k); Pannello.ridisegna(); corpo.scrollTop = 0; linguette.children[k].focus({ preventScroll: true }); };
@@ -48,10 +51,26 @@
       }));
     },
   };
-  addEventListener('popstate', nascondi); // il tasto indietro chiude il pannello, non la pagina
+  addEventListener('popstate', () => { if (dentro) esci(); else nascondi(); }); // il tasto indietro torna all'elenco o chiude il pannello, non la pagina
+  indietroB.onclick = () => { if (history.state?.pannello === 2) history.back(); else esci(); };
   chiudiB.onclick = Pannello.chiudi; pannello.addEventListener('click', e => { if (e.target === pannello) Pannello.chiudi(); });
   addEventListener('keydown', e => { if (voce && e.key === 'Escape') { e.preventDefault(); Pannello.chiudi(); } });
   Lingua.selettore(document.getElementById('pannello-lingua')); Lingua.alCambio(Pannello.ridisegna);
+
+  // Un capitolo di una spiegazione: titolo, paragrafi ed eventuale elenco. Con spezza le voci «nome: testo» hanno il nome in evidenza.
+  function capitolo(c, scatola = el('section'), spezza) {
+    if (c.titolo && scatola.tagName === 'SECTION') scatola.append(el('h3', '', t(c.titolo))); if (c.testo) scatola.append(...t(c.testo).split('\n\n').map(p => el('p', '', p)));
+    const elenco = voci(c).map(([n, s]) => { const q = spezza && !n ? s.indexOf(': ') : 0; return q > 0 ? [s.slice(0, q), s[q + 2].toUpperCase() + s.slice(q + 3)] : [n, s]; }); if (elenco.length) { const ul = el('ul'); ul.append(...elenco.map(([n, s]) => { const li = el('li'); if (n) li.append(el('strong', '', n)); if (s) li.append(el('span', '', s)); return li; })); scatola.append(ul); } return scatola;
+  }
+  // Una figura nella luce ad anelli: testata delle schede, riquadri grandi. figura: { q: [x, y, largo, alto], pezzi, colori, sole }; si adatta da sola allo spazio che trova.
+  const figurina = ({ q, pezzi }, c) => `<svg viewBox="${q.join(' ')}" aria-hidden="true">${pezzi.map(p => Palco.foglio(p, c)).join('')}</svg>`;
+  function fascia(tinta, figura) {
+    const f = el('span', 'fascia'), c = figura.colori ? figura.colori.map(rgb) : tavola(tinta), [x, y, w, h] = figura.q, [sx, sy] = figura.sole || [x + w / 2, y + h / 2]; f.innerHTML = '<canvas></canvas>' + figurina(figura, c); const cielo = f.firstChild;
+    new ResizeObserver(() => {
+      const W = f.offsetWidth, H = f.offsetHeight, d = Math.min(devicePixelRatio || 1, 2), k = Math.min(W / w, H / h); if (!W || !H) return; cielo.width = W * d; cielo.height = H * d; const g = cielo.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+      Palco.anelli(g, W, H, W / 2 + (sx - x - w / 2) * k, H / 2 + (sy - y - h / 2) * k, .2 * H / Math.hypot(W, H), q => Palco.sfuma(c, q), { n: 9, scala: .6 });
+    }).observe(f); return f;
+  }
 
   // ---- Disegnare la scena fuori dallo schermo ----
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -214,5 +233,5 @@
   }
   const nomeFile = s => 'wizard-quiz-' + s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
 
-  window.Pannello = Pannello; window.Cartolina = { quadretto, dettagliato, manifesto, manifestone, voci, miniatura, condividi, cartone, nomeFile, el };
+  window.Pannello = Pannello; window.Cartolina = { quadretto, dettagliato, manifesto, manifestone, voci, miniatura, condividi, cartone, nomeFile, el, capitolo, fascia, figurina, tavola };
 })();

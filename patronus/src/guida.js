@@ -1,5 +1,5 @@
 // Le spiegazioni dei 142 patronus, in italiano e in inglese. Testi scritti per questo progetto.
-// Guida.di(nomeInglese), con il nome usato nei dati (nomi.js) -> { capitoli }.
+// Guida.di(nomeInglese), con il nome usato nei dati (nomi.js) -> { capitoli }. Per la guida da sfogliare: Guida.scheda(nome), senza la parte uguale per tutti, che è Guida.COMUNE.
 (function (radice) {
   // Ogni voce: [l'animale, in inglese, che cosa dice di te, in inglese].
   const SCHEDE = {
@@ -192,13 +192,11 @@
   const COMUNE = ['Un Patronus è un guardiano fatto di luce. Lo evochi pensando al tuo ricordo più felice, e tiene lontani i Dissennatori, che si nutrono di felicità. Molti maghi e streghe, anche da adulti, ottengono solo un filo di fumo argentato. Chi riesce a dargli una forma completa non può scegliere l’animale. L’animale però può cambiare, se ti cambia un grande amore o un grande dolore.', 'A Patronus is a guardian made of light. You conjure it by thinking of your happiest memory, and it drives off Dementors, which feed on happiness. Many grown witches and wizards manage only a wisp of silver smoke. Those whose Patronus takes a full shape can’t choose the animal. It can change, if a great love or a great loss changes you.'];
 
   const C = (it, en, ti, te) => ({ titolo: { it, en }, testo: { it: ti, en: te } });
-  function di(nome) {
-    const s = SCHEDE[nome], saga = SAGA[nome];
-    return { capitoli: [MAGICHE.has(nome) ? C('La creatura', 'The creature', s[0], s[1]) : C('L’animale', 'The animal', s[0], s[1]), C('Che cosa dice di te', 'What it says about you', s[2], s[3]), ...(saga ? [C('Nella saga', 'In Harry’s world', ...saga)] : []), C('Che cos’è un Patronus', 'What a Patronus is', ...COMUNE)] };
-  }
+  const scheda = (nome, dice = ['Se è il tuo Patronus', 'If it’s your Patronus']) => { const s = SCHEDE[nome], saga = SAGA[nome]; return [MAGICHE.has(nome) ? C('La creatura', 'The creature', s[0], s[1]) : C('L’animale', 'The animal', s[0], s[1]), C(...dice, s[2], s[3]), ...(saga ? [C('Nella saga', 'In Harry’s world', ...saga)] : [])]; };
+  const di = nome => ({ capitoli: [...scheda(nome, ['Che cosa dice di te', 'What it says about you']), C('Che cos’è un Patronus', 'What a Patronus is', ...COMUNE)] });
   // La frase sotto il nome è l'inizio di «Che cosa dice di te», così esito, quadretto e spiegazione dicono la stessa cosa.
   // Di norma basta la prima frase; per questi serve anche la seconda, che ne completa il senso.
   const IN_DUE = new Set(['Borzoi', 'White Mare', 'White Stallion', 'White Swan', 'Pheasant', 'Goshawk', 'Seal', 'Field Mouse', 'Black Mamba', 'Rattlesnake', 'Greyhound']);
   const frase = nome => { const s = SCHEDE[nome], inizio = testo => testo.match(/[^.!?]+[.!?]+/g).slice(0, IN_DUE.has(nome) ? 2 : 1).join('').trim(); return { it: inizio(s[2]), en: inizio(s[3]) }; };
-  const pub = { di, frase }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Guida = pub;
+  const pub = { di, frase, scheda, COMUNE: { it: COMUNE[0], en: COMUNE[1] } }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Guida = pub;
 })(typeof window === 'object' ? window : globalThis);

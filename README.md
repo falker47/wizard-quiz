@@ -46,6 +46,16 @@ Dal pulsante con la casa si torna alla pagina iniziale in qualunque momento, e a
 
 Se nel sistema è attiva la riduzione delle animazioni, i movimenti diventano semplici dissolvenze.
 
+## Prima del test
+
+Nella schermata di apertura di ogni quiz un pulsante apre una guida da sfogliare.
+
+- **Case.** Le quattro case, ognuna con carattere, fondatore, simbolo, sala comune e maghi famosi.
+- **Bacchette.** I 3 nuclei, i 38 legni con la ricerca, le lunghezze e le flessibilità.
+- **Patronus.** I 142 animali divisi in 14 famiglie che si aprono sul posto, con la ricerca nelle due lingue.
+
+Toccando la riga in fondo a ogni pagina si legge com'è nato il progetto.
+
 ## Dopo il risultato
 
 - **Spiegazione.** Il carattere della casa e i suoi maghi famosi, con le altre tre case da sfogliare; legno, nucleo, lunghezza e flessibilità della bacchetta; l'animale del patronus e chi lo evoca nella saga.
@@ -88,14 +98,15 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `<quiz>/src/domande.js` | domande e risposte nelle due lingue |
 | `<quiz>/src/punteggio.js` | regole del risultato |
 | `<quiz>/src/scene.js` | le scene; nel patronus gli attrezzi, con le 38 scene in `scene1.js` … `scene7.js` |
-| `<quiz>/src/guida.js` | le spiegazioni finali |
+| `<quiz>/src/guida.js` | le spiegazioni, per il finale e per la guida da sfogliare |
 | `patronus/src/icone.js` | immagini delle parole del patronus |
 | `bacchetta/src/disegno.js`, `finale.js` | le 38 bacchette e la scena finale |
 | `patronus/src/bestiario.js`, `finale.js` | la figura di ognuno dei 142 patronus e la scena finale |
-| `<quiz>/src/quiz.js` | titolo, apertura, percentuali e rivelazione |
+| `<quiz>/src/quiz.js` | titolo, apertura, guida da sfogliare, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
 | `comune/teatro.js`, `telaio.js`, `stile.css` | svolgimento dei quiz e impaginazione |
 | `comune/profilo.js`, `cartolina.js` | profilo, pannelli e immagini da condividere |
+| `comune/atlante.js`, `progetto.js` | guida da sfogliare e racconto del progetto |
 | `comune/forbici.js`, `icone.js`, `ombre.js`, `sagome.js` | figure ritagliate, icone e animali |
 | `comune/palco.js`, `motore.js`, `tinte.js`, `suono.js` | luce, animazioni, colori, musica ed effetti |
 | `comune/oggetti.js` | figure d'ombra delle risposte, per le carte e per le scene |

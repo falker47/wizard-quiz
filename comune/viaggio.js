@@ -13,11 +13,8 @@
   const finestra = (x, y, w, h) => `M${f1(x - w / 2)} ${f1(y)}v${f1(-h * .62)}q${w / 2} ${f1(-h * .62)} ${w} 0v${f1(h * .62)}z`;
 
   // Pezzi di carta in un svg della pagina, con i toni della tavolozza data. I pezzi vicini con lo stesso moto stanno in un gruppo: lo anima il CSS (.moto-…), k ne sfasa il tempo.
-  let conta = 0;
   function disegna(pezzi, c) {
-    const lontano = misto(c[0], c[3], .45);
-    const foglio = p => { const q = p.luce || hex(misto(c[5], lontano, 1 - (p.v ?? 1))), e = `<path d="${p.d}"${p.flusso ? ' class="flusso"' : ''}${p.t ? ` transform="${p.t}"` : ''}${p.buco ? ' fill-rule="evenodd"' : ''}${p.s ? ` fill="none" stroke="${q}" stroke-width="${p.s}" stroke-linecap="round" stroke-linejoin="round"` : ` fill="${q}"`}${p.f ? ` opacity="${p.f}"` : ''}/>`; if (!p.ritaglio) return e; const id = 'orlo' + ++conta; return `<clipPath id="${id}"><path d="${p.ritaglio.d}"${p.ritaglio.t ? ` transform="${p.ritaglio.t}"` : ''}/></clipPath><g clip-path="url(#${id})">${e}</g>`; };
-    let fuori = '', moto, k; for (const p of pezzi) { if (p.moto !== moto || p.k !== k) { if (moto) fuori += '</g>'; moto = p.moto; k = p.k; if (moto) fuori += `<g class="moto-${moto}"${k ? ` style="--k:${k}"` : ''}>`; } fuori += foglio(p); }
+    let fuori = '', moto, k; for (const p of pezzi) { if (p.moto !== moto || p.k !== k) { if (moto) fuori += '</g>'; moto = p.moto; k = p.k; if (moto) fuori += `<g class="moto-${moto}"${k ? ` style="--k:${k}"` : ''}>`; } fuori += Palco.foglio(p, c); }
     return moto ? fuori + '</g>' : fuori;
   }
 

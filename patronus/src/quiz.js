@@ -19,6 +19,12 @@
     };
   }
 
+  // La guida da sfogliare: ogni animale con la sua figura d'argento. Solo qui, e solo per chi la apre, si vedono gli animali prima della fine.
+  const NOTTE = ['#0b1233', '#24478f', '#3d69b8', '#172a63', '#7a6fc0', '#f1f9ff'], BORDO = 26;
+  const figura = n => () => { const p = Bestiario.patronus(n), { largo, alto } = p.misura; return { q: [500 - largo / 2 - BORDO, 700 - alto - BORDO, largo + 2 * BORDO, alto + 2 * BORDO], colori: NOTTE, pezzi: p.forma({ x: 500, y: 700, alone: 0 }).filter(q => q.f !== 0) }; };
+  const vortice = () => ({ q: [-150, -135, 300, 270], colori: NOTTE, pezzi: [...[0, 1, 2].map(i => ({ d: 'M' + F.ricciolo(0, 0, 128, 1, i * 2.094, 70).slice(1), s: 9 - i * 2, luce: '#7fb2e6' })), { d: F.tondo(0, 0, 52), luce: '#a9d4f7' }, { d: F.tondo(0, 0, 38), luce: '#e4f3ff' }, { d: F.stella(0, 0, 46), luce: '#ffffff' }] });
+  const animale = (n, gruppo) => ({ id: n, nome: PATRONUS[n].nome, nota: gruppo.nome, tinta: 'patrono', capitoli: Guida.scheda(n), figura: figura(n) });
+
   window.Quiz = {
     id: 'patronus', chiave: 'wizard-quiz-patronus', lampade: 27,
     titolo: { it: ['Il tuo', 'Patronus'], en: ['Your', 'Patronus'] },
@@ -29,13 +35,20 @@
       { id: 'completa', nome: { it: 'Esteso', en: 'Extended' }, nota: { it: '27–38 domande', en: '27–38 questions' }, lampade: 27 },
       { id: 'completissima', nome: { it: 'Completo', en: 'Complete' }, nota: { it: '38 domande', en: '38 questions' }, lampade: 38 },
     ],
+    atlante: {
+      invito: { it: 'Scopri i Patronus', en: 'Explore Patronuses' }, titolo: { it: 'I Patronus', en: 'Patronuses' }, tinta: 'viola',
+      sezioni: [{
+        tinta: 'patrono', veste: 'famiglie', cerca: { it: 'Cerca tra 142 animali', en: 'Search 142 animals' }, prologo: { id: 'che', nome: { it: 'Che cos’è un Patronus', en: 'What a Patronus is' }, tinta: 'patrono', capitoli: [{ testo: Guida.COMUNE }], figura: vortice },
+        gruppi: Nomi.GRUPPI.map(g => ({ ...g, figura: figura(g.figura), voci: g.nomi.map(n => animale(n, g)) })),
+      }],
+    },
     domande: DOMANDE, mescola: versione => Punteggio.inizio(versione), prosegui: (date, versione) => Punteggio.prosegui(date, versione), taglia: Punteggio.taglia, scena: Scene.scena,
     // Al tocco la scena reagisce solo dopo la scelta: resta in vista un attimo in più.
     indugio: 1200,
     aria: date => ({ umori: [0, 0, 3, 1], folla: .2 + .8 * Math.min(1, date.length / 27) }),
     // Sempre notte: la luce della scelta si vede, ma i lumi d'argento restano i più chiari.
     prima: 'notte', atmosfera: ([fondo, luce, centro, medio, contrasto, scuro], nero) => [misto(fondo, nero, .7), misto(misto(luce, fondo, .6), nero, .3), misto(misto(centro, fondo, .45), nero, .12), misto(misto(medio, fondo, .5), nero, .5), contrasto, scuro],
-    percentuali: { etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, posto: 64, valori: classifica, monta: el => Quote.strisce(el, 3) },
+    percentuali: { etichetta: { it: 'Mostra le percentuali', en: 'Show percentages' }, breve: { it: 'Percentuali', en: 'Percentages' }, posto: 64, valori: classifica, monta: el => Quote.strisce(el, 3) },
     figura: { svg, prepara },
     esito(date, versione) {
       const n = Punteggio.esito(date, versione), p = PATRONUS[n], q = Punteggio.quote([], versione).find(([x]) => x === n)[1];

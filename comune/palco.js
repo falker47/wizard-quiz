@@ -21,6 +21,12 @@
     g.globalAlpha = sabbia; g.fillStyle = g.createPattern(grana, 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   }
 
+  // Un pezzo di carta fermo, scritto come tracciato: per i disegni che stanno nella pagina e non sul palco (pagina iniziale, guide, testate dei pannelli). c è la tavolozza.
+  function foglio(p, c) {
+    const q = p.luce || hex(misto(c[5], misto(c[0], c[3], .45), 1 - (p.v ?? 1))), e = `<path d="${p.d}"${p.flusso ? ' class="flusso"' : ''}${p.t ? ` transform="${p.t}"` : ''}${p.buco ? ' fill-rule="evenodd"' : ''}${p.s ? ` fill="none" stroke="${q}" stroke-width="${p.s}" stroke-linecap="round" stroke-linejoin="round"` : ` fill="${q}"`}${p.f === undefined ? '' : ` opacity="${p.f}"`}/>`; if (!p.ritaglio) return e;
+    const id = 'taglio' + ++conta; return `<clipPath id="${id}"><path d="${p.ritaglio.d}"${p.ritaglio.t ? ` transform="${p.ritaglio.t}"` : ''}/></clipPath><g clip-path="url(#${id})">${e}</g>`;
+  }
+
   function Palco({ cielo, svg, aria }) {
     const g = cielo.getContext('2d'), v = aria && aria.getContext('2d'), mira = { x: 0, y: 0, tx: 0, ty: 0 };
     const io = { colori: null, accesa: -1, buio: 0, umori: [0, 0, 0, 0], folla: .2, regione: { x: 0, y: 0, w: 1, h: 1 } };
@@ -115,5 +121,5 @@
     };
     return io;
   }
-  window.Palco = { Palco, anelli, sfuma };
+  window.Palco = { Palco, anelli, sfuma, foglio };
 })();

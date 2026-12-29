@@ -94,5 +94,5 @@
         { d: 'M150 872V826H330V872ZM140 830L118 772H300L330 830Z' }, { d: 'M160 834H320V846H160Z', luce: c[3] }, { d: 'M132 780H294L312 822H148Z', luce: c[3], f: .8 }, { d: rett(690, 842, 176, 30) + rett(704, 812, 150, 28) + rett(696, 784, 160, 26) }, { d: rett(768, 850, 20, 13) + rett(768, 819, 20, 13) + rett(766, 790, 20, 13), luce: c[2], f: .8 },
         ...attore(496, 880, 1.94, { capo: 'cappello', testa: -16, testone: 1.06, mano: mani[1], altra: mani[0], tagli: c[1], occhio: { guarda: [600, 560] } }), piano(872)] }] };
   }
-  window.Finale = { scena, ramo, foglie, FOGLIE, RAMI, CREATURE };
+  window.Finale = { scena, ramo, foglie, FOGLIE, RAMI, CREATURE, POSTO };
 })();

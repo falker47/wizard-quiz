@@ -28,3 +28,22 @@ test('guida del patronus: tutti i 142, ognuno con il suo testo', () => {
   // La frase dell'esito e del quadretto è l'inizio della spiegazione: chi apre i dettagli ritrova le stesse parole.
   for (const [n, x] of c) { const f = Guida.frase(n); testo(f, 165, n + ' frase'); for (const l of LINGUE) assert.ok(x[1].testo[l].startsWith(f[l]), `${n} ${l}: ${f[l]}`); } diversi(nomi.map(n => [n, Guida.frase(n)]), 'frasi');
 });
+
+// Le guide da sfogliare prima del test riusano gli stessi testi: qui si controlla che ci sia ogni voce, una volta sola.
+test('da sfogliare: quattro case, e le bacchette divise per parte', () => {
+  const { CASE } = src('cappello', 'domande'), { LEGNI, NUCLEI, FLESSIBILITA } = src('bacchetta', 'domande'), T = src('bacchetta', 'tabelle'), { parti, di } = src('bacchetta', 'guida'), numero = s => s.split(' ').reduce((n, p) => n + ({ '¼': .25, '½': .5, '¾': .75 }[p] ?? +p), 0);
+  for (const c of Object.keys(CASE)) assert.deepEqual(src('cappello', 'guida').scheda(c).capitoli, src('cappello', 'guida').di(c).capitoli);
+  const uguali = (voci, chiavi, dove) => { assert.deepEqual(voci.map(v => v.id).sort(), Object.keys(chiavi).sort(), dove); for (const v of voci) { testo(v.nome, 60, v.id); testo(v.nota, 60, v.id); for (const c of v.capitoli) { testo(c.testo, 420, v.id); if (c.titolo) testo(c.titolo, 60, v.id); } } diversi(voci.map(v => [v.id, v.capitoli[0].testo]), dove); };
+  uguali(parti.legni, LEGNI, 'legni'); uguali(parti.nuclei, NUCLEI, 'nuclei'); uguali(parti.flessibilita.flat(), FLESSIBILITA, 'flessibilità');
+  // Ogni lunghezza cade in una sola fascia, e il nome della fascia dice proprio la più corta e la più lunga.
+  const lunghezze = [...new Set(T.length.table.flat(3))].sort((a, b) => numero(a) - numero(b)), fasce = parti.lunghezze.map(() => []);
+  for (const l of lunghezze) { const c = di({ legno: 'Holly', nucleo: 'Phoenix feather', lunghezza: l, flessibilita: 'Supple' }).capitoli[3].testo.it, i = parti.lunghezze.map((v, k) => c.includes(v.capitoli[0].testo.it) ? k : -1).filter(k => k >= 0); assert.equal(i.length, 1, l); fasce[i[0]].push(l); }
+  parti.lunghezze.forEach((v, i) => assert.deepEqual(v.nome.it.match(/\d+(?:\s[¼½¾])?/g).map(s => s.replace(/\s/, ' ')), [fasce[i][0], fasce[i].at(-1)], v.nome.it));
+});
+
+test('da sfogliare: i 142 patronus divisi in famiglie, ognuno in una sola', () => {
+  const { PATRONUS, GRUPPI } = src('patronus', 'nomi'), Guida = src('patronus', 'guida'), nomi = GRUPPI.flatMap(g => g.nomi);
+  assert.equal(nomi.length, 142); assert.deepEqual([...nomi].sort(), Object.keys(PATRONUS).sort()); testo(Guida.COMUNE, 420, 'che cos’è');
+  for (const g of GRUPPI) { testo(g.nome, 24, g.id); assert.ok(g.nomi.includes(g.figura), g.id); assert.ok(g.nomi.length >= 3 && g.nomi.length <= 20, g.id); }
+  for (const n of nomi) { const s = Guida.scheda(n), d = Guida.di(n).capitoli; assert.ok(s.length >= 2); assert.deepEqual(s[0], d[0]); assert.deepEqual(s[1].testo, d[1].testo); assert.ok(s.every(c => c.testo.it !== Guida.COMUNE.it), n); }
+});

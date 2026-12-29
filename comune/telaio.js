@@ -37,8 +37,11 @@ document.getElementById('teatro').innerHTML = `
       <button type="button" class="biglietto" id="alza"></button>
       <button type="button" class="filo" id="dacapo" hidden></button>
       <div id="versioni" role="radiogroup" hidden></div>
-      <button type="button" id="mostra" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="foglio" d="M2 3L12 1.500L22.500 2.500L22 12.500L23 21.500L11 22.500L1.500 21.500L2.500 12Z"/><path class="segno" d="M6.500 12.500L10.500 16.500L17.500 7.500"/></svg><span></span></button>
-      <p id="credito"></p>
+      <div id="contorno">
+      <button type="button" id="esplora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500Q8 3.500 2.500 4.500V18.500Q8 17.500 12 20.500Q16 17.500 21.500 18.500V4.500Q16 3.500 12 6.500ZM12 6.500V20.500"/></svg><span></span></button>
+      <button type="button" id="mostra" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="foglio" d="M2 3L12 1.500L22.500 2.500L22 12.500L23 21.500L11 22.500L1.500 21.500L2.500 12Z"/><path class="segno" d="M6.500 12.500L10.500 16.500L17.500 7.500"/></svg><span class="piena"></span><span class="breve"></span></button>
+      </div>
+      <button type="button" id="credito"></button>
       <footer id="firma"><a href="https://falker47.github.io/" target="_blank" rel="noopener">© <span id="anno"></span> Maurizio Falconi - falker47</a></footer>
     </div>
   </section>
