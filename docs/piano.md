@@ -16,6 +16,7 @@ Aggiornato il 29/12/2026.
 - Scene meno curate rifatte (28/12/2026): statura, compleanno e incrocio nella bacchetta; sinistra o destra, come vorresti che ti guardassero, il compagno che ha barato, quando non ci sarai più e il troll nello studio nel cappello. Le risposte sono cose vere dentro la scena, non icone in cerchi. Maurizio ha confrontato prima e dopo e ha promosso tutto tranne il troll del ponte, che resta quello alto con la clava alzata.
 
 - Dopo la sesta prova (29/12/2026): candela spenta e accesa per «Sonno» e «Veglia», compleanno con un bambino in corona, icona della scheda con cappello e scintilla, pagina iniziale ripensata come un viaggio con il profilo in alto, cielo sfumato con il colore della casa ottenuta, bacchetta e patronus ottenuti dentro la scena, finali dei tre quiz all'altezza del resto.
+- Dopo la settima prova (29/12/2026): nel patronus una scena su misura per ognuna delle 38 domande, come un viaggio per i sensi; i tre test si chiamano Originale, Esteso e Completo; sottotitoli della pagina iniziale uniformi e su una riga sola.
 
 ## Decisioni
 
@@ -37,7 +38,7 @@ Aggiornato il 29/12/2026.
 | Patronus, gruppi 6 e 7 | si chiedono tutte le loro domande (6 e 5) con la stessa regola dei primi cinque gruppi, così escono tutti i 142 patronus |
 | Bacchetta, percentuali | nessuna percentuale durante il quiz. A fine quiz la rarità della bacchetta ottenuta, dentro la modalità facoltativa |
 | Cappello, percentuali | quattro stendardi con la quota di punti di ogni casa, aggiornati a ogni risposta |
-| Patronus, versioni | breve (la domanda più adatta di ogni gruppo, 5, o 7 per i percorsi rari), completa (27, fino a 38: quella di WizardMore), completissima (sempre 38). La regola è la stessa: nella completissima gli ultimi due gruppi pesano solo se il percorso è raro |
+| Patronus, tre test | Originale (la domanda più adatta di ogni gruppo, 5, o 7 per i percorsi rari), Esteso (27, fino a 38: quello di WizardMore), Completo (sempre 38). Nel codice gli id restano `breve`, `completa` e `completissima`, perché stanno nei percorsi salvati. La regola è la stessa: nel Completo gli ultimi due gruppi pesano solo se il percorso è raro |
 | Patronus, domande | senza testo in vista: restano solo le parole da scegliere. Il titolo c'è per i lettori di schermo |
 | Profilo e quadretti | solo nel browser, senza invii. Il quadretto è un PNG 1080×1350 creato sul dispositivo; la versione con i dettagli aggiunge la spiegazione e si allunga quanto serve (il profilo con più risultati va su due colonne che finiscono alla stessa altezza) |
 | Patronus, percentuali | i primi 3, in strisce. La misura è la probabilità esatta di ogni patronus date le risposte già scelte, non le due della pagina estesa: lì a pari merito più patronus arrivano al 100%, qui la somma fa 100 e alla fine resta in testa quello assegnato |
@@ -49,7 +50,7 @@ Aggiornato il 29/12/2026.
 
 **Cappello.** Giocabile. 64 percorsi su 64 danno la stessa casa di WizardMore.
 
-**Bacchetta e patronus.** Giocabili, con la stessa regia del cappello. Stessi esiti di WizardMore su 200 percorsi della bacchetta e 38 prove del patronus. Ognuno dei 142 patronus ha la sua figura, e si vede solo alla fine: nelle domande c'è una spirale di luce che cresce di gruppo in gruppo.
+**Bacchetta e patronus.** Giocabili, con la stessa regia del cappello. Stessi esiti di WizardMore su 200 percorsi della bacchetta e 38 prove del patronus. Ognuno dei 142 patronus ha la sua figura, e si vede solo alla fine: nelle domande c'è una luce senza forma che cresce di gruppo in gruppo. Dal 29/12/2026 ogni domanda ha la sua scena, che cambia con la parola indicata: prima c'erano sette fondali, uno per gruppo.
 
 **Spiegazioni, quadretto e profilo.** Fatti il 28/12/2026. I fatti sugli animali, sui legni e sulla saga sono scritti a memoria: non sono stati confrontati con una fonte.
 

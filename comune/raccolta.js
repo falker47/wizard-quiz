@@ -2,10 +2,11 @@
 // Bottoni e scritte li dispone il CSS; i disegni (viaggio.js) si adattano a loro.
 (function () {
   const { rgb, hex, misto, contrasto, caso, ciclo } = Motore, { t } = Lingua, $ = i => document.getElementById(i);
+  // Sotto ogni titolo una riga sola, con lo stesso corpo nelle tre finestre: quello che sta nello span si vede solo su schermo largo.
   const QUIZ = [
     { id: 'cappello', chiave: 'teatro-del-cappello', sotto: { it: 'Cappello Parlante, 28 domande', en: 'Sorting Hat, 28 questions' } },
-    { id: 'bacchetta', chiave: 'wizard-quiz-bacchetta', sotto: { it: '7 domande, 38 legni', en: '7 questions, 38 woods' } },
-    { id: 'patronus', chiave: 'wizard-quiz-patronus', sotto: { it: 'Da 5 a 38 parole, 142 forme', en: '5 to 38 words, 142 shapes' } },
+    { id: 'bacchetta', chiave: 'wizard-quiz-bacchetta', sotto: { it: 'Bottega<span> delle bacchette</span>, 7 domande', en: 'Wand shop, 7 questions' } },
+    { id: 'patronus', chiave: 'wizard-quiz-patronus', sotto: { it: '5–38 domande, 142 Patronus', en: '5–38 questions<span>, 142 Patronuses</span>' } },
   ];
   // Un quiz lasciato a metà si riprende dalla sua pagina: qui lo si ricorda soltanto.
   const aMeta = q => { try { const s = JSON.parse(localStorage.getItem(q.chiave)); return s?.n > 0 && s.n < s.ordine.length ? s.n + 1 : 0; } catch { return 0; } };
@@ -49,7 +50,7 @@
     $('tappe').setAttribute('aria-label', t({ it: 'Scegli un quiz', en: 'Choose a quiz' }));
     // Su schermo stretto le parole nello span si tolgono, così resta una riga sola.
     $('credito').innerHTML = t({ it: 'Domande <span>e punteggi dai quiz </span>di WizardMore. Progetto amatoriale, non ufficiale.', en: 'Questions <span>and scoring </span>from WizardMore<span> quizzes</span>. An unofficial fan project.' });
-    tappe.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q), r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('strong').textContent = t(p.tuo); a.querySelector('small').textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }) : r ? t(r.nome).replace(/-/g, '-\u2060') : t(q.sotto); a.classList.toggle('fatta', !!r && !n); });
+    tappe.forEach((a, i) => { const q = QUIZ[i], n = aMeta(q), r = Profilo.risultato(q.id), p = Profilo.QUIZ.find(x => x.id === q.id); a.querySelector('strong').textContent = t(p.tuo); const s = a.querySelector('small'); if (n || r) s.textContent = n ? t({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }) : t(r.nome).replace(/-/g, '-\u2060'); else s.innerHTML = t(q.sotto); a.classList.toggle('fatta', !!r && !n); });
     const fatti = Profilo.fatti(), b = $('profilo'); b.querySelector('span').textContent = t({ it: 'Profilo', en: 'Profile' }); b.setAttribute('aria-label', t({ it: `Il tuo profilo, ${fatti} di 3`, en: `Your profile, ${fatti} of 3` })); b.querySelectorAll('i').forEach((e, i) => e.classList.toggle('acceso', !!Profilo.risultato(QUIZ[i].id)));
     monta();
   }

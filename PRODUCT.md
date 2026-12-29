@@ -26,7 +26,7 @@ A parità di risposte dà lo stesso esito di WizardMore, ma ogni risposta cambia
 
 - Cappello: 28 domande e 124 risposte, con i pesi in `cappello/data/weights.json`. Somma dei punti, vince il totale più alto. Pareggi: G, H, R, S.
 - Bacchetta: 7 domande e quattro tabelle fisse, in `bacchetta/data/tabelle.json`.
-- Patronus: 142 esiti, in `patronus/data/percorsi.json`, e tre versioni a scelta: breve (5 domande, 7 per i percorsi rari), completa (27, fino a 38), completissima (sempre 38).
+- Patronus: 142 esiti, in `patronus/data/percorsi.json`, e tre test a scelta: originale (5 domande, 7 per i percorsi rari), esteso (27, fino a 38), completo (sempre 38).
 - Alla fine: spiegazione del risultato, quadretto da condividere e profilo locale con i tre risultati, anche questo condivisibile.
 - Uscita verso la pagina iniziale sempre disponibile durante il quiz.
 - Una domanda alla volta, a schermo intero. Ordine delle domande mescolato dove lo mescola WizardMore.

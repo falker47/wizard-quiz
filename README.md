@@ -6,7 +6,7 @@ Una raccolta di quiz sul mondo magico, disegnati come un teatro d'ombre di carta
 |---|---|---|
 | **Cappello** (`cappello/`) | la casa | 28 |
 | **Bacchetta** (`bacchetta/`) | legno, nucleo, lunghezza e flessibilità | 7 |
-| **Patronus** (`patronus/`) | uno di 142 patronus | breve 5, completa 27 o completissima 38 |
+| **Patronus** (`patronus/`) | uno di 142 patronus | originale 5, esteso 27 o completo 38 |
 
 Si gioca qui, in italiano e in inglese: **<https://falker47.github.io/wizard-quiz/>**. È un progetto amatoriale e gratuito, senza pubblicità né raccolta di dati. Il piano di lavoro è in `docs/piano.md`.
 
@@ -58,7 +58,7 @@ Risposte, preferenze e profilo restano solo nel browser (`localStorage`). Le imm
 
 - **Cappello.** Ogni risposta aggiunge punti fissi a una o più case e vince il totale più alto. A pari merito vale l'ordine Grifondoro, Tassofrasso, Corvonero, Serpeverde. Di casuale c'è solo l'ordine delle domande, che non cambia il risultato.
 - **Bacchetta.** Nessun punteggio: quattro tabelle fisse danno legno, nucleo, lunghezza e flessibilità.
-- **Patronus.** Le domande sono divise in gruppi e in ogni gruppo vince il tipo di risposta più scelto. I tipi vincenti, in fila, portano al patronus. Quando il percorso ne ha più di uno, si sceglie a caso. La versione breve fa una domanda per gruppo; la completa è quella di WizardMore e aggiunge gli ultimi due gruppi solo per i patronus rari; la completissima li chiede sempre.
+- **Patronus.** Le domande sono divise in gruppi e in ogni gruppo vince il tipo di risposta più scelto. I tipi vincenti, in fila, portano al patronus. Quando il percorso ne ha più di uno, si sceglie a caso. Il test originale fa una domanda per gruppo; l'esteso è quello di WizardMore e aggiunge gli ultimi due gruppi solo per i patronus rari; il completo li chiede sempre.
 
 Le analisi complete sono in `docs/analisi-cappello.md`, `docs/analisi-bacchetta.md` e `docs/analisi-patronus.md`.
 
@@ -87,11 +87,11 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `index.html`, `comune/raccolta.js`, `viaggio.js` | pagina iniziale della raccolta e la sua scena |
 | `<quiz>/src/domande.js` | domande e risposte nelle due lingue |
 | `<quiz>/src/punteggio.js` | regole del risultato |
-| `<quiz>/src/scene.js` | le scene |
+| `<quiz>/src/scene.js` | le scene; nel patronus gli attrezzi, con le 38 scene in `scene1.js` … `scene7.js` |
 | `<quiz>/src/guida.js` | le spiegazioni finali |
 | `patronus/src/icone.js` | immagini delle parole del patronus |
 | `bacchetta/src/disegno.js`, `finale.js` | le 38 bacchette e la scena finale |
-| `patronus/src/bestiario.js` | la figura di ognuno dei 142 patronus |
+| `patronus/src/bestiario.js`, `finale.js` | la figura di ognuno dei 142 patronus e la scena finale |
 | `<quiz>/src/quiz.js` | titolo, apertura, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
 | `comune/teatro.js`, `telaio.js`, `stile.css` | svolgimento dei quiz e impaginazione |

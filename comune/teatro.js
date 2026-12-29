@@ -91,13 +91,11 @@
   const freccia = v => { $('indietro').hidden = !v; $('raccolta').hidden = false; };
   // Domande vicine possono condividere la scena: allora i cartoni restano fermi e cambiano solo le finestre.
   const cambiaScena = () => { const d = perId[stato.ordine[stato.n]]; return !d || Q.scena(d) !== montata; };
-  // Stesso sfondo ma scena diversa: resta il luogo e cambia solo l'ospite.
-  const stessoLuogo = () => { const d = perId[stato.ordine[stato.n]], s = d && Q.scena(d); return !!s && !!montata && s.sfondo !== undefined && s.sfondo === montata.sfondo; };
-  const escono = () => !cambiaScena() ? null : stessoLuogo() ? palco.passa(false) : palco.esce();
+  const escono = () => cambiaScena() ? palco.esce() : null;
 
   async function presenta() {
-    const nuova = cambiaScena(), tieni = stessoLuogo(); fase = 'gioco'; corrente = perId[stato.ordine[stato.n]]; specie = -1; const d = corrente, s = Q.scena(d); freccia(stato.n > 0);
-    riempi(d.testo, vociDi(d), d.veste, d.muta); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s, tieni); montata = s; } else palco.accendi(-1); palco.luce({ colori: clima(s), sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = !nuova ? null : tieni ? palco.passa(true) : palco.entra(); domanda.focus({ preventScroll: true }); await su;
+    const nuova = cambiaScena(); fase = 'gioco'; corrente = perId[stato.ordine[stato.n]]; specie = -1; const d = corrente, s = Q.scena(d); freccia(stato.n > 0);
+    riempi(d.testo, vociDi(d), d.veste, d.muta); disponi(420); veline(); lampade(); if (nuova) { palco.monta(s); montata = s; } else palco.accendi(-1); palco.luce({ colori: clima(s), sole: s.sole }, 900); Suono.fogli(); alza(); occupato = false; const su = nuova ? palco.entra() : null; domanda.focus({ preventScroll: true }); await su;
   }
   // Una domanda può chiedere prima la specie e poi quale: l'animale del Cappello.
   async function scegliSpecie(i) {
@@ -106,9 +104,9 @@
   }
   const segna = k => [...risposte.children].forEach((b, j) => { b.disabled = true; b.classList.add(j === k ? 'scelta' : 'spenta'); });
   async function scegli(i, tessera = i) {
-    if (occupato) return; const d = corrente, r = d.risposte[i], c = T[r.c]; if (specie < 0) palco.accendi(i); else if (montata !== Q.scena(d)) palco.accendi(tessera); occupato = true; segna(tessera);
+    if (occupato) return; const d = corrente, r = d.risposte[i], c = T[r.c], vista = palco.accesa === tessera; if (specie < 0) palco.accendi(i); else if (montata !== Q.scena(d)) palco.accendi(tessera); occupato = true; segna(tessera);
     stato.scelte[d.id] = i; stato.n++; if (stato.n === stato.ordine.length) stato.ordine.push(...(Q.prosegui?.(date(), stato.versione) || [])); salva(); umori(); lampade(); Suono.scelta(tessera, .2126 * c[0][0] + .7152 * c[0][1] + .0722 * c[0][2]);
-    base = atmosfera(r.c); accendiTitoli(c); palco.luce({ colori: base, sole: Q.scena(d).luci?.[i] }, 1250); await aspetta(cambiaScena() && !stessoLuogo() ? 720 : 420);
+    base = atmosfera(r.c); accendiTitoli(c); palco.luce({ colori: base, sole: Q.scena(d).luci?.[i] }, 1250); await aspetta(!cambiaScena() ? 420 : vista ? 720 : Q.indugio || 720);
     await Promise.all([abbassa(), escono()]); if (stato.n < stato.ordine.length) presenta(); else finale();
   }
   async function indietro() {

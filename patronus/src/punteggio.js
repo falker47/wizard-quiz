@@ -1,5 +1,5 @@
 // Il patronus: in ogni gruppo vince la categoria più scelta; le vincenti in fila portano a un patronus. Nessuna grafica qui dentro.
-// Tre versioni: 'breve' fa una domanda a caso per gruppo; 'completa' le fa tutte, e gli ultimi due gruppi solo a chi serve; 'completissima' fa sempre tutte e 38.
+// Tre versioni, a schermo «Originale», «Esteso» e «Completo»: 'breve' fa una domanda a caso per gruppo; 'completa' le fa tutte, e gli ultimi due gruppi solo a chi serve; 'completissima' fa sempre tutte e 38.
 (function (radice) {
   const nodo = typeof module === 'object' && module.exports, P = nodo ? require('./percorsi.js') : radice.Percorsi, { DOMANDE } = nodo ? require('./domande.js') : radice.Dati;
   const FOGLIE = Object.fromEntries(P.percorsi), GRUPPI = P.gruppi.map((_, g) => DOMANDE.filter(d => d.gruppo === g)), BASE = 5;

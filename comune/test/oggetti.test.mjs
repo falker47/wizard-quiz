@@ -20,3 +20,13 @@ test('ogni scena di cappello e bacchetta ha una luce sua, con tracciati validi',
     for (const [id, s] of Object.entries(SCENE)) for (const q of [s, ...(s.specie || [])]) { assert.ok(TINTE[q.tinta], `${id}: manca la tinta`); for (const p of q.p().flatMap(z => z.p)) assert.doesNotMatch(p.d + (p.t || ''), /NaN|undefined|Infinity/, id); }
   }
 });
+
+test('ogni domanda del patronus ha la sua scena, e ogni parola la cambia', () => {
+  globalThis.Percorsi = req('../../patronus/src/percorsi.js'); const { DOMANDE } = req('../../patronus/src/domande.js'); for (const f of ['scene', 1, 2, 3, 4, 5, 6, 7]) req(`../../patronus/src/${f > 0 ? 'scene' + f : f}.js`);
+  assert.deepEqual(Object.keys(Scene.SCENE).sort(), DOMANDE.map(d => d.id).sort());
+  for (const d of DOMANDE) {
+    const s = Scene.scena(d), n = d.risposte.length, pezzi = s.p().flatMap(z => z.p); assert.equal(Scene.scena(d), s, d.id); assert.equal(s.luci.length, n, d.id); assert.ok(pezzi.length > 5, d.id);
+    for (const p of pezzi) { assert.doesNotMatch(p.d + (p.t || '') + (p.ritaglio?.d || '') + (p.moto ? [0, .7, 9].map(p.moto) : ''), /NaN|undefined|Infinity|null/, d.id); assert.ok(p.voce === undefined || p.voce >= 0 && p.voce < n, d.id); assert.ok(!p.quando || p.quando.every(v => v >= -1 && v < n), d.id); }
+    for (let i = 0; i < n; i++) assert.ok(pezzi.some(p => p.voce === i || p.quando?.includes(i)), `${d.id}: la risposta ${i} non cambia niente`);
+  }
+});

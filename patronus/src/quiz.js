@@ -23,13 +23,15 @@
     id: 'patronus', chiave: 'wizard-quiz-patronus', lampade: 27,
     titolo: { it: ['Il tuo', 'Patronus'], en: ['Your', 'Patronus'] },
     credito: { it: 'Parole e percorsi da un quiz di WizardMore, sagome degli animali da PhyloPic. Progetto amatoriale, non ufficiale.', en: 'Words and paths from a WizardMore quiz, animal shapes from PhyloPic. An unofficial fan project.' },
-    // La completissima fa anche le undici domande che di solito toccano a pochi: la regola è la stessa, quindi l'esito non cambia.
+    // Gli id restano quelli di sempre, perché stanno nei percorsi già salvati. Il test completo fa anche le undici domande che di solito toccano a pochi: la regola è la stessa, quindi l'esito non cambia.
     versioni: [
-      { id: 'breve', nome: { it: 'Breve', en: 'Short' }, nota: { it: 'Da 5 a 7 parole', en: '5 to 7 words' }, lampade: 5 },
-      { id: 'completa', nome: { it: 'Completa', en: 'Full' }, nota: { it: 'Da 27 a 38 parole', en: '27 to 38 words' }, lampade: 27 },
-      { id: 'completissima', nome: { it: 'Completissima', en: 'Every word' }, nota: { it: 'Tutte e 38', en: 'All 38' }, lampade: 38 },
+      { id: 'breve', nome: { it: 'Originale', en: 'Original' }, nota: { it: '5–7 domande', en: '5–7 questions' }, lampade: 5 },
+      { id: 'completa', nome: { it: 'Esteso', en: 'Extended' }, nota: { it: '27–38 domande', en: '27–38 questions' }, lampade: 27 },
+      { id: 'completissima', nome: { it: 'Completo', en: 'Complete' }, nota: { it: '38 domande', en: '38 questions' }, lampade: 38 },
     ],
     domande: DOMANDE, mescola: versione => Punteggio.inizio(versione), prosegui: (date, versione) => Punteggio.prosegui(date, versione), taglia: Punteggio.taglia, scena: Scene.scena,
+    // Al tocco la scena reagisce solo dopo la scelta: resta in vista un attimo in più.
+    indugio: 1200,
     aria: date => ({ umori: [0, 0, 3, 1], folla: .2 + .8 * Math.min(1, date.length / 27) }),
     // Sempre notte: la luce della scelta si vede, ma i lumi d'argento restano i più chiari.
     prima: 'notte', atmosfera: ([fondo, luce, centro, medio, contrasto, scuro], nero) => [misto(fondo, nero, .7), misto(misto(luce, fondo, .6), nero, .3), misto(misto(centro, fondo, .45), nero, .12), misto(misto(medio, fondo, .5), nero, .5), contrasto, scuro],
@@ -38,7 +40,7 @@
     esito(date, versione) {
       const n = Punteggio.esito(date, versione), p = PATRONUS[n], q = Punteggio.quote([], versione).find(([x]) => x === n)[1];
       return {
-        id: n, nome: p.nome, frase: Guida.frase(n), scena: Scene.rivela(n), guida: Guida.di(n), invito: { it: 'Tutto sul tuo Patronus', en: 'Read about your Patronus' }, tinta: 'patrono', terreno: Scene.TERRENO, suono: 'patronus',
+        id: n, nome: p.nome, frase: Guida.frase(n), scena: Finale.rivela(n), guida: Guida.di(n), invito: { it: 'Tutto sul tuo Patronus', en: 'Read about your Patronus' }, tinta: 'patrono', terreno: Finale.TERRENO, suono: 'patronus',
         nota: q < .001 ? { it: 'Rispondendo a caso, questo Patronus esce meno di una volta su mille.', en: 'With random answers, this Patronus comes up less than once in a thousand tries.' }
           : { it: `Rispondendo a caso, questo Patronus esce ${Quote.nel(Quote.cifra(q, 'it'))} dei casi.`, en: `With random answers, this Patronus comes up ${Quote.cifra(q, 'en')} of the time.` },
         battute: [
