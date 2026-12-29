@@ -11,6 +11,8 @@
     esce: t => 1 - Math.pow(1 - t, 4), entra: t => t * t * t, lin: t => t,
     va: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   };
+  // La parte di t fra a e b, da 0 a 1: è il mattone delle scene che si muovono nel tempo.
+  const tra = (t, a, b, curva = E.va) => curva(t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a));
   const ridotto = matchMedia('(prefers-reduced-motion: reduce)'), attive = new Set();
   // Con il movimento ridotto le corse diventano istantanee e restano solo pause brevi.
   function anima(da, a, ms, passo, { ritardo = 0, curva = E.esce } = {}) {
@@ -24,5 +26,5 @@
     const giro = ora => { const dt = Math.min(50, ora - prima); prima = ora; avanza(dt); disegna(ora / 1000, dt / 1000); requestAnimationFrame(giro); };
     requestAnimationFrame(giro); // a scheda nascosta il browser lo sospende da solo
   }
-  window.Motore = { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, E };
+  window.Motore = { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, tra, E };
 })();

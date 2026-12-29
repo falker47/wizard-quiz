@@ -21,7 +21,9 @@
     const fila = () => stato.cerca.trim() ? trova() : tutte(), voce = () => tutte().find(v => v.id === stato.voce) || tutte()[0];
 
     // Le figure piccole si disegnano solo quando stanno per vedersi: i Patronus sono 142.
-    const guardia = new IntersectionObserver(visti => { for (const { target: q, isIntersecting } of visti) if (isIntersecting) { guardia.unobserve(q); q.innerHTML = figurina(q._f(), tavola(q._t)); } }, { rootMargin: '120px' });
+    // Una per fotogramma, così l'elenco scorre anche mentre i fili si tessono; quelle già passate di lì saltano il turno.
+    const coda = new Set(); let gira = false; const disegna = () => { const q = coda.values().next().value; if (!q) { gira = false; return; } coda.delete(q); if (q.isConnected) { guardia.unobserve(q); q.innerHTML = figurina(q._f(), tavola(q._t)); } requestAnimationFrame(disegna); };
+    const guardia = new IntersectionObserver(visti => { for (const { target: q, isIntersecting } of visti) isIntersecting ? coda.add(q) : coda.delete(q); if (coda.size && !gira) { gira = true; disegna(); } }, { rootMargin: '120px' });
     const quadro = (figura, tinta) => { const q = el('span', 'quadro'); q._f = figura; q._t = tinta; guardia.observe(q); return q; };
     const colora = (e, tinta) => { const c = cartone(tinta); e.style.cssText = `--terra:${c.terra};--testo:${c.testo};--dosso:${c.dosso};--velo:${tinta === 'patrono' ? '#1b2f6e' : TINTE[tinta][1]}`; return e; };
     function tessera(v, grande) {

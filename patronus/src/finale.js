@@ -1,25 +1,20 @@
 // Il finale del patronus: ogni patronus nel suo luogo, di notte, sciolto dalla punta della bacchetta. Le figure vengono da src/bestiario.js.
 (function () {
-  const { caso, f1, albero, abete, colle, erba, terra, fiamma, foglia, guglia, merli, casa, tondo, ovale, rett, stella, raggi, ragazzo, conBacchetta, punta } = Forbici, LUME = '#f4fbff', ALONE = '#cfe6ff';
+  const { caso, f1, nuvola, canne, acacia, albero, abete, colle, erba, terra, fiamma, foglia, guglia, merli, casa, tondo, ovale, rett, stella, raggi, ragazzo, conBacchetta, punta } = Forbici, LUME = '#f4fbff', ALONE = '#cfe6ff';
   const tanti = (seme, n, f) => { const r = caso(seme); return Array.from({ length: n }, () => f(r)).join(''); };
   const astri = (seme, n, y0 = 180, y1 = 560) => ({ d: tanti(seme, n, r => stella(f1(-300 + r() * 1600), f1(y0 + r() * (y1 - y0)), f1(3 + r() * r() * 11))), luce: LUME, f: .9, vivo: 1 });
   const lucciole = (seme, n, x0, x1, y0, y1) => ({ d: tanti(seme, n, r => tondo(f1(x0 + r() * (x1 - x0)), f1(y0 + r() * (y1 - y0)), f1(2 + r() * 4))), luce: LUME, f: .85, vivo: 1 });
   const fiocchi = (seme, n) => ({ d: tanti(seme, n, r => tondo(f1(-300 + r() * 1600), f1(200 + r() * 680), f1(1.6 + r() * 4))), luce: LUME, f: .95 });
   const luna = (x, y, r) => [{ d: tondo(x, y, r * 1.5), luce: ALONE, f: .2 }, { d: tondo(x, y, r), luce: '#f7fbff', f: .96 }, { d: tondo(x - r * .3, y - r * .2, r * .2) + tondo(x + r * .35, y + r * .25, r * .14) + tondo(x + r * .05, y + r * .5, r * .1), luce: '#cfdcf2', f: .8 }];
   const selva = (y, seme, xs, h = 260) => colle(y, 40, seme) + xs.map((x, i) => abete(x, y + 20, h + (i * 61) % 130, seme + i)).join('');
-  const nuvola = (x, y, s) => `M${f1(x - 120 * s)} ${y}a${f1(34 * s)} ${f1(34 * s)} 0 0 1 ${f1(30 * s)} ${f1(-48 * s)}a${f1(52 * s)} ${f1(52 * s)} 0 0 1 ${f1(92 * s)} ${f1(-26 * s)}a${f1(42 * s)} ${f1(42 * s)} 0 0 1 ${f1(76 * s)} ${f1(24 * s)}a${f1(28 * s)} ${f1(28 * s)} 0 0 1 ${f1(24 * s)} ${f1(50 * s)}Z`;
   const vetta = (x, y, w, h, seme) => { const r = caso(seme), n = 6; let a = '', b = ''; for (let i = 1; i < n; i++) { const t = i / n; a += `L${f1(x - w * (1 - t) + (r() - .5) * w * .12)} ${f1(y - h * t + (r() - .5) * h * .05)}`; b += `L${f1(x + w * t + (r() - .5) * w * .12)} ${f1(y - h * (1 - t) + (r() - .5) * h * .05)}`; } return `M${x - w} 2600V${y}${a}L${x} ${y - h}${b}L${x + w} ${y}V2600Z`; };
   const cappuccio = (x, y, w, h) => `M${x} ${y - h}L${f1(x - w * .27)} ${f1(y - h * .73)}L${f1(x - w * .15)} ${f1(y - h * .77)}L${f1(x - w * .07)} ${f1(y - h * .68)}L${f1(x + w * .04)} ${f1(y - h * .77)}L${f1(x + w * .13)} ${f1(y - h * .7)}L${f1(x + w * .27)} ${f1(y - h * .73)}Z`;
-  const canne = (seme, n, x0, x1, y, h) => tanti(seme, n, r => { const x = x0 + r() * (x1 - x0), l = h * (.55 + r() * .5), k = (r() - .5) * 34; return `M${f1(x - 3)} ${y}Q${f1(x + k * .2 - 2)} ${f1(y - l * .5)} ${f1(x + k)} ${f1(y - l)}Q${f1(x + k * .2 + 3)} ${f1(y - l * .5)} ${f1(x + 3)} ${y}Z` + (r() > .5 ? `M${f1(x + k - 5)} ${f1(y - l)}q5-34 10 0q-5 8-10 0z` : foglia(x + k * .4, y - l * .55, 22 + r() * 18, -1.2 + (r() - .5) * 1.8)); });
   const onde = (y, seme, a = 26) => { const r = caso(seme); let d = `M-3400 2600V${y}H-900`; for (let x = -900; x < 1900; x += 90) d += `q${f1(30 + r() * 20)} ${f1(-a * (.6 + r() * .8))} 90 0`; return d + 'H4400V2600Z'; };
-  const acacia = (x, y, h) => `M${x - h * .03} ${y}Q${x - h * .01} ${y - h * .4} ${x - h * .16} ${y - h * .74}L${x - h * .12} ${y - h * .75}Q${x} ${y - h * .5} ${x + h * .02} ${y - h * .5}Q${x + h * .06} ${y - h * .6} ${x + h * .2} ${y - h * .76}L${x + h * .23} ${y - h * .74}Q${x + h * .06} ${y - h * .4} ${x + h * .04} ${y}Z` + ovale(x - h * .14, y - h * .8, h * .3, h * .07) + ovale(x + h * .18, y - h * .84, h * .32, h * .08) + ovale(x, y - h * .92, h * .26, h * .06);
   const frasca = (x, y, l, a, n = 5) => Array.from({ length: n }, (_, i) => foglia(x, y, l * (.7 + (i % 2) * .3), a + (i - (n - 1) / 2) * .38)).join('');
 
   // Chi gioca: in piedi, con la bacchetta alzata. La punta è l'origine della luce, e il suo chiarore stacca la figura dal bosco.
   const chiarore = (x, y, s, verso = 1) => { const [a, b] = punta(x, y, s, verso); return [{ d: tondo(a, b, f1(s * 104)), luce: ALONE, f: .1 }, { d: tondo(a, b, f1(s * 66)), luce: ALONE, f: .15 }]; };
   const mago = (x, y, s, altro, verso = 1) => { const [a, b] = punta(x, y, s, verso); return [...conBacchetta(ragazzo, x, y, s, verso, altro), { d: tondo(a, b, 26), luce: ALONE, f: .3 }, { d: stella(a, b, 21), luce: '#ffffff', vivo: 1 }]; };
-  // La scia lanciata dalla bacchetta: parte nella direzione della verga e arriva alla luce, con qualche scintilla. Si disegna dopo che è salito il mago.
-  const scia = ([a, b], [x, y], seme) => { const l = Math.hypot(x - a, y - b), v = Math.sign(x - a) || 1, d = `M${a} ${b}C${f1(a + v * l * .3)} ${f1(b - l * .35)} ${f1(x - v * l * .3)} ${f1(y - l * .24)} ${x} ${y}`, r = caso(seme), su = t => (1 - t) ** 3 * b + 3 * (1 - t) ** 2 * t * (b - l * .35) + 3 * (1 - t) * t * t * (y - l * .24) + t ** 3 * y; return [{ d, s: 13, luce: ALONE, f: .22, traccia: 1 }, { d, s: 4.5, luce: LUME, f: .85, traccia: 1 }, { d: Array.from({ length: 9 }, () => { const t = r(); return stella(f1(a + (x - a) * t + (r() - .5) * 40), f1(su(t) + (r() - .5) * 60), f1(3 + r() * 8)); }).join(''), luce: LUME }]; };
 
   // ---- La rivelazione: i luoghi, di notte, dal più lontano al più vicino ----
   const TERRENO = '#060a1c', B = ['#22408a', '#182f6c', '#10214f', '#0a1536'], b = (d, i, altro) => ({ d, luce: B[i], ...altro }), acceso = (d, f = .8, altro) => ({ d, luce: ALONE, f, vivo: 1, ...altro });
@@ -57,26 +52,51 @@
       { d: 'M-50 78C-86 76-112 50-122 14L-104 2C-92 20-74 28-52 26C-34 34-30 62-50 78Z', t, luce: '#050919' }, { d: 'M-122 14L-104 2C-96 14-84 22-70 26', t, s: 3, luce: ALONE, f: .4 },
       { d: 'M-114 6C-118-8-128-22-124-44M-112 4C-112-14-114-30-106-50M-108 4C-104-12-100-26-90-42M-104 6C-96-4-88-12-76-20', t, s: 5, luce: '#050919' }];
   };
-  const FUGA = [[-196, 420, 1, -1, 5], [-346, 560, .74, -1, 6], [1206, 400, 1.08, 1, 7], [1372, 560, .78, 1, 8]].flatMap(a => mantello(...a));
+  const { tra, E } = Motore, S = 5.2; // la svolta: «Expecto Patronum!»
+  // Entrano dai lati, si stringono attorno al mago, e alla svolta la luce le ricaccia dove restano.
+  const FUGA = () => [[-196, 420, 1, -1, 5], [-346, 560, .74, -1, 6], [1206, 400, 1.08, 1, 7], [1372, 560, .78, 1, 8]].map(([x, y, s, v, seme], i) => ({ z: .2, perno: [x, y], film: (t, ora) => {
+    const vicino = i % 2 ? 330 : 300, u = tra(t, .3 + i * .25, 4.7), via = tra(t, S + 1.05 + i * .05, S + 2, E.esce), entra = -420 * (1 - u) + vicino * u; return { x: -v * (entra * (1 - via) - 190 * Math.sin(via * Math.PI)), y: Math.sin(ora * 1.1 + i * 1.7) * 7, g: v * 16 * Math.sin(via * Math.PI), s: 1 + .16 * u * (1 - via) }; }, p: mantello(x, y, s, v, seme) }));
   // La luce che il Patronus posa intorno a sé: sull'acqua fa strisce, sulla terra accende i fili d'erba.
   const ACQUA = ['lago', 'mare'], SOSPESI = ['cielo', 'notte', 'fondale'];
-  const posata = (luogo, y, w) => SOSPESI.includes(luogo) ? [] : [{ z: .42, dopo: 1300, dura: 700, p: ACQUA.includes(luogo)
+  const posata = (luogo, y, w) => SOSPESI.includes(luogo) ? [] : [{ z: .42, film: t => ({ o: tra(t, S + 1.2, S + 2) }), p: ACQUA.includes(luogo)
     ? [{ d: [0, 1, 2, 3, 4].map(k => ovale(520 + (k % 2 ? 26 : -18), y + 8 + k * 15, w * (.5 - k * .075), 4.5)).join(''), luce: ALONE, f: .5, vivo: 1 }]
     : [{ d: ovale(520, y + 4, w * .62, 20), luce: ALONE, f: .2 }, { d: ovale(520, y + 2, w * .42, 11), luce: LUME, f: .42 }, { d: tanti(83, 64, r => { const x = 520 + (r() + r() - 1) * w * .72, h = 9 + r() * 22; return `M${f1(x - 2)} ${f1(y + 14)}Q${f1(x)} ${f1(y + 14 - h * .6)} ${f1(x + (r() - .5) * 14)} ${f1(y + 12 - h)}L${f1(x + 2)} ${f1(y + 14)}Z`; }), luce: ALONE, f: luogo === 'neve' ? 0 : .75 }] }];
   // Nastri di luce che gli girano intorno, sottili alle estremità, e polvere d'argento che sale.
   const nastro = (P, l) => { const Q = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); }, a = [], b = []; for (let i = 0; i <= 24; i++) { const t = i / 24, [x, y] = Q(t), [X, Y] = Q(Math.min(1, t + .01)), [m, n] = Q(Math.max(0, t - .01)), g = Math.hypot(X - m, Y - n) || 1, h = Math.sin(t * Math.PI) * l; a.push(`${f1(x - (Y - n) / g * h)} ${f1(y + (X - m) / g * h)}`); b.unshift(`${f1(x + (Y - n) / g * h * .3)} ${f1(y - (X - m) / g * h * .3)}`); } return `M${[...a, ...b].join('L')}Z`; };
+  // Il filo che esce dalla bacchetta e arriva alla luce, in pezzi che si accendono uno dopo l'altro.
+  const lancio = ([a, b], [x, y]) => { const l = Math.hypot(x - a, y - b), v = Math.sign(x - a) || 1, P = [[a, b], [a + v * l * .3, b - l * .35], [x - v * l * .3, y - l * .24], [x, y]], Q = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); }; return Array.from({ length: 6 }, (_, i) => ({ z: .85, film: t => ({ o: tra(t, S + i * .05, S + .1 + i * .05) * (1 - .35 * tra(t, S + 1.2, S + 2.4)) }), p: Spirito.fascio(Q, { n: 26, da: i / 6, a: Math.min(1, (i + 1.6) / 6), seme: 70 + i, lungo: .2, grosso: 2.4, largo: t => 3 + 20 * Math.sin(t * Math.PI) }).map((d, k) => ({ d, luce: Spirito.GRADI[k], f: .9 })) })); };
   function rivela(nome) {
     const { luogo, vola, su, muso, forma, misura } = Bestiario.patronus(nome), cima = 236, sinistra = muso < 0;
     // Chi vola sta a metà del cielo, chi cammina ha le zampe a terra; nessuno esce dall'inquadratura.
-    const y = vola ? Math.min(716, 500 + Math.min(misura.alto, 440) / 2) : (luogo === 'fondale' ? 690 : 786) - su, alto = Math.min(misura.alto, y - cima), k = alto / misura.alto, w = misura.largo * k, cy = y - alto * .55, lato = sinistra ? -1 : 1, MAGO = [500 - lato * 316, 880, 1.9], PUNTA = punta(...MAGO, lato);
+    const y = vola ? Math.min(716, 500 + Math.min(misura.alto, 440) / 2) : (luogo === 'fondale' ? 690 : 786) - su, k = Math.min(1, (y - cima) / misura.alto, 696 / misura.largo), alto = misura.alto * k, w = misura.largo * k, cy = y - alto * .55, lato = sinistra ? -1 : 1, MAGO = [500 - lato * 316, 880, 1.9], PUNTA = punta(...MAGO, lato);
     const [dietro, davanti] = AMBIENTI[luogo](sinistra ? 730 : 214), T = [f1(520 - lato * 90), f1(cy + 40)];
-    // Il mago sta dalla parte della coda: il Patronus gli parte davanti. Prima il mago, poi la scia, poi il patronus che ne nasce e mette in fuga le ombre: solo allora arriva il nome (svela).
-    return { q: [205, 905, 780], sole: [520, f1(cy), .1], svela: 1750, p: () => [...dietro, { z: .2, p: FUGA },
-      { z: .85, traccia: 1, dopo: 520, dura: 420, p: scia(PUNTA, T, 71) },
-      { z: .3, cresce: PUNTA, dopo: 820, dura: 1200, p: [{ d: raggi(520, cy, 190, 470, 37, -Math.PI, 2 * Math.PI, .02), luce: ALONE, f: .2, vivo: 1 }, { d: nastro([[520 - w * .62, y - alto * .16], [520 - w * .3, y - alto * .7], [520 + w * .1, y - alto * 1.2], [520 + w * .66, y - alto * .86]], 11), luce: ALONE, f: .34 }, ...forma({ x: 520, y, stringi: k }),
+    // Il mago sta dalla parte della coda: il Patronus gli parte davanti. Primo atto: le ombre si stringono, la luce della bacchetta si riduce a un punto, un ricordo la riscalda.
+    // Alla svolta parte il filo, le comete volano dalla bacchetta e si posano dalla coda al muso: nasce una figura bianca, e dentro le sorge il mondo in cui vive, un foglio alla volta. Solo allora arriva il nome (svela).
+    const [A, B] = PUNTA.map(Number), CX = 520, veglia = p => ({ ...p, veglia: 1 }), corpo = forma({ x: CX, y, stringi: k }), ultimo = corpo.findLastIndex(p => p.strato !== undefined);
+    const sorge = (a, giu, l = .75) => t => { const u = tra(t, a, a + l, E.esce); return { y: f1(giu * (1 - u)), o: tra(t, a, a + l * .35) }; }, affiora = t => ({ o: tra(t, S + 2.05, S + 2.6) });
+    const figura = corpo.map((p, i) => p.strato === 0 ? { ...p, atto: sorge(S + 1.7, alto * .34, 1.1) } : p.strato ? { ...p, atto: sorge(S + 1.4 + p.strato * .17, alto * .3) } : i > ultimo ? { ...p, atto: affiora } : p);
+    // Appena formato fa un piccolo balzo in avanti; chi vola resta sospeso e si muove appena.
+    const vive = (t, ora) => { const u = tra(t, S + 1.95, S + 2.7); return { x: lato * 26 * Math.sin(u * Math.PI), y: -30 * Math.sin(u * Math.PI) + (vola && t !== Infinity ? Math.sin(ora * 1.1) * 4 * u : 0) }; };
+    const comete = Array.from({ length: 14 }, (_, i) => {
+      const x = f1(CX - lato * w * (.42 - .84 * i / 13)), z = f1(cy + ((i * 37) % 90 / 90 - .5) * alto * .5), alta = 70 + (i * 37) % 90, a = S + .18 + i * .06, l = 90 + (i * 53) % 70;
+      return { z: .3, perno: [+x, +z], film: t => { const u = tra(t, a, a + .95), v = 1 - u; return { x: (A - x) * v, y: (B - z) * v - Math.sin(u * Math.PI) * alta, g: Math.atan2(z - B - Math.cos(u * Math.PI) * Math.PI * alta, x - A) * 57.3, s: .35 + .65 * Math.sin(u * Math.PI), o: tra(t, a, a + .12) * (1 - tra(t, a + .8, a + 1.1)) }; },
+        p: [...Spirito.fascio(t => [x - l * (1 - t), +z + Math.sin(t * 5 + i) * 5 * (1 - t)], { n: 16, seme: 90 + i, lungo: .5, grosso: 2.2, largo: t => 1 + 9 * (1 - t) }).map((d, k) => ({ d, luce: Spirito.GRADI[k], f: .9 })), { d: tondo(x, z, 13), luce: ALONE, f: .4 }, { d: stella(x, z, 17), luce: '#ffffff' }] };
+    });
+    const orbita = segno => (ora => `rotate(${(ora * 40 * segno % 360).toFixed(1)} ${MAGO[0]} ${MAGO[1] - 110})`), ricordo = seme => tanti(seme, 13, r => { const a = r() * 6.283, q = 96 + r() * 70; return stella(f1(MAGO[0] + Math.cos(a) * q), f1(MAGO[1] - 110 + Math.sin(a) * q), f1(4 + r() * 8)); });
+    return { q: [205, 905, 800], sole: [520, f1(cy), .1], svela: 2200, svolta: S, cielo: 'apparizione', prima: { tinta: 'notte', buio: .42, sole: [A, B, .03], stacco: [900, 1200] },
+      fatti: [[S, p => p.scoppio({ x: A, y: B, n: 60, forza: 520, giu: 60, colori: ['#ffffff', '#cfe6ff', '#8cc4ff'] })], [S + 1.15, p => p.scoppio({ x: CX, y: cy, n: 150, forza: 1500, raggio: 150, giu: -20, vita: 2, grandi: 1.3, colori: ['#ffffff', '#cfe6ff', '#8cc4ff'] })]],
+      p: () => [...dietro, ...FUGA(), ...lancio([A, B], T.map(Number)),
+      // L'onda di luce che allontana le ombre.
+      { z: .3, perno: [CX, cy], film: t => ({ s: .1 + 3.6 * tra(t, S + 1.05, S + 2.1, E.esce), o: t < S + 1.05 ? 0 : 1 - tra(t, S + 1.2, S + 2.1) }), p: [{ d: tondo(CX, f1(cy), 200), s: 16, luce: ALONE, f: .7 }, { d: tondo(CX, f1(cy), 176), s: 5, luce: '#ffffff', f: .8 }] },
+      { z: .3, perno: [CX, cy], film: t => ({ s: .3 + .7 * tra(t, S + 1, S + 2.1, E.esce), o: tra(t, S + 1, S + 1.7) }), p: [{ d: raggi(520, cy, 190, 470, 37, -Math.PI, 2 * Math.PI, .02), luce: ALONE, f: .2, vivo: 1 }, { d: nastro([[520 - w * .62, y - alto * .16], [520 - w * .3, y - alto * .7], [520 + w * .1, y - alto * 1.2], [520 + w * .66, y - alto * .86]], 11), luce: ALONE, f: .34 }] }, { z: .3, film: (t, ora) => ({ ...vive(t, ora), o: tra(t, S + 1.05, S + 1.6) }), p: figura }, ...comete,
+      { z: .3, perno: [CX, cy], film: t => ({ s: .5 + .5 * tra(t, S + 1.2, S + 2.3, E.esce), o: tra(t, S + 1.2, S + 2) }), p: [
         { d: nastro([[520 - w * .7, y - alto * .3], [520 - w * .3, y + alto * .1], [520 + w * .24, y - alto * .02], [520 + w * .74, y - alto * .46]], 9), luce: LUME, f: .5 }, { d: nastro([[520 - w * .5, y - alto * .06], [520 - w * .1, y + alto * .12], [520 + w * .4, y + alto * .02], [520 + w * .6, y - alto * .2]], 6), luce: LUME, f: .62 },
         { d: tanti(85, 34, r => { const a = r() * 6.28, q = .5 + r() * .42; return stella(f1(520 + Math.cos(a) * q * w * .86), f1(cy + Math.sin(a) * q * 300), f1(3 + r() * r() * 12)); }), luce: LUME, vivo: 1 }] }, ...(POSATOI[nome] ? [{ z: .3, p: POSATOI[nome]() }] : []), ...davanti, ...posata(luogo, y, w),
-      { z: .85, dopo: 60, dura: 620, p: [...chiarore(...MAGO, lato), { ...terra(872, 170, 20), luce: TERRENO }, ...mago(...MAGO, { luce: TERRENO }, lato)] }] };
+      // La luce della bacchetta trema e si fa piccola, poi torna.
+      { z: .85, perno: [A, B], film: (t, ora) => { const cala = tra(t, 1, 4.4) * (1 - tra(t, S - .25, S + .15)); return { s: (1 - .72 * cala) * (1 + (t < S ? .05 * Math.sin(ora * 11) * cala : 0)) + .7 * Math.sin(tra(t, S - .1, S + .7) * Math.PI) }; }, p: chiarore(...MAGO, lato).map(veglia) },
+      { z: .85, perno: [A, B], film: t => ({ o: tra(t, 1.9, 3) * (1 - tra(t, S - .3, S)) }), p: [{ d: tondo(MAGO[0], MAGO[1] - 110, 156), luce: '#ffcf7a', f: .13, veglia: 1 }, { d: tondo(MAGO[0], MAGO[1] - 110, 104), luce: '#ffcf7a', f: .17, veglia: 1 }] },
+      { z: .85, p: [{ ...terra(872, 170, 20), luce: TERRENO }, ...mago(...MAGO, { luce: TERRENO }, lato).map((p, i, q) => i > q.length - 3 ? veglia(p) : p)] },
+      { z: .85, perno: [A, B], film: t => { const u = tra(t, S - .35, S + .1, E.entra); return { o: tra(t, 1.9, 3) * (t < S + .1 ? 1 : 0), s: 1 - .92 * u }; }, p: [{ d: ricordo(5), luce: '#ffd98a', f: .95, veglia: 1, moto: orbita(1) }, { d: ricordo(9), luce: '#fff0cf', f: .8, veglia: 1, moto: orbita(-.7) }] }] };
   }
-  window.Finale = { rivela, TERRENO, AMBIENTI };
+  window.Finale = { rivela, TERRENO, AMBIENTI, arredi: { astri, lucciole, luna, selva, vetta, cappuccio, nuvola, canne, mantello, mago, chiarore, LUME, ALONE } };
 })();

@@ -50,7 +50,7 @@ async function gioca(scelte, tastiera, primo, versione) {
     if (tastiera) dispatchEvent(new KeyboardEvent('keydown', { key: String(i + 1), bubbles: true })); else bottoni()[i].click();
     await dormi(10);
   }
-  while (Teatro.fase !== 'esito' || Teatro.occupato) { $('proscenio').click(); await dormi(60); }
+  while (Teatro.fase !== 'esito' || Teatro.occupato) { $('teatro').click(); await dormi(60); }
   return { nome: $('casa').getAttribute('aria-label'), frase: $('frase').textContent, domande: viste.size };
 }
 

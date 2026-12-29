@@ -79,9 +79,9 @@
   // Un palco intero ma invisibile: stessa luce e stessi fogli di quello vero, alla misura voluta.
   async function scenaSu(g, scena, tinta, w, h, regione) {
     const cielo = tela(1, 1), svg = document.createElementNS(N, 'svg'), p = Palco.Palco({ cielo, svg });
-    p.colori = tavola(tinta); p.misura(w, h, regione); p.monta(scena); await p.luce({ sole: scena.sole }, 1); p.passo(0, 0);
+    p.colori = tavola(scena.cielo || tinta); p.misura(w, h, regione); p.monta(scena); await p.luce({ sole: scena.sole }, 1); p.passo(0, 0);
     // I fogli al loro posto: senza la spinta dell'entrata e senza il tremolio.
-    for (const f of svg.children) if (f.tagName === 'g') f.removeAttribute('transform'); for (const f of svg.querySelectorAll('[style]')) f.removeAttribute('style');
+    for (const f of [...svg.children]) if (f.style.display === 'none') f.remove(); for (const f of svg.children) if (f.tagName === 'g') f.removeAttribute('transform'); for (const f of svg.querySelectorAll('[style]')) f.removeAttribute('style');
     svg.setAttribute('xmlns', N); svg.setAttribute('width', w); svg.setAttribute('height', h);
     g.drawImage(cielo, 0, 0, w, h); g.drawImage(await daSvg(new XMLSerializer().serializeToString(svg)), 0, 0, w, h);
     return hex(p.colori[5]);

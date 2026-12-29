@@ -24,18 +24,20 @@
   // Un pezzo di carta fermo, scritto come tracciato: per i disegni che stanno nella pagina e non sul palco (pagina iniziale, guide, testate dei pannelli). c è la tavolozza.
   function foglio(p, c) {
     const q = p.luce || hex(misto(c[5], misto(c[0], c[3], .45), 1 - (p.v ?? 1))), e = `<path d="${p.d}"${p.flusso ? ' class="flusso"' : ''}${p.t ? ` transform="${p.t}"` : ''}${p.buco ? ' fill-rule="evenodd"' : ''}${p.s ? ` fill="none" stroke="${q}" stroke-width="${p.s}" stroke-linecap="round" stroke-linejoin="round"` : ` fill="${q}"`}${p.f === undefined ? '' : ` opacity="${p.f}"`}/>`; if (!p.ritaglio) return e;
-    const id = 'taglio' + ++conta; return `<clipPath id="${id}"><path d="${p.ritaglio.d}"${p.ritaglio.t ? ` transform="${p.ritaglio.t}"` : ''}/></clipPath><g clip-path="url(#${id})">${e}</g>`;
+    const id = 'taglio' + ++conta; return `<clipPath id="${id}">${(p.ritaglio.forme || [p.ritaglio]).map(q => `<path d="${q.d}"${q.t ? ` transform="${q.t}"` : ''}/>`).join('')}</clipPath><g clip-path="url(#${id})">${e}</g>`;
   }
 
   function Palco({ cielo, svg, aria }) {
     const g = cielo.getContext('2d'), v = aria && aria.getContext('2d'), mira = { x: 0, y: 0, tx: 0, ty: 0 };
     const io = { colori: null, accesa: -1, buio: 0, umori: [0, 0, 0, 0], folla: .2, regione: { x: 0, y: 0, w: 1, h: 1 } };
-    let W = 1, H = 1, dpr = 1, sporco = true, piani = [], forme = [], vive = [], mosse = [], legate = [], def = null, vb = { x: 0, y: 0, k: 1 }, sole = [500, 500, .1], onda = null, giroLuce = 0;
+    let W = 1, H = 1, dpr = 1, sporco = true, piani = [], forme = [], vive = [], mosse = [], attori = [], legate = [], def = null, vb = { x: 0, y: 0, k: 1 }, sole = [500, 500, .1], onda = null, giroLuce = 0, quadro = null;
+    // Il film di una scena: a che punto è, fin dove può arrivare, quali fatti sono già successi. Finché nessuno lo gira la scena sta alla fine, com'è nei quadretti.
+    let tempo = Infinity, partito = 0, limite = Infinity, fatti = [], ultima = 0, scintille = [];
     const el = (n, a) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
 
     // Adatta l'inquadratura alla parte libera dello schermo, senza mai tagliare i soggetti.
     function inquadra() {
-      if (!def) return; const [a, b, l] = def.q, R = io.regione; let h = b - a, w = h * R.w / R.h; if (w < l) { w = l; h = w * R.h / R.w; }
+      if (!def) return; const [a, b, l] = quadro || def.q, R = io.regione; let h = b - a, w = h * R.w / R.h; if (w < l) { w = l; h = w * R.h / R.w; }
       const k = w / R.w; vb = { k, x: 500 - w / 2 - R.x * k, y: b - h - R.y * k }; svg.setAttribute('viewBox', `${f1(vb.x)} ${f1(vb.y)} ${f1(W * k)} ${f1(H * k)}`); sporco = true;
     }
     io.misura = (w, h, regione) => { io.regione = regione; if (w !== W || h !== H || dpr !== Math.min(devicePixelRatio || 1, 1.5)) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 1.5); cielo.width = W * dpr; cielo.height = H * dpr; if (aria) { aria.width = W; aria.height = H; semina(); } } inquadra(); };
@@ -63,11 +65,11 @@
     }
     io.tinge = tinge;
     io.monta = d => {
-      def = d; svg.replaceChildren(); forme = []; const tagli = new Map();
-      // ritaglio: { d, t } tiene un pezzo dentro una sagoma; i pezzi con lo stesso oggetto stanno sotto la stessa forbice.
-      const sotto = (q, r) => { if (!r) return q; let g = tagli.get(r); if (!g || g.parentNode !== q || g !== q.lastChild) { const id = 'taglio' + ++conta, c = el('clipPath', { id }), f = el('path', { d: r.d }); if (r.t) f.setAttribute('transform', r.t); c.append(f); g = el('g', { 'clip-path': `url(#${id})` }); q.append(c, g); tagli.set(r, g); } return g; };
+      def = d; quadro = null; svg.replaceChildren(); forme = []; tempo = limite = Infinity; fatti = []; scintille = []; const tagli = new Map();
+      // ritaglio: { d, t }, o { forme: [{ d, t }, …] } se le sagome sono più d'una, tiene un pezzo dentro una sagoma; i pezzi con lo stesso oggetto stanno sotto la stessa forbice.
+      const sotto = (q, r) => { if (!r) return q; let g = tagli.get(r); if (!g || g.parentNode !== q || g !== q.lastChild) { const id = 'taglio' + ++conta, c = el('clipPath', { id }); for (const f of r.forme || [r]) c.append(el('path', { d: f.d, ...(f.t ? { transform: f.t } : {}) })); g = el('g', { 'clip-path': `url(#${id})` }); q.append(c, g); tagli.set(r, g); } return g; };
       piani = d.p().map(s => { const q = el('g', {}); s.p.forEach(p => { const e = el('path', { d: p.d }); if (p.t) e.setAttribute('transform', p.t); if (p.buco) e.setAttribute('fill-rule', 'evenodd'); if (p.s) { e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); } if (p.f) e.setAttribute(p.s ? 'stroke-opacity' : 'fill-opacity', p.f); if (p.traccia) e.setAttribute('pathLength', 1); if (p.tinte && !ridotto.matches) e.style.transition = 'fill .4s, stroke .4s'; e._p = p; forme.push(e); sotto(q, p.ritaglio).append(e); }); svg.append(q); return { ...s, g: q, y: ridotto.matches ? 0 : 1, giro: 0 }; });
-      vive = forme.filter(e => e._p.vivo); mosse = forme.filter(e => e._p.moto); io.accesa = -1; legate = forme.filter(e => e._p.voce !== undefined || e._p.quando); for (const e of legate) e._su = meta(e._p); inquadra(); tinge(); muovi();
+      vive = forme.filter(e => e._p.vivo); mosse = forme.filter(e => e._p.moto); attori = forme.filter(e => e._p.atto); io.accesa = -1; legate = forme.filter(e => e._p.voce !== undefined || e._p.quando); for (const e of legate) e._su = meta(e._p); inquadra(); tinge(); muovi();
     };
     io.accendi = i => { if (io.accesa !== i) { io.accesa = i; if (ridotto.matches) scalda(1); tinge(); } };
     // Una luce si accende e si spegne in un attimo, senza scatti.
@@ -80,6 +82,19 @@
     io.mostra = () => { for (const p of piani) p.y = 0; muovi(); };
     io.esce = () => Promise.all([...piani].reverse().map((p, i) => muove(p, 'y', 1, 480, { ritardo: i * 45, curva: E.entra })));
 
+    // Gira il film dal secondo da fino ad a, e lì aspetta. I fatti della scena ([secondo, palco => …]) succedono al loro momento.
+    // Con le animazioni ridotte si salta subito al punto d'arrivo.
+    io.gira = (da = 0, a = Infinity) => { limite = a; if (ridotto.matches) { tempo = a; fatti = []; } else { partito = ultima - da; tempo = da; fatti = (def.fatti || []).filter(f => f[0] >= da && f[0] < a); } muovi(); };
+    io.parla = 0;
+    // La camera: stringe su un riquadro diverso da quello della scena, e con null ci torna.
+    io.inquadra = (q, ms = 0) => { const da = quadro || def.q, a = q || def.q, d = def; if (!ms) { quadro = q; inquadra(); return; } return anima(0, 1, ms, k => { if (def !== d) return; quadro = da.map((v, i) => v + (a[i] - v) * k); inquadra(); }, { curva: E.va }); };
+    // Una manciata di scintille da un punto della scena. forza in unità al secondo, giu è quanto cadono, giro e apre la direzione.
+    io.scoppio = ({ x, y, n = 60, forza = 420, colori = ['#ffffff'], giu = 260, vita = 1.4, giro = 0, apre = 6.283, grandi = 1, raggio = 26 }) => { if (ridotto.matches) return; const X = (x - vb.x) / vb.k, Y = (y - vb.y) / vb.k; for (let i = 0; i < n; i++) { const a = giro + (Math.random() - .5) * apre, f = forza / vb.k * (.25 + Math.random() * .85); const q = Math.random() * raggio / vb.k; scintille.push({ x: X + Math.cos(a) * q, y: Y + Math.sin(a) * q, u: Math.cos(a) * f, v: Math.sin(a) * f, g: giu / vb.k, t: 0, vita: vita * (.5 + Math.random() * .7), r: (1 + Math.random() * 2.6) * grandi, c: colori[i % colori.length] }); } if (scintille.length > 420) scintille.splice(0, scintille.length - 420); };
+    function sfavilla(dt) {
+      if (!scintille.length) return; scintille = scintille.filter(p => (p.t += dt) < p.vita);
+      for (const p of scintille) { const k = 1 - p.t / p.vita, f = Math.exp(-2.2 * dt); p.u *= f; p.v = p.v * f + p.g * dt; p.x += p.u * dt; p.y += p.v * dt; const s = p.r * (.5 + k * 1.4); v.fillStyle = p.c; v.globalAlpha = .16 * k; v.beginPath(); v.arc(p.x, p.y, s * 3.4, 0, 7); v.fill(); v.globalAlpha = Math.min(1, k * 1.6); v.beginPath(); v.moveTo(p.x, p.y - s * 2); v.quadraticCurveTo(p.x, p.y, p.x + s * 2, p.y); v.quadraticCurveTo(p.x, p.y, p.x, p.y + s * 2); v.quadraticCurveTo(p.x, p.y, p.x - s * 2, p.y); v.quadraticCurveTo(p.x, p.y, p.x, p.y - s * 2); v.fill(); } v.globalAlpha = 1;
+    }
+
     // Cambia luce: la nuova tavolozza si allarga dal centro verso i bordi, anello dopo anello.
     io.luce = ({ colori, sole: s, buio }, ms = 1100) => {
       const id = ++giroLuce, da = [...sole], c0 = io.colori, b0 = io.buio; if (colori) onda = { da: c0, a: colori, p: 0 };
@@ -91,7 +106,7 @@
     function semina() { const n = Math.min(64, 26 + W / 26); grani = Array.from({ length: Math.round(n) }, (_, i) => ({ tipo: -1, i, x: dado() * W, y: dado() * H, a: dado() * 6.28, b: .5 + dado(), s: dado() })); }
     const tipo = q => { const t = io.umori.reduce((a, b) => a + b, 0); if (!t) return 2; let s = q * t; for (let i = 0; i < 4; i++) if ((s -= io.umori[i]) <= 0) return i; return 3; };
     function vola(ora, dt) {
-      v.clearRect(0, 0, W, H); if (ridotto.matches) return; if (io.buio > .9) return; v.globalAlpha = 1; const c = io.colori, R = io.regione, chi = grani.length * io.folla, luce = hex(c[1]), centro = hex(c[2]), medio = hex(c[3]);
+      v.clearRect(0, 0, W, H); if (ridotto.matches) return; sfavilla(dt); if (io.buio > .9) return; v.globalAlpha = 1; const c = io.colori, R = io.regione, chi = grani.length * io.folla, luce = hex(c[1]), centro = hex(c[2]), medio = hex(c[3]);
       for (const p of grani) {
         if (p.i > chi) break; if (p.tipo < 0) p.tipo = tipo(dado());
         if (p.tipo === 0) { p.y -= dt * (46 + 60 * p.b); p.x += Math.sin(ora * 2 * p.b + p.a) * dt * 26; v.globalAlpha = .55 + .45 * Math.sin(ora * 9 * p.b + p.a); v.fillStyle = luce; const s = 1.6 + p.s * 2.6; v.beginPath(); v.moveTo(p.x, p.y - s * 1.7); v.lineTo(p.x + s, p.y); v.lineTo(p.x, p.y + s * 1.7); v.lineTo(p.x - s, p.y); v.fill(); }
@@ -103,8 +118,12 @@
       v.globalAlpha = 1;
     }
     function muovi() {
+      // Un pezzo con atto: t => { y, o } recita da solo nel film, restando sotto le sue forbici.
+      for (const e of attori) { const { y = 0, o = 1 } = e._p.atto(tempo); e.setAttribute('transform', `translate(0 ${f1(y)})${e._p.t ? ' ' + e._p.t : ''}`); e.style.display = o > .004 ? '' : 'none'; if (!e._p.vivo) e.style.opacity = o < .996 ? o.toFixed(3) : ''; }
       for (const p of piani) {
         const x = -mira.x * 26 * p.z, y = -mira.y * 9 * p.z;
+        // film: t => { x, y, s, g, o } sposta, ingrandisce, gira (gradi) e fa apparire tutto il piano, attorno a perno.
+        if (p.film) { const { x: a = 0, y: b = 0, s = 1, g = 0, o = 1 } = p.film(tempo, ultima), [m, n] = p.perno || [500, 700]; p.g.setAttribute('transform', `translate(${f1(x + a + m)} ${f1(y + b + n + p.y * 1150)})${g ? ` rotate(${f1(g)})` : ''}${s === 1 ? '' : ` scale(${Math.max(.001, s).toFixed(3)})`} translate(${-m} ${-n})`); p.g.style.display = o > .004 ? '' : 'none'; p.g.style.opacity = o < .996 ? o.toFixed(3) : ''; continue; }
         p.g.setAttribute('transform', p.cresce ? `translate(${f1(p.cresce[0] + x)} ${f1(p.cresce[1] + y)}) scale(${Math.max(.001, 1 - p.y).toFixed(3)}) translate(${-p.cresce[0]} ${-p.cresce[1]})` : `translate(${f1(x)} ${f1(p.traccia ? y : p.y * 1150 + y)})`);
         if (p.traccia) p.g.style.opacity = +(p.y < 1);
         // Un tratto si disegna dall'inizio alla fine; quello che lo accompagna si accende strada facendo.
@@ -113,9 +132,10 @@
     }
     io.guarda = (x, y) => { mira.tx = x; mira.ty = y; };
     io.passo = (ora, dt) => {
+      ultima = ora; if (tempo !== Infinity && !ridotto.matches) { tempo = Math.min(limite, ora - partito); while (fatti.length && fatti[0][0] <= tempo) fatti.shift()[1](io); }
       if (sporco) { dipingi(); sporco = false; } if (legate.length && scalda(Math.min(1, dt * 11))) tinge(); const k = Math.min(1, dt * 3.4), dx = ridotto.matches ? 0 : Math.sin(ora * .23) * .35; mira.x += (mira.tx + dx - mira.x) * k; mira.y += (mira.ty - mira.y) * k; muovi(); if (aria) vola(ora, dt);
       // Un pezzo con moto: ora => 'transform…' si muove di continuo: pioggia che cade, foglie che oscillano, ruote che girano.
-      if (!ridotto.matches) for (const e of mosse) e.setAttribute('transform', e._p.moto(ora) + (e._p.t ? ' ' + e._p.t : ''));
+      if (!ridotto.matches) for (const e of mosse) e.setAttribute('transform', e._p.moto(ora, io.parla) + (e._p.t ? ' ' + e._p.t : ''));
       // Lo stile vince sull’attributo: un pezzo "solo" che tremola deve restare invisibile finché non tocca a lui.
       if (!ridotto.matches) vive.forEach((e, i) => { e.style.opacity = ((sparisce(e._p) ? e._su : 1) * (.84 + .16 * Math.sin(ora * 5 + i * 1.3) * Math.sin(ora * 2.3 + i))).toFixed(2); });
     };

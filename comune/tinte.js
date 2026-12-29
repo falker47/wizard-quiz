@@ -13,7 +13,10 @@
     sabbia: ['#d9b36a', '#fff3cf', '#fffbee', '#b07a3a', '#3f6f72', '#2b1c0a'], petrolio: ['#1f6674', '#f0c67a', '#fff2d4', '#3f97a0', '#c2573e', '#07191f'],
     ebano: ['#4a2f22', '#c69a6c', '#f6e6cf', '#7a4f36', '#8a5a3a', '#170d08'],
     // Una luce al contrario: fondo buio e figure d'argento.
-    patrono: ['#0b1233', '#4f86cc', '#9fd0f5', '#24407f', '#7a6fc0', '#f1f9ff'],
+    apparizione: ['#0a1030', '#28509c', '#4a80cc', '#1b3269', '#7a6fc0', '#f1f9ff'],
+    patrono: ['#0b1233', '#4a80c8', '#86bdf0', '#24407f', '#7a6fc0', '#f1f9ff'],
+    // Le aperture: la sala a lume di candela e la bottega di sera.
+    sala: ['#1f1650', '#ffb84e', '#ffe9b0', '#b0506a', '#2b3f78', '#0f0718'], bottega: ['#4a2114', '#ffbe5c', '#fff0cc', '#b8622a', '#3f6f72', '#1a0a06'],
     inizio: ['#1f6f8a', '#ffd68a', '#fff6df', '#e8776a', '#2b3f78', '#0b0a14'], buio: ['#0f0c1c', '#2a2140', '#3a2f55', '#1a1530', '#2a2140', '#07060d'],
     // Le parole del patronus: ogni tavolozza ha il colore di quello che nomina.
     inchiostro: ['#141416', '#3a3a3d', '#f2f2f2', '#222224', '#8a8a8e', '#000000'], cenere: ['#5f5f5f', '#bdbdbd', '#ffffff', '#8c8c8c', '#8a8a8a', '#3a3a3a'], latte: ['#303138', '#ffffff', '#ffffff', '#f3f3f1', '#8a8a8e', '#15151a'],

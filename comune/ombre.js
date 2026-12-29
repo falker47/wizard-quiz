@@ -1,7 +1,7 @@
 // La rivelazione: una lanterna ai piedi del ragazzo proietta l'ombra enorme di un animale.
 // La usano il cappello (scuri sulla luce) e il patronus (d'argento sul buio). Animali generici disegnati qui: nessuno stemma e nessun riferimento a quelli ufficiali.
 (function () {
-  const { caso, f1, foglia, tondo, ovale, raggi, rett, arco, parete, stella, fiamma, felci, colle, erba, abete, seduto, attore, piano, CAPPELLO, OCCHI, BOCCA, G } = Forbici, Q = Math.PI * 2;
+  const { caso, f1, foglia, tondo, ovale, raggi, rett, arco, parete, stella, fiamma, felci, colle, seduto, attore, CAPPELLO, OCCHI, BOCCA, G } = Forbici, Q = Math.PI * 2;
   const qui = (x, y, d, altro, s = 1) => ({ t: `translate(${x} ${y}) scale(${s})`, d, ...altro });
   const specchio = (x, y, d, altro) => [1, -1].map(q => ({ t: `translate(${x} ${y}) scale(${q} 1)`, d, ...altro }));
   // Una ciocca: larga alla base, curva, appuntita.
@@ -91,9 +91,12 @@
         capo('M-140 8h-56l-26-16M-196 8l-24 18', { s: 6, luce: '#e2574a' }), capo('M-92-28Q-74-42-52-34Q-62-18-80-18Z', { luce: '#ffe07a' }), capo('M-73-34L-69-19', { s: 5 }), capo('M-138 12Q-100 22-62 16M-20-30Q-8 0-20 30M8-34Q18 0 8 34', { s: 4.5, ...l, f: .8 }), capo(tondo(-128, -2, 3.4), l)]];
   }
   const ANIMALI = { leone: [800, LEONE], aquila: [900, AQUILA], tasso: [820, TASSO], serpe: [880, SERPE] };
-  function ombra(animale, tinta) {
-    const [l, disegna] = ANIMALI[animale], c = TINTE[tinta];
-    return { q: [196, 905, l], sole: [500, 770, .05], p: () => [...SALE[animale](c), ...disegna(c).map((d, i) => ({ z: .1 + i * .05, cresce: ORIGINE, dopo: 520 + i * 70, p: d })), lanterna(c), palchetto(c), ...compagni()] };
+  // da: il secondo del film in cui la sala si scopre. L'ombra cresce dalla lanterna un foglio dopo l'altro, la platea salta e poi si calma.
+  const { tra, E } = Motore, colpo = t => { const u = Math.max(0, Math.min(1, t)) - 1; return 1 + 2.1 * u ** 3 + 1.1 * u ** 2; };
+  function ombra(animale, tinta, da = 0) {
+    const [l, disegna] = ANIMALI[animale], c = TINTE[tinta], poi = t => t >= da, fermo = p => ({ ...p, film: t => ({ o: +poi(t) }) });
+    const salta = (p, i) => ({ ...p, film: (t, ora) => { const u = t - da, k = t === Infinity ? 0 : Math.exp(-Math.max(0, u - 1.2) * .7); return { o: +poi(t), y: 260 * (1 - tra(u, .1 + i * .12, .8 + i * .12, E.esce)) - (k ? Math.abs(Math.sin(u * 6.2 + i * 1.1)) * 26 * k : 0) }; } });
+    return { q: [196, 905, l], sole: [500, 770, .05], p: () => [...SALE[animale](c).map(fermo), ...disegna(c).map((d, i) => ({ z: .1 + i * .05, perno: ORIGINE, film: (t, ora) => { const u = t - da, a = .25 + i * .13; return { o: +(u >= a), s: Math.max(.001, colpo((u - a) / 1.05)) + (t === Infinity ? 0 : .006 * Math.sin(ora * 1.3 + i * .5)) }; }, p: d })), { ...lanterna(c), perno: ORIGINE, film: t => ({ o: +poi(t), s: Math.max(.001, colpo((t - da) / .7)) }) }, fermo(palchetto(c)), ...compagni().map(salta)] };
   }
   // Lo stendardo di una casa, anche fuori dalla sua sala: vessillo('G', x, y, largo, alto).
   const DI = { G: 'leone', R: 'aquila', H: 'tasso', S: 'serpe' }, vessillo = (casa, x, y, w, h) => stendardo(x, y, w, h, TINTE[casa], SEGNI[DI[casa]]);

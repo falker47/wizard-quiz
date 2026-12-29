@@ -106,10 +106,12 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
 | `comune/teatro.js`, `telaio.js`, `stile.css` | svolgimento dei quiz e impaginazione |
 | `comune/profilo.js`, `cartolina.js` | profilo, pannelli e immagini da condividere |
-| `comune/atlante.js`, `progetto.js` | guida da sfogliare e racconto del progetto |
+| `comune/atlante.js`, `progetto.js`, `crediti/` | guida da sfogliare, racconto del progetto e le sue immagini |
+| `<quiz>/src/luogo.js` | il luogo di ogni quiz: la schermata di avvio e, per il cappello, il finale |
 | `comune/forbici.js`, `icone.js`, `ombre.js`, `sagome.js` | figure ritagliate, icone e animali |
+| `comune/spirito.js` | le figure dei Patronus: una sagoma di luce con dentro il paesaggio in cui vive |
 | `comune/palco.js`, `motore.js`, `tinte.js`, `suono.js` | luce, animazioni, colori, musica ed effetti |
 | `comune/oggetti.js` | figure d'ombra delle risposte, per le carte e per le scene |
 | `comune/lingua.js`, `quote.js` | lingua e percentuali |
 | `docs/` | piano, analisi, crediti delle sagome e le tre proposte grafiche iniziali (è stata scelta la C) |
-| `strumenti/` | controlli automatici in Chrome e generatore delle tabelle |
+| `strumenti/` | controlli automatici in Chrome, generatore delle tabelle e delle immagini del racconto |

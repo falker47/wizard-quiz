@@ -1,10 +1,9 @@
 // La rivelazione della bacchetta, nella stessa bottega della prima domanda: il ramo del suo legno si arrampica sull'arco della finestra,
 // nella luce appare la creatura che le ha dato il nucleo, e la bacchetta, lunga quanto deve, scende tra le mani di chi l'ha trovata.
 (function () {
-  const { f1, caso, tondo, ovale, rett, stella, raggi, piano, attore, candela } = Forbici;
+  const { f1, caso, tondo, ovale, rett, stella, raggi, piano, attore } = Forbici;
 
   // ---- Il fogliame: una foglia per albero, dal picciolo in (0, 0) alla punta in (100, 0). Solo comandi assoluti, così si può girare e posare. ----
-  const specchia = (su, giu = su) => `M0 0${su}` + giu; // due metà già scritte
   const OV = (l, a = 40) => `M4 0Q${a} ${-l} 100 0Q${a} ${l} 4 0Z`;
   const pennata = (n, l, w) => { let d = ''; for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const x = 14 + i * 62 / (n - 1 || 1), a = q * 1.02, c = Math.cos(a), z = Math.sin(a), P = (u, v) => `${f1(x + u * c - v * z)} ${f1(u * z + v * c)}`; d += `M${P(0, 0)}Q${P(l * .45, -w)} ${P(l, 0)}Q${P(l * .45, w)} ${P(0, 0)}Z`; } return d + `M74 0Q${74 + 12} ${-w} 104 0Q${74 + 12} ${w} 74 0ZM0-2L78-1.500V1.500L0 2Z`; };
   const aghi = (n, l, a) => { let d = 'M0-3L92-1V1L0 3Z'; for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const x = 8 + i * 84 / n, L = l * (1 - .5 * i / n), X = f1(x + Math.cos(a) * L), Y = f1(q * Math.sin(a) * L); d += `M${f1(x - 2.500)} 0L${X} ${Y}L${f1(x + 3)} 0Z`; } return d + 'M88-2L112 0L88 2Z'; };
@@ -76,17 +75,36 @@
   // Il ramo segue il montante e poi la curva, fino quasi alla chiave.
   const lungoArco = lato => t => { const dritto = .42; if (t < dritto) return [A.x + lato * (A.l + 8 + Math.sin(t * 17) * 7), A.giu - 6 - (A.giu - A.spalla - 6) * t / dritto]; const u = (t - dritto) / (1 - dritto) * .93, i = 1 - u; return [A.x + lato * (i * i * (A.l + 8) + 2 * i * u * (A.l + 8)), i * i * A.spalla + 2 * i * u * (A.spalla - 150) + u * u * (A.cima - 8)]; };
 
+  // Il film: due bacchette sbagliate, una scintilla sullo scaffale più alto, poi quella giusta. S è la svolta.
+  const { tra, E } = Motore, S0 = 5.6, SBAGLIATE = ['Elm', 'Cherry', 'Pine'], scatto = t => { const u = Math.max(0, Math.min(1, t)) - 1; return 1 + 2.4 * u ** 3 + 1.4 * u ** 2; };
+  const nuvola = (x, y, luce, seme) => { const r = caso(seme); return { d: Array.from({ length: 9 }, () => tondo(f1(x + (r() - .5) * 130), f1(y + (r() - .5) * 90), f1(20 + r() * 34))).join(''), luce, f: .62 }; };
+  // Una prova andata male: arriva dallo scaffale, trema tra le mani, scoppia e vola via.
+  const prova = (legno, a, b, da, via, giro, cx, cy, fumo, seme) => [
+    { z: .52, perno: [cx, cy], film: t => { const u = tra(t, a, a + .75), k = tra(t, b, b + .6, E.entra), trema = t > a + .8 && t < b ? Math.sin(t * 58) * (2 + 7 * tra(t, a + .8, b)) : 0; return { x: da[0] * (1 - u) + via[0] * k + trema, y: da[1] * (1 - u) - Math.sin(u * Math.PI) * 60 + via[1] * k, s: .5 + .5 * u, g: giro * (1 - u) * 24 + k * giro * 420, o: tra(t, a, a + .12) * (1 - tra(t, b + .45, b + .6)) }; }, p: Disegno.forme({ legno, nucleo: 'Unicorn hair', flessibilita: 'Pliant', lunga: 300 }, `translate(${cx - 190} ${cy + 26}) rotate(-8) scale(1.28)`) },
+    { z: .54, perno: [cx, cy], film: t => ({ s: .3 + 1.3 * tra(t, b, b + .9, E.esce), y: -70 * tra(t, b, b + 1.2), o: tra(t, b, b + .06) * (1 - tra(t, b + .35, b + 1.1)) }), p: [nuvola(cx, cy, fumo, seme)] }];
+  // Scatole che cascano dallo scaffale: [x, y, ritardo, colore].
+  const cascano = b => [[150, 330, 0, 0], [205, 330, .08, 1], [120, 446, .14, 2], [812, 446, .05, 1], [870, 330, .16, 0]].map(([x, y, r, c], i) => ({ z: .56, perno: [x, y], film: t => { const u = Math.max(0, t - b - r); return { x: (i > 2 ? -1 : 1) * 70 * Math.min(u, 2), y: 900 * Math.min(u, 2) ** 2 - 130 * Math.min(u, 2), g: (i % 2 ? 1 : -1) * 260 * Math.min(u, 2), o: +(u > 0 && u < 1.2) }; }, p: [{ d: rett(x - 38, y - 11, 76, 23), luce: ['#7a2b26', '#2f5558', '#8a5a26'][c] }, { d: rett(x - 9, y - 6, 18, 12), luce: '#f0d29a' }] }));
+
   function scena(e, tinta) {
     const c = TINTE[tinta], S = Scene.astucci, righe = [150, 262, 374, 486, 598, 710], sx = S(-640, 904, righe, 3), dx = S(736, 904, righe, 31);
     const lunga = Disegno.pollici(e.lunghezza) * Disegno.POLLICE, k = 1.5, giro = -9, cx = 500, cy = 604, a = giro * Math.PI / 180, L = lunga * k, [px, py] = [cx + Math.cos(a) * L / 2, cy + Math.sin(a) * L / 2], t = `translate(${f1(cx - Math.cos(a) * L / 2)} ${f1(cy - Math.sin(a) * L / 2)}) rotate(${giro}) scale(${k})`, luce = Disegno.ANIMA[e.nucleo];
+    const errori = SBAGLIATE.filter(l => l !== e.legno), CASELLA = [812, 332], lampi = ['#ffffff', luce, c[1]];
     const mani = [cx - 84, cx + 80].map(x => [x, cy + (x - cx) * Math.tan(a) + 92]);
-    return { q: [196, 905, 800], sole: [500, 440, .1], svela: 1700, p: () => [
+    return { q: [196, 905, 800], sole: [500, 440, .1], svela: 2200, svolta: S0, prima: { tinta: 'bottega', q: [262, 905, 660], sole: [500, 470, .05], terreno: '#1a0a06', stacco: [500, 1300] },
+      fatti: [[2.15, p => p.scoppio({ x: cx, y: cy, n: 70, forza: 620, giu: 520, colori: ['#ff9a3c', '#ffd23f', '#fff0c8'] })], [3.75, p => p.scoppio({ x: cx, y: cy, n: 80, forza: 560, giu: 160, colori: ['#8fe0a0', '#d8ffd0', '#4fae95'] })], [4.5, p => p.scoppio({ x: CASELLA[0], y: CASELLA[1], n: 14, forza: 130, giu: 40, vita: 1.2, colori: lampi })], [5.1, p => p.scoppio({ x: CASELLA[0], y: CASELLA[1], n: 20, forza: 170, giu: 40, vita: 1.2, colori: lampi })], [S0 + .66, p => p.scoppio({ x: px, y: py, n: 150, forza: 820, giu: 260, vita: 2.2, grandi: 1.5, colori: lampi })], [S0 + 1.7, p => p.scoppio({ x: px + Math.cos(a) * L / 2, y: py + Math.sin(a) * L / 2, n: 60, forza: 430, giu: 240, vita: 1.8, colori: lampi })]],
+      p: () => [
       { z: .06, p: [{ d: sx.legno + dx.legno + [-560, -330, -100, 70, 250, 740, 920, 1100, 1330, 1560].map(x => rett(x, -300, 11, 1100)).join(''), v: .34 }, { d: sx.etichette + dx.etichette, luce: c[2], f: .5 }] },
       { z: .1, p: [{ d: sagomaArco(), luce: c[2], f: .5 }, { d: raggi(500, 440, 120, 330, 29, -Math.PI, 2 * Math.PI, .03), luce: c[1], f: .32, vivo: 1, ritaglio: { d: sagomaArco() } }] },
-      { z: .13, cresce: [px, py], dopo: 900, dura: 1100, p: CREATURE[e.nucleo](...POSTO[e.nucleo], c) },
+      { z: .13, perno: [500, 560], film: (t, ora) => ({ o: tra(t, S0 + 1.1, S0 + 1.9), s: .72 + .28 * tra(t, S0 + 1.1, S0 + 2.1, E.esce) + (t === Infinity ? 0 : .006 * Math.sin(ora * 1.2)), y: 50 * (1 - tra(t, S0 + 1.1, S0 + 2.1, E.esce)) }), p: CREATURE[e.nucleo](...POSTO[e.nucleo], c) },
       { z: .15, p: [{ d: sagomaArco(20) + sagomaArco(), buco: 1, v: .62 }, { d: 'M-900 712H1900V2600H-900Z', v: .3 }, { d: 'M-900 704H1900V726H-900Z', v: .66 }, { d: Array.from({ length: 24 }, (_, i) => `M${-860 + i * 116} 752h92v82h-92z`).join(''), s: 4, v: .46 }] },
-      { z: .2, dopo: 420, dura: 900, p: [-1, 1].flatMap((q, i) => foglie(ramo(e.legno, lungoArco(q), 15, 7 + i * 5, 1.32), c)) },
-      { z: .5, dopo: 700, dura: 900, p: [{ d: raggi(px, py, 24, 112, 15, -Math.PI, 2 * Math.PI, .05), luce, f: .55, vivo: 1 }, ...Disegno.forme(e, t), { d: tondo(f1(px), f1(py), 26), luce, f: .6 }, { d: stella(f1(px), f1(py), 44), luce: '#ffffff', vivo: 1 }, { d: [[46, -44, 11], [-52, -46, 9], [58, 26, 8], [6, 66, 8], [-40, 40, 6]].map(([x, y, s]) => stella(f1(px + x), f1(py + y), s)).join(''), luce: '#ffffff', vivo: 1 }] },
+      // I due rami partono dal davanzale e crescono fino alla chiave dell'arco.
+      ...[-1, 1].map((q, i) => ({ z: .2, perno: [A.x + q * (A.l + 8), A.giu], film: t => { const u = tra(t, S0 + .9 + i * .12, S0 + 2.3 + i * .12, E.esce); return { s: Math.max(.001, u), g: q * -16 * (1 - u), o: +(u > 0) }; }, p: foglie(ramo(e.legno, lungoArco(q), 15, 7 + i * 5, 1.32), c) })),
+      { z: .3, film: (t, ora) => ({ o: t >= S0 ? 0 : tra(t, 4, 4.6) * (.75 + .25 * Math.sin(ora * 9)) }), p: [{ d: tondo(...CASELLA, 92), luce, f: .22 }, { d: tondo(...CASELLA, 54), luce, f: .4 }, { d: stella(...CASELLA, 30), luce: '#ffffff' }] },
+      ...prova(errori[0], .55, 2.15, [-330, -210], [560, -420], 1, cx, cy, '#5a4636', 5), ...prova(errori[1], 2.6, 3.75, [340, -230], [-520, 260], -1, cx, cy, '#4f8f6a', 9), ...cascano(3.8),
+      // La scatola giusta lascia lo scaffale, scende fra le mani e si apre in un lampo.
+      { z: .5, perno: CASELLA, film: (t, ora) => { const u = tra(t, S0, S0 + .62), trema = t > 4.2 && t < S0 ? Math.sin(ora * 46) * 2.5 : 0; return { x: (px - CASELLA[0]) * u + trema, y: (py - CASELLA[1]) * u - Math.sin(u * Math.PI) * 90, s: 1 + 2.2 * u, g: -380 * u, o: t < 4 || t > S0 + .66 ? 0 : 1 }; }, p: [{ d: rett(CASELLA[0] - 40, CASELLA[1] - 12, 80, 25), luce: '#5c1f22' }, { d: rett(CASELLA[0] - 40, CASELLA[1] - 12, 80, 6), luce: '#a8483a' }, { d: rett(CASELLA[0] - 10, CASELLA[1] - 4, 20, 13), luce: '#f0d29a' }] },
+      { z: .5, perno: [px, py], film: t => ({ s: .1 + 3.4 * tra(t, S0 + .6, S0 + 1.2, E.esce), o: t < S0 + .6 ? 0 : 1 - tra(t, S0 + .72, S0 + 1.25) }), p: [{ d: tondo(f1(px), f1(py), 150), luce, f: .8 }, { d: tondo(f1(px), f1(py), 96), luce: '#ffffff' }] },
+      { z: .5, perno: [px, py], film: (t, ora) => { const u = tra(t, S0 + .66, S0 + 1.7, E.esce); return { s: Math.max(.001, scatto((t - S0 - .66) / .9)), g: -400 * (1 - u) + (t === Infinity ? 0 : Math.sin(ora * 1.1) * .8 * u), y: t === Infinity ? 0 : -70 * (1 - u) + Math.sin(ora * 1.3) * 3 * u, o: +(t >= S0 + .66) }; }, p: [{ d: raggi(px, py, 24, 112, 15, -Math.PI, 2 * Math.PI, .05), luce, f: .55, vivo: 1 }, ...Disegno.forme(e, t), { d: tondo(f1(px), f1(py), 26), luce, f: .6 }, { d: stella(f1(px), f1(py), 44), luce: '#ffffff', vivo: 1 }, { d: [[46, -44, 11], [-52, -46, 9], [58, 26, 8], [6, 66, 8], [-40, 40, 6]].map(([x, y, s]) => stella(f1(px + x), f1(py + y), s)).join(''), luce: '#ffffff', vivo: 1 }] },
       { z: .8, dopo: 0, dura: 650, p: [
         // La scala per gli scaffali alti e i lumi: si vedono solo negli schermi larghi.
         { d: 'M1180 872L1236 150M1300 872L1330 150' + Array.from({ length: 9 }, (_, i) => `M${f1(1186 + i * 5.600)} ${800 - i * 72}L${f1(1303 + i * 3)} ${800 - i * 72}`).join(''), s: 11 }, ...[-190, 1040].flatMap(x => [{ d: `M${x - 3} -300h6V262h-6zM${x - 26} 262h52l13 20h-78zM${x - 34} 282h68l-9 58h-50z` }, { d: `M${x - 25} 288h50l-6 44h-38z`, luce: c[1], vivo: 1 }]),

@@ -1,11 +1,11 @@
 // Regia, uguale per tutti i quiz: introduzione, domande, rivelazione. Ogni quiz si descrive in <quiz>/src/quiz.js (window.Quiz).
 (function () {
   const { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, E } = Motore, { icona } = window.Oggetti || Icone, { t } = Lingua, Q = Quiz;
-  const $ = i => document.getElementById(i), teatro = $('teatro'), scheda = $('scheda'), domanda = $('domanda'), risposte = $('risposte'), ribalta = $('ribalta'), quinta = $('quinta'), sipario = $('sipario'), proscenio = $('proscenio'), esito = $('esito'), voce = $('voce'), quote = $('quote');
+  const $ = i => document.getElementById(i), teatro = $('teatro'), scheda = $('scheda'), domanda = $('domanda'), risposte = $('risposte'), ribalta = $('ribalta'), quinta = $('quinta'), sipario = $('sipario'), proscenio = $('proscenio'), esito = $('esito'), insegna = $('insegna'), voce = $('voce'), quote = $('quote');
   const ala = matchMedia('(min-aspect-ratio: 6/5)'), basso = matchMedia('(min-aspect-ratio: 6/5) and (max-height: 520px)'), T = Object.fromEntries(Object.entries(TINTE).map(([k, v]) => [k, v.map(rgb)])), perId = Object.fromEntries(Q.domande.map(d => [d.id, d])), NERO = rgb('#0b0a14');
   const palco = Palco.Palco({ cielo: $('cielo'), svg: $('fondali'), aria: $('aria') });
   const PAROLE = {
-    alza: { it: 'Alza il sipario', en: 'Raise the curtain' }, dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Rifai', en: 'Replay' }, rifai: { it: 'Rifai il quiz', en: 'Play this quiz again' }, menu: { it: 'Menu', en: 'Menu' }, principale: { it: 'Menu principale', en: 'Main menu' },
+    dacapo: { it: 'Ricomincia da capo', en: 'Start over' }, ricomincia: { it: 'Rifai', en: 'Replay' }, rifai: { it: 'Rifai il quiz', en: 'Play this quiz again' }, menu: { it: 'Menu', en: 'Menu' }, principale: { it: 'Menu principale', en: 'Main menu' },
     riprendi: n => ({ it: `Riprendi dalla domanda ${n}`, en: `Resume from question ${n}` }), conta: (a, b) => ({ it: `Domanda ${a} di ${b}`, en: `Question ${a} of ${b}` }),
     raccolta: { it: 'Tutti i quiz', en: 'All quizzes' }, indietro: { it: 'Torna alla domanda precedente', en: 'Back to the previous question' }, suono: { it: 'Suono', en: 'Sound' }, nessuna: { it: 'Percentuali: ancora nessuna risposta', en: 'Percentages: no answers yet' },
     scegli: { it: 'Scegli una parola', en: 'Choose a word' }, versioni: { it: 'Lunghezza del quiz', en: 'How long a quiz?' }, scopri: { it: 'Leggi che cosa vuol dire', en: 'Read what it means' }, condividi: { it: 'Condividi', en: 'Share' }, profilo: { it: 'Profilo', en: 'Profile' }, altri: { it: 'Guarda anche', en: 'See also' },
@@ -44,13 +44,16 @@
 
   // ---- Misure ----
   let fase = 'intro', altezza = 0;
+  const piena = () => fase === 'finale' || fase === 'esito'; // la scena finale prende tutta la larghezza
   function regione() {
-    const W = teatro.clientWidth, H = teatro.clientHeight; if (fase === 'esito') return { x: 0, y: 0, w: W, h: H - esito.offsetHeight };
+    const W = teatro.clientWidth, H = teatro.clientHeight; if (piena()) return { x: 0, y: 0, w: W, h: H - esito.offsetHeight };
+    // All'apertura la scena sta fra il titolo e la cassa; quello che c'è più in alto fa da cielo al titolo.
+    if (fase === 'intro') { const y = insegna.offsetHeight; return { x: 0, y, w: W, h: Math.max(80, H - y - $('biglietteria').offsetHeight) }; }
     const y = posto(); return ala.matches ? { x: 0, y, w: W - scheda.offsetWidth, h: H - 30 - y } : { x: 0, y, w: W, h: H - scheda.offsetHeight - y };
   }
   function disponi(ms = 0) {
-    const W = teatro.clientWidth, H = teatro.clientHeight, r = regione(), base = r.y + r.h; palco.misura(W, H, r); Object.assign(ribalta.style, { left: r.x + 'px', width: r.w + 'px', bottom: H - base - (ala.matches && fase !== 'esito' ? 12 : 3) + 'px' });
-    quinta.hidden = fase === 'esito'; const da = altezza; altezza = ala.matches ? 0 : base; if (ala.matches) quinta.style.transform = ''; else anima(ms ? da : altezza, altezza, ms || 1, y => quinta.style.transform = ala.matches ? '' : `translateY(${y}px)`, { curva: E.va });
+    const W = teatro.clientWidth, H = teatro.clientHeight, r = regione(), base = r.y + r.h; palco.misura(W, H, r); Object.assign(ribalta.style, { left: r.x + 'px', width: r.w + 'px', bottom: H - base - (ala.matches && !piena() ? 12 : 3) + 'px' });
+    quinta.hidden = fase !== 'gioco'; const da = altezza; altezza = ala.matches ? 0 : base; if (ala.matches) quinta.style.transform = ''; else anima(ms ? da : altezza, altezza, ms || 1, y => quinta.style.transform = ala.matches ? '' : `translateY(${y}px)`, { curva: E.va });
   }
   function rimisura() { vesti(); if (svelato) adattaNome(); disponi(); veline(); }
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(rimisura, 60); });
@@ -117,16 +120,12 @@
 
   // ---- Sipario ----
   sipario.innerHTML = Sipario.svg(caso); const [teloSx, teloDx, mantovana] = sipario.children;
-  let aperto = 0; function posaTelo(k) { aperto = k; sipario.hidden = k >= 1; teloSx.style.transform = `translateX(${-k * 8}%) scaleX(${1 - .96 * k})`; teloDx.style.transform = `translateX(${k * 8}%) scaleX(${1 - .96 * k})`; mantovana.style.transform = `translateY(${-k * 110}%)`; }
-  const muoviTelo = (a, ms) => { Suono.sipario(); return anima(aperto, a, ms, posaTelo, { curva: E.va }); };
+  // k apre i teli, m alza la mantovana. All'apertura i teli restano raccolti ai lati e la mantovana resta giù: è la cornice del luogo.
+  let aperto = [0, 0]; function posaTelo(k, m = k) { aperto = [k, m]; sipario.hidden = k >= 1 && m >= 1; teloSx.style.transform = `translateX(${-k * 8}%) scaleX(${1 - .96 * k})`; teloDx.style.transform = `translateX(${k * 8}%) scaleX(${1 - .96 * k})`; mantovana.style.transform = `translateY(${-m * 110}%)`; }
+  const muoviTelo = (a, ms, m = a) => { const [k0, m0] = aperto; Suono.sipario(); return anima(0, 1, ms, k => posaTelo(k0 + (a - k0) * k, m0 + (m - m0) * k), { curva: E.va }); }, RACCOLTO = .87;
 
-  // ---- Proscenio: il faro e la figura del quiz ----
-  const CREMA = '#ffe6bd', palchetto = $('ribaltina');
-  palchetto.innerHTML = `<g id="faro"><circle cx="300" cy="330" r="286" fill="${CREMA}" opacity=".13"/><circle cx="300" cy="330" r="246" fill="${CREMA}" opacity=".2"/><circle cx="300" cy="330" r="206" fill="#ffd68a"/><circle cx="300" cy="330" r="172" fill="#fff3d6"/></g>
-    <path fill="#14060f" d="M-3000 594Q-1200 586 0 593T600 592T3600 594V900H-3000Z"/>${Q.figura.svg}`;
-  const figura = Q.figura.prepara($), faro = $('faro');
-  const luceFaro = k => faro.setAttribute('transform', `translate(300 330) scale(${Math.max(.001, k)}) translate(-300 -330)`);
-  let adesso = 0, salta = null, detto = null, parlaFino = 0; const pausa = ms => Promise.race([aspetta(ms), new Promise(r => salta = r)]); proscenio.addEventListener('click', () => salta?.());
+  // ---- Le battute del finale: stanno dove poi appare il nome. Un tocco le salta. ----
+  let adesso = 0, salta = null, detto = null, parlaFino = 0; const pausa = ms => Promise.race([aspetta(ms), new Promise(r => salta = r)]); teatro.addEventListener('click', e => { if (fase === 'finale' && !e.target.closest('#comandi')) salta?.(); });
   async function dice(riga) { detto = riga; const testo = t(riga); voce.textContent = testo; voce.classList.add('detta'); Suono.parola(); parlaFino = adesso + Math.min(2.200, testo.length * .045); await pausa(750 + testo.length * 36); voce.classList.remove('detta'); await aspetta(260); }
 
   // ---- Testi: si riscrivono tutti quando cambia la lingua ----
@@ -147,7 +146,7 @@
     c.classList.add('lungo'); s = piena * .8; c.style.fontSize = s + 'px'; prova(18, () => largo() <= W && c.offsetHeight <= alta);
   }
   function scrivi() {
-    const [sopra, sotto] = t(Q.titolo); document.title = `${sopra} ${sotto}`; $('titolo').innerHTML = `${sopra} <span>${sotto}</span>`; Progetto.firma($('credito'), Q.credito);
+    const [sopra, sotto] = t(Q.titolo); document.title = `${sopra} ${sotto}`; $('titolo').innerHTML = `${sopra} <span>${sotto}</span>`; $('sotto').textContent = t(Q.sotto); Progetto.firma($('credito'), Q.credito);
     $('dacapo').textContent = t(PAROLE.dacapo); scriviVersioni(); $('mostra').querySelector('.piena').textContent = t(P.etichetta); $('mostra').querySelector('.breve').textContent = t(P.breve); $('esplora').lastElementChild.textContent = t(Q.atlante.invito);
     for (const [id, p] of [['raccolta', PAROLE.raccolta], ['indietro', PAROLE.indietro], ['audio', PAROLE.suono]]) { $(id).setAttribute('aria-label', t(p)); $(id).title = t(p); }
     if (chiesto) { domanda.textContent = testoDomanda(); for (const b of risposte.children) b.querySelector('.terra span').textContent = t(b._t); }
@@ -156,7 +155,7 @@
   // La scelta della versione. Con un percorso a metà, la sua versione lo riprende; un'altra ne comincia uno nuovo.
   const riprende = () => ripresa && ripresa.versione === stato.versione, versioni = $('versioni');
   function scriviVersioni() {
-    const r = riprende(); $('alza').textContent = t(r ? PAROLE.riprendi(ripresa.n + 1) : PAROLE.alza); $('dacapo').hidden = !r; versioni.hidden = !V; if (!V) return; versioni.setAttribute('aria-label', t(PAROLE.versioni));
+    const r = riprende(); $('alza').textContent = t(r ? PAROLE.riprendi(ripresa.n + 1) : Q.invito); $('dacapo').hidden = !r; versioni.hidden = !V; if (!V) return; versioni.setAttribute('aria-label', t(PAROLE.versioni));
     if (!versioni.children.length) versioni.append(...V.map((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = '<strong></strong><small></small>'; b.onclick = e => { e.stopPropagation(); versione(i); }; return b; }));
     V.forEach((v, i) => { const b = versioni.children[i], ora = v.id === stato.versione; b.setAttribute('aria-checked', String(ora)); b.tabIndex = ora ? 0 : -1; b.firstElementChild.textContent = t(v.nome); b.lastElementChild.textContent = t(v.nota); });
   }
@@ -187,27 +186,33 @@
 
   // ---- Inizio e fine ----
   function inizio() {
-    fase = 'intro'; svelato = null; ripresa = ricorda(); mostraQuote(ripresa ? !!ripresa.quote : stato.quote); stato.versione = ripresa ? ripresa.versione : preferita(); proscenio.className = ''; proscenio.hidden = false; esito.hidden = true; esito.classList.remove('svelato'); freccia(false); scheda.style.visibility = 'hidden'; posaTelo(0); luceFaro(1); figura.inizio(); ribalta.style.opacity = 0; scrivi();
-    palco.buio = 0; palco.colori = atmosfera(PRIMA); palco.monta(Q.scena(Q.domande[0])); montata = null; base = palco.colori; accendiTitoli(T[ultima()]); $('alza').focus({ preventScroll: true });
+    fase = 'intro'; svelato = null; ripresa = ricorda(); mostraQuote(ripresa ? !!ripresa.quote : stato.quote); stato.versione = ripresa ? ripresa.versione : preferita(); proscenio.className = ''; proscenio.hidden = false; esito.hidden = true; esito.classList.remove('svelato'); freccia(false); scheda.style.visibility = 'hidden'; posaTelo(0); ribalta.style.opacity = 0; scrivi();
+    // Il sipario si apre sul luogo del quiz, che si compone foglio dopo foglio.
+    palco.buio = 0; palco.colori = atmosfera(Q.apertura.tinta || PRIMA); disponi(); palco.monta(Q.apertura); palco.luce({ sole: Q.apertura.sole }, 1); montata = null; base = palco.colori; accendiTitoli(T[ultima()]); $('alza').focus({ preventScroll: true }); palco.entra(); muoviTelo(RACCOLTO, 1700, 0);
   }
-  $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); }; $('esplora').onclick = () => Atlante.apri(Q.atlante);
+  $('alza').onclick = () => apri(riprende() ? ripresa : null); $('dacapo').onclick = () => apri(null); $('mostra').onclick = e => { e.stopPropagation(); mostraQuote(!stato.quote); }; $('esplora').onclick = () => Atlante.apri(Q.atlante); $('alza').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') saluta(); }); proscenio.addEventListener('click', e => { if (!e.target.closest('#biglietteria')) saluta(); });
+  // Il luogo risponde a chi lo tocca: il Cappello parla, la bacchetta fa scintille.
+  function saluta() { if (fase !== 'intro' || occupato) return; parlaFino = adesso + 1.300; Q.apertura.tocca?.(palco); }
   async function apri(s) {
     if (occupato === 'apro') return; occupato = 'apro'; Suono.avvia(); if (Suono.muto) Suono.muta(true); const accese = stato.quote; if (s) Object.assign(stato, s, { quote: accese }); else { scorda(); Object.assign(stato, { ordine: Q.mescola(stato.versione), scelte: {}, n: 0 }); }
-    parlaFino = adesso + 1; Suono.parola(); palco.colori = clima(Q.scena(perId[stato.ordine[stato.n]])); umori(); await anima(1, 0, 520, luceFaro, { curva: E.entra }); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;
-    const su = presenta(); await muoviTelo(1, 1500); await su;
+    parlaFino = adesso + 1; Suono.parola(); Q.apertura.tocca?.(palco); umori(); proscenio.classList.add('via'); await aspetta(ridotto.matches ? 60 : 260); await palco.esce(); proscenio.hidden = true; scheda.style.visibility = ''; ribalta.style.opacity = 1;
+    const su = presenta(); await muoviTelo(1, 1100); await su;
   }
   async function finale() {
-    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date(), stato.versione), ritrai = ricordaRisultato(e); await muoviTelo(0, 900);
-    scheda.style.visibility = 'hidden'; proscenio.className = 'dialogo'; proscenio.hidden = false; figura.attesa(); luceFaro(.001); await anima(0, 1, 400, luceFaro); const scende = figura.arriva(); aspetta(900).then(ritrai); for (const riga of e.battute) await dice(riga); await scende;
-    // Buio in sala: si spengono le luci di ribalta, poi il faro.
-    Suono.buio(); const li = [...ribalta.children], centro = (li.length - 1) / 2; li.forEach((l, i) => setTimeout(() => l.classList.remove('accesa'), ridotto.matches ? 0 : Math.abs(i - centro) * 18)); await anima(1, 0, 450, luceFaro, { curva: E.entra }); proscenio.hidden = true; await anima(1, 0, 250, k => sipario.style.filter = `brightness(${k})`, { curva: E.lin });
-    // A sipario buio si monta l'ultima scena; poi si accende la sua luce.
-    fase = 'esito'; esito.hidden = false; svelato = e; esito.style.setProperty('--terreno', e.terreno || ''); scriviEsito();
-    palco.colori = T.buio; palco.buio = 1; disponi(); palco.monta(e.scena); montata = null; palco.luce({ sole: e.scena.sole }, 1); await aspetta(350); posaTelo(1); sipario.style.filter = ''; await aspetta(250);
-    accendiTitoli(T[e.tinta]); Suono.rivela(e.suono); palco.folla = 1; palco.entra(); palco.luce({ colori: T[e.tinta], buio: 0 }, 1200); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 700 + Math.abs(i - centro) * 40)); await aspetta(ridotto.matches ? 300 : e.scena.svela || 1500);
-    esito.classList.add('svelato'); scorda(); freccia(false); $('casa').focus({ preventScroll: true }); occupato = false;
+    fase = 'finale'; occupato = true; $('indietro').hidden = $('raccolta').hidden = true; umori(); const e = Q.esito(date(), stato.versione), ritrai = ricordaRisultato(e); await muoviTelo(0, 800);
+    // A sipario chiuso si monta l'ultima scena, ferma al suo primo secondo, e si spengono le luci di ribalta.
+    const s = e.scena, prima = s.prima, li = [...ribalta.children], centro = (li.length - 1) / 2; scheda.style.visibility = 'hidden'; li.forEach(l => l.classList.remove('accesa', 'ora')); esito.hidden = false; svelato = e; esito.style.setProperty('--terreno', prima.terreno || e.terreno || ''); scriviEsito(); $('casa').ariaHidden = $('frase').ariaHidden = 'true';
+    const intera = esito.offsetHeight, bassa = Math.min(intera, Math.max(78, teatro.clientHeight * .15)); esito.style.height = bassa + 'px';
+    palco.buio = prima.buio || 0; palco.colori = atmosfera(prima.tinta); disponi(); palco.monta(s); montata = null; palco.inquadra(prima.q || null); palco.mostra(); palco.luce({ sole: prima.sole || s.sole }, 1); palco.folla = .15; aspetta(900).then(ritrai);
+    // Primo atto: l'attesa. Le battute accompagnano il film fino alla svolta; un tocco le salta.
+    const [prologo, annuncio] = e.battute, via = adesso; palco.gira(0, s.svolta); Suono.buio(); muoviTelo(1, 1300); await pausa(s.battuta || 900); await dice(prologo); const resta = (s.svolta - .7 - (adesso - via)) * 1000; if (resta > 0 && !ridotto.matches) await pausa(resta); dice(annuncio); await aspetta(ridotto.matches ? 900 : 700);
+    // La svolta: arriva la luce del risultato, poi il nome.
+    fase = 'esito'; accendiTitoli(T[e.tinta]); esito.style.setProperty('--terreno', e.terreno || ''); Suono.rivela(e.suono); palco.folla = 1; palco.gira(s.svolta); palco.luce({ colori: T[s.cielo || e.tinta], sole: s.sole, buio: 0 }, 1000);
+    // La striscia si alza per il nome, e la camera va al suo posto.
+    const [ritardo, corsa] = ridotto.matches ? [0, 1] : prima.stacco || [0, 1100]; aspetta(ritardo).then(() => palco.inquadra(null, corsa)); aspetta(ritardo).then(() => anima(bassa, intera, Math.max(1, corsa), h => { esito.style.height = h + 'px'; disponi(); }, { curva: E.va })).then(() => { esito.style.height = ''; disponi(); }); li.forEach((l, i) => setTimeout(() => l.classList.add('accesa'), ridotto.matches ? 0 : 500 + Math.abs(i - centro) * 40)); await aspetta(ridotto.matches ? 300 : s.svela || 2200);
+    $('casa').ariaHidden = $('frase').ariaHidden = null; esito.classList.add('svelato'); scorda(); freccia(false); $('casa').focus({ preventScroll: true }); occupato = false;
   }
-  $('ricomincia').onclick = async () => { if (occupato) return; occupato = true; await muoviTelo(0, 1200); Suono.riposo(); fase = 'intro'; Object.assign(stato, { ordine: null, scelte: {}, n: 0 }); esito.hidden = true; umori(); lampade(); disponi(); inizio(); occupato = false; };
+  $('ricomincia').onclick = async () => { if (occupato) return; occupato = true; await muoviTelo(0, 1200); Suono.riposo(); fase = 'intro'; Object.assign(stato, { ordine: null, scelte: {}, n: 0 }); esito.hidden = true; umori(); lampade(); inizio(); occupato = false; };
 
   // ---- Comandi ----
   const audio = $('audio'), icAudio = () => audio.setAttribute('aria-pressed', String(!Suono.muto)); audio.onclick = () => { Suono.muta(!Suono.muto); icAudio(); }; icAudio(); $('indietro').onclick = indietro;
@@ -219,8 +224,8 @@
   });
   addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
 
-  palco.colori = atmosfera(PRIMA); corrente = Q.domande[0]; riempi(corrente.testo, corrente.specie || corrente.risposte, corrente.veste, corrente.muta); disponi(); inizio(); disponi(); occupato = false;
-  ciclo((ora, dt) => { adesso = ora; palco.passo(ora, dt); if (!proscenio.hidden) figura.passo(ora, parlaFino > ora); }); document.fonts?.ready.then(rimisura);
+  palco.colori = atmosfera(PRIMA); corrente = Q.domande[0]; riempi(corrente.testo, corrente.specie || corrente.risposte, corrente.veste, corrente.muta); inizio(); occupato = false;
+  ciclo((ora, dt) => { adesso = ora; palco.parla = +(parlaFino > ora); palco.passo(ora, dt); }); document.fonts?.ready.then(rimisura);
 
   // Per le prove: salta a una domanda o alla rivelazione senza rifare il giro. Non è usato dalla pagina.
   window.Teatro = {

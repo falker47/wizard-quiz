@@ -3,7 +3,7 @@
 (function () {
   const { ARGENTO, ARGENTO_SCURO, ARGENTO_CANDIDO, ARGENTO_GRIGIO, ARGENTO_PEZZATO } = Forbici, TONI = { b: ARGENTO_PEZZATO, a: ARGENTO, s: ARGENTO_SCURO, c: ARGENTO_CANDIDO, g: ARGENTO_GRIGIO };
   // Le sagome guardano a sinistra, tranne queste.
-  const A_DESTRA = new Set('gatto-siede tigre-destra leopardo-destra leone leonessa volpe lupo cervo cavallo-passo chow pastore-lungo meticcio podenco cigno-volo cigno-nuota barbagianni falco merlo colibri fagiano avvoltoio passero cornacchia delfino scoiattolo-rosso donnola martora riccio ratto toporagno pitone biscia serpente-esse tasso rinoceronte visone succiacapre'.split(' '));
+  const A_DESTRA = new Set('gatto-siede tigre-destra leopardo-destra leone leonessa volpe lupo cervo cavallo-passo chow pastore-lungo meticcio podenco cigno-volo barbagianni falco merlo colibri fagiano avvoltoio passero cornacchia delfino scoiattolo-rosso donnola martora riccio ratto toporagno pitone biscia serpente-esse tasso rinoceronte visone succiacapre'.split(' '));
   const RIGHE = `
 Nebelung Cat|gatto-foresta|<|g||bosco
 Black and White Cat|gatto-siede|>|b|sella|tetti|seme=11,muso
@@ -64,39 +64,39 @@ Oryx|orice|<|c||savana
 Impala|impala|<|a||savana
 Black Mare|cavallo-passo|<|s||monti
 Black Stallion|cavallo-trotto|<|s||monti
-Black Swan|cigno-nuota|<|s||lago
+Black Swan|cigno|<|s||lago
 Swift|rondone|>|a||cielo
 Eagle Owl|gufo|<|a|piume|bosco|becco
 Scops Owl|assiolo|<|g|piume|bosco|alto=70,becco
 Robin|pettirosso|<|a||neve|petto,alto=74
 Brown Owl|allocco|<|a|piume|bosco|becco
 Little Owl|civetta|<|g|piume|colline|alto=78,becco
-Osprey|pescatore|<|a||mare
-Marsh Harrier|falco-palude|<|g||canne
+Osprey|pescatore|<|b||mare|su=170
+Marsh Harrier|falco-palude|>|g||canne|su=110
 Nightjar|succiacapre|<|g|macchie|notte
 Falcon|falco|<|a|piume|monti
 Blackbird|merlo|<|s||bosco|alto=80
 Great Grey Owl|allocco|>|g|piume|neve|dischi,becco
 Bat|pipistrello|<|s||notte
-Sparrowhawk|sparviere|>|a||bosco|su=84
-White Swan|cigno-nuota|<|c||lago
+Sparrowhawk|falco|>|a|strisce|bosco|alto=84
+White Swan|cigno|<|c||lago
 Hummingbird|colibri|>|c||cielo|alto=86
 Pheasant|fagiano|<|a|macchie|canne
-Goshawk|astore|<|a||bosco
-Eagle|aquila|<|a||monti
+Goshawk|astore|<|g||bosco|su=90
+Eagle|aquila|<|a||monti|su=130
 Raven|corvo|<|s||monti
 Snowy Owl|civetta-nevi|<|c|macchie|neve|becco
 Vulture|avvoltoio|>|g||savana
 Albatross|albatro|<|c||mare|alto=84
 Buzzard|poiana|<|g||cielo
 Kingfisher|martin|<|a||lago
-Swallow|rondine|<|a||cielo
+Swallow|rondone|<|b||cielo|rondine,alto=92
 Dragonfly|libellula|<|c||lago
 Sparrow|passero|>|a||tetti|alto=78
 Crow|cornacchia|<|s||tetti
-Magpie|gazza|<|s||bosco|gazza,su=30
+Magpie|merlo|<|s||bosco|gazza,alto=88
 Heron|airone|<|g||lago
-Peacock|pavone|<|a||colline
+Peacock|pavone|<|a||colline|pavone
 Dolphin|delfino|>|a||mare
 Otter|lontra|<|g||lago
 Shark|squalo|<|g||fondale
@@ -105,7 +105,7 @@ Salmon|salmone|<|a|macchie|fondale
 Orca|orca|<|s||fondale|orca
 Red Squirrel|scoiattolo-rosso|>|a||bosco
 Weasel|donnola|<|g||colline
-Mole|talpa|<|s||tana
+Mole|talpa|<|s||tana|scava
 Stoat|ermellino|<|c||neve
 Pine Marten|martora|<|g||bosco
 Wild Rabbit|coniglio|<|a||colline
@@ -156,6 +156,7 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     'cavallo-trotto': 'M-20-20H120L460 90L440 130Q300 70 210 90Q150 60 90 60L30 90ZM900 180L1010 300V620H930Q960 420 880 230ZM150 520H900V720H150Z', 'cavallo-passo': 'M560-20H960L930 70L880 50Q760 60 580 40ZM-20 60Q60 40 80 100Q50 280 70 560H-20ZM80 380H900V600H80ZM880 330Q910 262 1010 214H1040V360H880Z',
     'gatto-passo': 'M-20-20H60L50 60L-20 80ZM130-20H220V60H150ZM78 82Q140 92 146 160Q138 236 78 262Q16 236 8 160Q14 92 78 82ZM90 660H760V860H90ZM780 560H1020V740H760Z', 'gatto-foresta': 'M-20-20H60L50 70L-20 60ZM170 10H250V130H200ZM102 104Q172 116 178 190Q168 270 102 298Q32 270 24 190Q30 116 102 104ZM150 800H800V1000H150ZM800 560H1020V1000H820Z',
   };
+  const O = Forbici.ovale;
   // Particolari disegnati sopra (o dietro) la sagoma, nelle sue misure.
   const TOCCHI = {
     scure: { zona: 'ombra' }, chiare: { zona: 'candido' }, riga: { disegni: [] },
@@ -165,23 +166,27 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     petto: { zone: [{ tono: 'orlo', d: 'M96 120Q190 100 230 190Q290 330 250 470Q230 560 150 520Q76 430 78 300Q74 200 96 120Z' }] },
     dischi: { disegni: [{ tono: 'luce', s: 12, d: 'M20 135a55 58 0 1 0 110 0a55 58 0 1 0-110 0M170 125a55 58 0 1 0 110 0a55 58 0 1 0-110 0M44 135a31 34 0 1 0 62 0a31 34 0 1 0-62 0M194 125a31 34 0 1 0 62 0a31 34 0 1 0-62 0' }, ] },
     orca: { disegni: [{ tono: 'orlo', d: 'M70 366q46-26 84 0q-30 26-84 0zM20 452Q130 500 300 494Q440 488 520 470Q560 440 470 452Q330 470 220 440Q110 430 20 452ZM560 420q60-20 120-4q-50 30-120 4z' }] },
-    tasso: { disegni: [{ tono: 'buio', dietro: true, d: 'M869 29l-3 5 30 17 18 29 6 17 9 69 14 34 0 19-10 13-23 7-5 5-4-2-1-3 8-17-4-18-12-29-28-50-12-15-34-27-24-13-12-5-17 0-9 2-12 6-18 14-15 16-5 10 3 11 19 23 31-3 51 12 28 28 50 61 36 29 14-3 6-13 16-11 14 0 23 6 0-12-15-42 3-42-7-39-6-15-10-13-50-44-18-12-15-4z' }, { tono: 'luce', d: 'M903 118a9 9 0 1 0 18 0a9 9 0 1 0-18 0z' }] }, spine: { zone: [{ tono: 'orlo', s: 7, d: Array.from({ length: 46 }, (_, i) => { const x = 110 + (i * 137) % 640, y = 60 + (i * 89) % 260; return `M${x} ${y + 40}l${-22 - i % 3 * 5}-34`; }).join('') }] },
+    tasso: { disegni: [{ tono: 'buio', dietro: true, d: 'M869 29l-3 5 30 17 18 29 6 17 9 69 14 34 0 19-10 13-23 7-5 5-4-2-1-3 8-17-4-18-12-29-28-50-12-15-34-27-24-13-12-5-17 0-9 2-12 6-18 14-15 16-5 10 3 11 19 23 31-3 51 12 28 28 50 61 36 29 14-3 6-13 16-11 14 0 23 6 0-12-15-42 3-42-7-39-6-15-10-13-50-44-18-12-15-4z' }, { tono: 'luce', d: O(950, 146, 10, 11) + O(876, 188, 11, 12) }] }, spine: { zone: [{ tono: 'orlo', s: 7, d: Array.from({ length: 46 }, (_, i) => { const x = 110 + (i * 137) % 640, y = 60 + (i * 89) % 260; return `M${x} ${y + 40}l${-22 - i % 3 * 5}-34`; }).join('') }] },
     cappuccio: { disegni: [{ tono: 'luce', s: 9, d: 'M452 92q18 60 40 118M470 86q22 60 46 128M436 120q14 50 34 92' }] },
     criniera: { disegni: [{ tono: 'medio', s: 9, d: 'M824 60Q784 60 748 84M826 116Q776 128 742 160M830 172Q790 196 768 236M842 226Q812 258 802 304M872 262Q856 300 856 350M912 270Q910 306 904 340M868 44Q850 28 826 26M906 52Q904 34 900 22' }] },
     maschera: { zone: [{ tono: 'orlo', d: 'M10 60L60 20L110 80L170 60L214 20L250 90L270 200L226 250L200 160L150 120L104 150L70 130L40 170L8 200Z' }] },
     unicorno: { disegni: [{ tono: 'chiaro', d: 'M42 52L-64-190L84 30Z' }, { tono: 'orlo', s: 7, d: 'M22 6l36-16M2-40l32-16M-18-86l24-12M-38-130l16-8' }] },
+    rondine: { disegni: [{ tono: 'chiaro', dietro: true, d: 'M600 440Q700 510 860 700Q720 600 620 520ZM540 500Q620 620 690 830Q580 700 530 560Z' }] },
+    scava: { disegni: [{ tono: 'luce', d: 'M186 236C172 272 160 300 118 318L142 324L130 346L158 336L156 362L184 342L192 366L212 340L232 356L238 324C264 300 278 272 280 236Z' }] },
     alato: { parti: ali([370, 250], .72, 8) }, alato2: { parti: ali([600, 190], .8, 8).map(p => ({ ...p, in: [1200 - p.in[0], p.in[1]], specchio: -1, giro: -p.giro })) },
     ippogrifo: { parti: ali([370, 260], .8, 8), disegni: [{ tono: 'chiaro', d: 'M150-30C80-60 10-30-12 40C-60 60-100 110-92 190C-70 160-40 150-10 156C10 190 50 210 90 200C120 260 130 330 190 380C260 420 380 330 420 220C420 120 330 60 270 20C240-10 200-24 150-30Z' }, { tono: 'ombra', d: 'M22 10C-60 20-132 84-122 204C-98 168-52 158 8 160C24 116 30 60 22 10Z' }, { tono: 'orlo', s: 8, d: 'M-104 150Q-50 118 8 116M22 38L96 44' }, { tono: 'chiaro', d: 'M150-28L262-88L222-12L330-40L262 40Z' }, { tono: 'orlo', s: 9, d: 'M150 120q14 26 34 0M200 150q14 26 34 0M170 200q14 26 34 0M230 90q14 26 34 0M250 210q14 26 34 0M210 270q14 26 34 0M290 150q14 26 34 0M130 60q12 22 30 0' }, { tono: 'buio', d: 'M40 62a17 17 0 1 0 34 0a17 17 0 1 0-34 0z' }], occhi: false, naso: false },
     sonaglio: { disegni: [{ tono: 'orlo', d: [[14, 236, 17], [-6, 252, 20], [-28, 270, 22], [-51, 289, 20], [-70, 305, 15]].map(([x, y, r]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join('') }, { tono: 'luce', s: 5, d: 'M-6 238q10 10 4 28M-28 254q12 12 6 32M-50 273q12 12 6 32' }] },
     thestral: { parti: pelle([380, 230], .78, -6), disegni: [{ tono: 'orlo', s: 9, d: 'M430 200q-26 70 6 150M480 190q-26 80 4 170M530 190q-24 80 4 166M580 190q-20 70 4 150M300 110q60 40 120 60q180 20 330-20' }, { tono: 'occhio', d: 'M60 140a19 19 0 1 0 38 0a19 19 0 1 0-38 0z' }], occhi: false },
     erumpent: { disegni: [{ tono: 'orlo', d: 'M872 452Q1000 330 1000 20Q1060 340 968 540Z' }, { tono: 'orlo', s: 12, d: 'M40 220q-90 60-60 200M-20 420q-40 40-20 90M-20 420q20 50 10 100' }] },
     occamy: { parti: ali([380, 500], .74, 14) }, drago: { parti: pelle([430, 500], .8, 6, -26) },
+    // Collo e petto davanti alla ruota, con il ciuffo.
+    pavone: { disegni: [{ tono: 'blu', d: 'M500 112C522 112 534 128 533 150C532 178 526 196 530 232C536 290 566 330 578 392C590 470 560 566 500 566S410 470 422 392C434 330 464 290 470 232C474 196 468 178 467 150C466 128 478 112 500 112Z' }, { tono: 'orlo', s: 6, d: 'M500 114V64M490 116L474 70M510 116L526 70M481 122L450 84M519 122L550 84' }, { tono: 'blu', d: O(500, 58, 9, 11) + O(471, 64, 9, 11) + O(529, 64, 9, 11) + O(445, 80, 9, 11) + O(555, 80, 9, 11) }, { tono: 'luce', d: 'M489 166H511L500 192Z' }, { tono: 'orlo', s: 6, d: 'M450 330q50 34 100 0M438 390q62 40 124 0M440 450q60 40 120 0M452 506q48 34 96 0' }] },
     lingue: { disegni: [{ tono: 'orlo', s: 9, d: 'M18 128h-54l-22-14M-36 128l-20 16M300 66h-50l-20-14M250 66l-20 16M905 152h50l22-14M955 152l20 16' }] },
   };
 
   // ---- Musi: per ogni sagoma i tratti che la fanno riconoscere, ritagliati dentro il contorno e nelle sue misure ----
   // Voce: [tono, tracciato, spessore]. Toni: buio = naso e punte scure (chiaro sui manti scuri), orlo = linee e orecchie, medio = mezze ombre, ombra = secondo colore del manto (chiaro sui grigi e sugli scuri), luce = colore di base, sotto = luce sotto il manto, faccia = lo stesso, ma solo coi manti a strisce o a macchie.
-  const O = Forbici.ovale, f = v => +v.toFixed(1);
+  const f = v => +v.toFixed(1);
   const baffi = (x, y, v, k = 1) => `M${f(x)} ${f(y)}l${f(v * 46 * k)} ${f(-8 * k)}M${f(x)} ${f(y + 10 * k)}l${f(v * 46 * k)} ${f(4 * k)}`;
   const gatto = (x, y, k = 1) => { const p = (a, b) => `${f(x + a * k)} ${f(y + b * k)}`; return [['faccia', O(x, f(y - 13 * k), f(77 * k), f(68 * k))], ['sotto', O(x, f(y + 10 * k), f(40 * k), f(32 * k))], ['buio', `M${p(-13, -7)}Q${p(0, -13)} ${p(13, -7)}Q${p(9, 5)} ${p(0, 9)}Q${p(-9, 5)} ${p(-13, -7)}Z`], ['buio', `M${p(0, 9)}V${f(y + 20 * k)}M${p(-24, 21)}Q${p(-11, 35)} ${p(0, 20)}Q${p(11, 35)} ${p(24, 21)}`, f(4.4 * k)], ['orlo', baffi(x - 26 * k, y + 6 * k, -1, k) + baffi(x + 26 * k, y + 6 * k, 1, k), f(3.6 * k)]]; };
   const MUSI = {
@@ -198,7 +203,7 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     'tigre-destra': [['orlo', O(868, 54, 12, 11)], ['buio', O(992, 158, 12, 10)]],
     leopardo: [['orlo', O(24, 26, 12, 13) + O(152, 22, 9, 14)], ...gatto(74, 132, .86)],
     'leopardo-destra': [['orlo', O(924, 88, 15, 13)], ['sotto', 'M940 176Q980 176 1010 200V290H930Z'], ['buio', O(988, 199, 14, 11)], ['orlo', 'M992 226Q962 250 930 232', 6], ['orlo', baffi(968, 206, -1, .9), 4]],
-    leone: [['ombra', 'M690-20H1020V340L930 440L840 420Q760 300 700 110Z'], ['luce', O(854, 88, 21, 21) + O(964, 86, 19, 21)], ['orlo', O(854, 90, 11, 11) + O(963, 88, 9, 11)], ['luce', O(910, 160, 66, 86)], ['buio', 'M891 176Q910 168 929 176Q924 194 910 200Q896 194 891 176Z'], ['orlo', 'M910 200V214M882 216Q896 232 910 214Q924 232 938 216', 6]],
+    leone: [['ombra', 'M560-40H1020V340L930 470L846 476Q800 446 808 402L768 424Q756 384 766 348L714 368Q714 330 714 298L652 312Q668 276 656 248L592 254Q612 226 520 196Z'], ['luce', O(854, 88, 21, 21) + O(964, 86, 19, 21)], ['orlo', O(854, 90, 11, 11) + O(963, 88, 9, 11)], ['luce', O(910, 160, 66, 86)], ['buio', 'M891 176Q910 168 929 176Q924 194 910 200Q896 194 891 176Z'], ['orlo', 'M910 200V214M882 216Q896 232 910 214Q924 232 938 216', 6]],
     leonessa: [['orlo', 'M842 26Q862 10 880 26L868 56H848Z'], ['buio', O(992, 168, 16, 12)], ['orlo', 'M980 200Q950 216 920 200', 6], ['orlo', baffi(954, 178, -1), 4.5]],
     // Volpe, lupo, iena
     volpe: [['orlo', 'M768 18L832 88L760 100ZM978 20L932 88L980 104Z'], ['ombra', 'M744 188L838 202Q882 212 906 250Q930 212 964 200L1010 184V280L936 330L918 480L850 500Q800 380 740 300Z'], ['buio', 'M888 246Q906 236 924 246Q920 262 906 270Q892 262 888 246Z'], ['orlo', 'M906 270V284M884 286Q896 298 906 284Q916 298 928 286', 6], ['ombra', 'M-10 560L96 566L150 730H-10Z'], ['orlo', 'M680 670L900 650V880H680ZM200 660L540 630V810H200Z']],
@@ -262,11 +267,16 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     delfino: [['orlo', 'M982 552Q930 536 884 496', 6]], squalo: [['orlo', 'M214 226Q198 262 214 300M242 222Q226 262 242 306M270 222Q254 264 270 310M30 304Q80 304 126 280', 7], ['ombra', 'M36 306L46 322L56 306L68 320L78 302L92 314L102 294Z']], salmone: [['orlo', 'M112 126Q136 170 112 222', 7]],
     // Uccelli
     corvo: [['orlo', 'M8 92Q80 74 150 88', 6]], cornacchia: [['orlo', 'M990 122Q950 104 910 104', 6]], merlo: [['ombra', 'M924-10H1010V50L944 40Q926 20 924-10Z']], passero: [['orlo', 'M862 72L950 122L858 132Q872 104 862 72Z'], ['ombra', 'M600-10Q790-20 840 60Q800 72 770 56Q700 40 600 60ZM860 132L842 210L790 190Q800 140 858 128Z']], pettirosso: [['orlo', 'M-10 80H66L80 100L64 120H-10Z']],
-    falco: [['ombra', 'M770 40Q860-30 960 0L980 50L950 62Q944 90 930 150Q906 130 906 86Q840 96 760 130Z'], ['orlo', 'M966 60L1010 90V150H980L962 104Z']], pescatore: [['orlo', 'M84 654Q170 638 264 632L240 664Q160 680 84 676Z']], aquila: [['orlo', 'M170 750Q196 726 224 740L216 800H170Z']], sparviere: [['orlo', 'M966 640L1010 700L968 690Z']],
+    falco: [['ombra', 'M770 40Q860-30 960 0L980 50L950 62Q944 90 930 150Q906 130 906 86Q840 96 760 130Z'], ['orlo', 'M966 60L1010 90V150H980L962 104Z']], 
     avvoltoio: [['orlo', 'M856 78Q900 90 900 180H862Q870 130 850 112Z'], ['ombra', 'M640 200Q720 220 800 190L790 260Q700 290 620 262Z']], martin: [['orlo', 'M-20 440V300L220 190L262 236L250 262L-20 440Z'], ['ombra', 'M300 60Q380 0 500 10Q600 60 660 200Q560 190 500 120Q400 60 300 60ZM420 150Q500 170 520 240Q440 230 420 150Z']],
-    rondine: [['orlo', 'M210 586L262 578L262 606L210 610ZM256 612Q310 600 350 640L300 680Q260 660 256 612Z']], colibri: [['orlo', 'M556 450H760V500H560Z', 0]], fagiano: [['orlo', O(958, 50, 24, 20)], ['luce', 'M880 100L970 130V160L870 134Z'], ['buio', O(962, 50, 11, 11)]], airone: [['orlo', 'M-10 34L170 34L214 64L160 92L-10 90ZM214 54Q262 30 304 72L336 128Q288 84 238 80Z']],
-    'cigno-nuota': [['ombra', 'M950 70L1010 124V150L920 100Z'], ['buio', 'M944 78L966 82L952 104L926 98Z']], astore: [['orlo', 'M488 14L500-6L512 14L500 26Z'], ['ombra', 'M440 330H560M440 384H560M440 438H560', 16], ['ombra', 'M100 120Q300 190 440 170M900 120Q700 190 560 170', 9]], 'falco-palude': [['orlo', 'M490 14L500-6L510 14L500 24Z'], ['orlo', 'M-10 90L110 130L60 230H-10ZM1010 90L890 130L940 230H1010Z']],
-    poiana: [['orlo', 'M330 640L430 560M370 690L460 600M410 720L490 620', 10]], gazza: [['ombra', 'M484 20L490-10L502 20L490 34Z']], succiacapre: [['orlo', 'M1010 74L966 76L940 88L990 100ZM700 250Q640 330 420 330Q560 300 640 230ZM300 210Q240 250 90 262L96 286Q240 290 330 250Z']], libellula: [['orlo', O(480, 92, 17, 20) + O(524, 92, 17, 20)], ['orlo', 'M470 200Q300 160 60 60M530 200Q700 160 940 60M470 250Q300 270 60 260M530 250Q700 270 940 260', 6]],
+    colibri: [['orlo', 'M556 450H760V500H560Z', 0]], fagiano: [['orlo', O(958, 50, 24, 20)], ['luce', 'M880 100L970 130V160L870 134Z'], ['buio', O(962, 50, 11, 11)]], airone: [['orlo', 'M-10 34L170 34L214 64L160 92L-10 90ZM214 54Q262 30 304 72L336 128Q288 84 238 80Z']],
+    // Rapaci in volo: le penne davanti dell'ala, più scure, e le remiganti.
+    aquila: [['medio', 'M549 235Q651 169 712 146L853 128Q724 193 643 253Q583 277 558 292ZM478 247Q360 215 296 212L155 238Q299 260 394 292Q459 297 487 303Z'], ['orlo', 'M812 321Q811 296 813 271M775 336Q774 311 775 286M738 347Q736 322 736 297M700 354Q697 329 697 304M661 357Q658 332 657 307M622 356Q619 331 616 306M895 101L859 136M895 145L859 161M888 189L855 187M872 231L845 211M851 265L833 231M254 410Q248 386 238 362M294 412Q288 388 279 364M333 411Q327 387 319 363M371 406Q366 382 359 357M409 397Q404 372 398 348M446 384Q442 359 436 335M108 226L153 247M121 267L160 272M141 308L172 295M170 342L189 315M200 369L206 330M621 496L590 461M490 517L509 474M602 508L578 468M512 523L522 477M581 518L565 473M535 525L537 478M560 532L546 444', 6]],
+    pescatore: [['medio', 'M531 142Q622 86 677 64L831 146Q674 112 595 169Q552 191 524 199ZM460 133Q385 57 338 22L168 64Q329 70 392 144Q428 176 453 190Z'], ['orlo', 'M756 271Q762 246 770 222M724 265Q730 241 738 216M693 259Q698 235 705 210M661 252Q666 228 673 203M630 244Q635 220 641 195M599 235Q603 210 608 186M568 225Q572 200 576 175M880 165L844 166M860 198L833 185M834 225L818 201M807 243L802 211M211 204Q212 178 209 153M243 206Q244 181 242 156M275 208Q276 183 275 158M307 209Q309 184 308 158M340 209Q341 184 341 158M372 207Q374 182 375 157M405 205Q407 180 408 155M117 71L151 80M127 108L157 102M146 141L168 121M168 165L181 135M510 393L496 361M421 382L441 354M495 397L487 363M434 389L450 358M479 398L478 363M449 394L459 361M463 406L471 342', 6]],
+    'falco-palude': [['medio', 'M584 393Q660 293 708 242L846 172Q725 294 664 392Q626 437 599 456ZM506 413Q391 359 325 338L170 341Q334 391 434 449Q489 471 521 476Z'], ['orlo', 'M858 331Q854 303 853 274M825 355Q820 326 819 298M791 376Q787 348 785 320M757 397Q752 369 750 340M723 415Q718 388 714 359M688 433Q683 405 678 377M653 449Q647 421 642 393M883 130L854 167M892 175L859 193M889 224L857 222M875 271L849 248M235 487Q225 460 212 434M275 492Q265 465 253 439M315 495Q305 468 294 442M354 497Q345 470 334 444M393 498Q385 471 375 444M432 496Q424 469 414 443M470 494Q463 467 454 440M117 321L161 339M131 365L169 365M157 407L184 390M191 441L204 409M682 738L646 674M581 763L583 689M666 746L636 678M598 763L594 689M650 752L625 682M616 761L604 687M635 767L601 628', 6]],
+    astore: [['medio', 'M526 310Q625 258 686 255L809 286Q675 325 580 372Q550 385 508 393ZM422 288Q353 200 298 172L173 151Q280 241 347 323Q369 347 405 371Z'], ['orlo', 'M664 500Q674 465 686 429M623 506Q633 471 644 435M585 502Q594 466 605 431M549 488Q558 452 568 416M866 278L809 300M844 330L796 331M812 379L778 359M773 419L754 382M732 449L731 400M219 406Q224 369 228 332M253 428Q259 391 263 354M290 440Q296 403 301 366M329 441Q336 405 341 368M125 120L168 164M123 177L167 197M133 234L173 230M153 287L184 261M178 331L199 286M453 802L444 691M289 767L342 669M425 802L427 690M314 779L358 676M397 800L409 689M341 788L375 681M366 808L411 596', 6]],
+    cigno: [['orlo', 'M10 172L84 92L114 152L28 200Z'], ['buio', 'M82 98Q104 110 112 140L92 152Q82 128 70 112Z'], ['orlo', 'M330 500Q420 360 600 330Q760 310 900 324M360 540Q470 430 640 408Q780 396 890 396M420 570Q540 490 680 470Q780 456 860 460', 8]],
+    poiana: [['orlo', 'M330 640L430 560M370 690L460 600M410 720L490 620', 10]], succiacapre: [['orlo', 'M1010 74L966 76L940 88L990 100ZM700 250Q640 330 420 330Q560 300 640 230ZM300 210Q240 250 90 262L96 286Q240 290 330 250Z']], libellula: [['orlo', O(480, 92, 17, 20) + O(524, 92, 17, 20)], ['orlo', 'M470 200Q300 160 60 60M530 200Q700 160 940 60M470 250Q300 270 60 260M530 250Q700 270 940 260', 6]],
     pipistrello: [['orlo', 'M470 60L462 96L480 104ZM534 50L548 100L528 104Z'], ['orlo', 'M430 200Q340 100 262 10M430 210Q300 220 150 380M440 220Q370 280 312 420M570 200Q660 100 738 10M570 210Q700 220 850 380M560 220Q630 280 688 420', 6], ['orlo', 'M486 156Q500 168 514 156', 5]],
     // Rettili
     biscia: [['ombra', 'M846 380L894 386L880 480L836 480Z']],
@@ -285,7 +295,12 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     // Quanto sporgono in alto ali e corna aggiunte, e da che parte sta il muso: servono a inquadrare la scena.
     const sopra = Math.max(0, ...parti.flatMap(({ s: z, a: [m, n] = [0, 0], in: [, py], k: j = 1, giro: g = 0, specchio = 1 }) => { const Z = Sagome[z], A = g * Math.PI / 180; return [[0, 0], [Z.w, 0], [0, Z.h], [Z.w, Z.h]].map(([u, v]) => -(py + ((u - m) * specchio * Math.sin(A) + (v - n) * Math.cos(A)) * j)); })) * .9;
     const occhio = S.o?.length ? S.o.reduce((t, o) => t + o[0], 0) / S.o.length / S.w - .5 : 0, muso = Math.abs(occhio) > .08 ? Math.sign(occhio) * verso : b.verso === '>' ? 1 : -1;
-    return { luogo, su: num('su') || 0, muso, vola: ['cielo', 'notte'].includes(luogo), misura: { largo: S.w * k, alto: (S.h + sopra) * k }, forma: ({ stringi = 1, ...altro_ } = {}) => Forbici.bestia(sagoma, { largo: largo * stringi, alto: alto * stringi, verso, toni: TONI[tono], manto: manto || undefined, seme: num('seme') || 5, parti, zone, disegni: tocchi.flatMap(t => t.disegni || []), occhi: !tocchi.some(t => t.occhi === false), ...altro_ }) };
+    return { luogo, su: num('su') || 0, muso, vola: ['cielo', 'notte'].includes(luogo), misura: { largo: S.w * k, alto: (S.h + sopra) * k }, forma: ({ stringi: z = 1, x = 500, y = 700, piatta, ...altro_ } = {}) => {
+      // La figura con dentro il suo mondo; piatta: 1 dà solo la sagoma di carta.
+      const pezzi = piana({ stringi: z, x, y, alone: 0, ...altro_ }); if (piatta || !window.Spirito || typeof document === 'undefined') return pezzi;
+      return Spirito.figura(pezzi, { q: [x - S.w * k * z / 2, y - S.h * k * z, S.w * k * z, S.h * k * z], luogo, tono, seme: num('seme') || nome.length });
+    } };
+    function piana({ stringi, ...altro_ }) { return Forbici.bestia(sagoma, { largo: largo * stringi, alto: alto * stringi, verso, toni: TONI[tono], manto: manto || undefined, seme: num('seme') || 5, parti, zone, disegni: tocchi.flatMap(t => t.disegni || []), occhi: !tocchi.some(t => t.occhi === false), ...altro_ }); }
   }
   window.Bestiario = { patronus, NOMI: RIGHE.map(([n]) => n) };
 })();

@@ -59,7 +59,6 @@ Le sagome degli animali in `comune/sagome.js`, e tre figure di `comune/oggetti.j
 | setter-passo | *Canis familiaris familiaris* | Tracy A. Heath | CC0 | [immagine](https://www.phylopic.org/images/6c9cb19d-1d8a-4215-88ba-d49cd4917a5e) |
 | foxterrier | *Canis familiaris familiaris* | David Orr | CC0 | [immagine](https://www.phylopic.org/images/4d83a0cd-cf06-4a32-9a5a-0a6b644158c1) |
 | cigno-volo | *Cygnus columbianus* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/0f9d6b91-1a7c-4743-a6d8-64391c25a95c) |
-| cigno-nuota | *Cygnus olor* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/5fa31c76-161d-4f37-91d4-57c389dee1ae) |
 | rondone | *Apus apus* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/3e6b9118-7aff-4b64-8c95-38b2ee49d922) |
 | gufo | *Bubo bubo* | the von Wright brothers | pubblico dominio | [immagine](https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775) |
 | assiolo | *Megascops asio* | Jason Dilworth | CC0 | [immagine](https://www.phylopic.org/images/287a0319-b793-4638-8b16-93839522a91e) |
@@ -67,25 +66,18 @@ Le sagome degli animali in `comune/sagome.js`, e tre figure di `comune/oggetti.j
 | civetta-nevi | *Bubo scandiacus* | xgirouxb | pubblico dominio | [immagine](https://www.phylopic.org/images/ea71ef37-b1ce-428b-84d0-438d0d954f32) |
 | barbagianni | *Tyto alba* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/5672d2a9-8f5f-449c-a6dd-ba4ebe3f768b) |
 | pettirosso | *Erithacus rubecula* | Anthony Caravaggi | CC0 | [immagine](https://www.phylopic.org/images/b0d54194-4105-4694-b670-b693df1640cf) |
-| pescatore | *Pandion haliaetus* | Steven Traver | CC0 | [immagine](https://www.phylopic.org/images/8353477c-dc5d-44b6-ab3c-9d0cdf4d64f7) |
-| falco-palude | *Pandion haliaetus* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/8715491e-668a-4850-84fc-7156852acfac) |
 | falco | *Falco peregrinus peregrinus* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/1d5f26b6-4a9a-48ad-b799-a83eadb078ca) |
 | merlo | *Turdus merula* | Anthony Caravaggi | CC0 | [immagine](https://www.phylopic.org/images/ec11f62e-ed3e-49bb-bcff-4e47b281d378) |
 | succiacapre | *Caprimulgus* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/19899811-afff-4ba8-8084-cc7fe762da7e) |
 | pipistrello | *Pipistrellus pipistrellus* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/fb007db0-cc86-4215-afdd-18f954244e2f) |
-| sparviere | *Accipiter nisus* | Beth Reinke | CC0 | [immagine](https://www.phylopic.org/images/92589388-08e3-422f-b452-aa7454411a9c) |
 | colibri | *Trochilidae* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/2bf1e800-5384-45cd-a533-ac940b8eadd6) |
 | fagiano | *Phasianus colchicus* | Mattia Menchetti | CC0 | [immagine](https://www.phylopic.org/images/8b720ff5-8e5a-4640-babc-cc30d6495a84) |
-| astore | *Accipiter gentilis* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/2ed36bac-299a-4c53-b6c5-3077ebee048a) |
-| aquila | *Aquila chrysaetos* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/20f92e20-e65b-4efd-b40f-b3aa8fde6011) |
 | corvo | *Corvus corax* | Caleb M. Gordon | CC0 | [immagine](https://www.phylopic.org/images/73ae2599-c13c-45a9-811d-5c75ef7c8037) |
 | avvoltoio | *Gyps fulvus* | Ferran Sayol | CC0 | [immagine](https://www.phylopic.org/images/609b0780-ac19-45a6-93e4-d50c0f7809ac) |
 | poiana | *Buteo buteo* | ChrBar | CC0 | [immagine](https://www.phylopic.org/images/ffc0b03a-9606-4d5a-9b2e-4eda2d63c85b) |
 | martin | *Alcedo atthis* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/75458c84-36a3-4182-879b-105b1ccbc849) |
-| rondine | *Hirundo rustica* | Matt Wilkins | CC0 | [immagine](https://www.phylopic.org/images/cf38be70-f0a8-4a47-b387-e797ec16c7c1) |
 | libellula | *Anax imperator* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/2ef6d810-dc60-4dd2-aaba-bc0313c66ff6) |
 | passero | *Passer domesticus* | Andy Wilson | CC0 | [immagine](https://www.phylopic.org/images/3a4cdd72-e553-40ad-838e-3b23037b2010) |
-| gazza | *Pica pica* | non indicato | CC0 | [immagine](https://www.phylopic.org/images/1f3bf322-4ca3-402f-80c9-0260843de5e4) |
 | delfino | *Tursiops truncatus* | Amy Beauvois | CC0 | [immagine](https://www.phylopic.org/images/4ac248c2-da47-4c20-ad5a-30c45dc38fa0) |
 | lontra | *Lutra sumatrana* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/31412d3c-4661-4a83-8b3e-b8ace47eb455) |
 | squalo | *Carcharodon carcharias* | Margot Michaud | CC0 | [immagine](https://www.phylopic.org/images/36d54b94-35a6-4a66-a41e-b8f28534e70c) |
@@ -127,6 +119,6 @@ Le sagome degli animali in `comune/sagome.js`, e tre figure di `comune/oggetti.j
 
 ## Disegnate per questo progetto
 
-Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
+Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, cigno, aquila, pescatore, falco-palude, astore, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
 
 Gli altri animali e le altre creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.

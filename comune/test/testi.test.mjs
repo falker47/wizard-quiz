@@ -20,7 +20,7 @@ test('ogni pagina ha titolo, descrizione e immagine per l’anteprima del link',
   }
 });
 test('il racconto del progetto c’è nelle due lingue, e si apre da ogni pagina', async () => {
-  const fs = await import('node:fs'); globalThis.Lingua ||= { t: x => x.it }; req('../progetto.js'); const { RACCONTO, TITOLO } = globalThis.Progetto; assert.equal(bilingui([TITOLO, ...RACCONTO], 'progetto').length, 6);
+  const fs = await import('node:fs'); globalThis.Lingua ||= { t: x => x.it }; req('../progetto.js'); const { RACCONTO, TITOLO } = globalThis.Progetto; assert.equal(bilingui([TITOLO, ...RACCONTO], 'progetto').length, 6); for (const f of ['larga', 'stretta']) assert.ok(fs.statSync(new URL(`../crediti/${f}.webp`, import.meta.url)).size < 120000, f);
   for (const { it, en } of RACCONTO) assert.ok(!/['"]/.test(it + en) && it.length <= 420 && en.length <= 420, it);
   for (const q of ['', 'cappello/', 'bacchetta/', 'patronus/']) { const s = fs.readFileSync(new URL(`../../${q}index.html`, import.meta.url), 'utf8'); assert.ok(s.includes('comune/progetto.js'), q); if (q) assert.ok(s.indexOf('comune/atlante.js') > 0, q); }
 });

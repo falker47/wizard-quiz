@@ -19,6 +19,7 @@ Aggiornato il 29/12/2026.
 - Dopo la settima prova (29/12/2026): nel patronus una scena su misura per ognuna delle 38 domande, come un viaggio per i sensi; i tre test si chiamano Originale, Esteso e Completo; sottotitoli della pagina iniziale uniformi e su una riga sola.
 - Dopo l'ottava prova (29/12/2026), nella pagina iniziale: via i due ganci sopra l'insegna della bottega; nel vortice del Patronus si muovono e si intrecciano i tre flussi, non il disegno intero. A riposo ogni movimento è piccolo, quasi impercettibile, come quello delle bandiere; l'animazione vera parte con il cursore sopra.
 - Dopo la nona prova (29/12/2026): il credito in fondo si apre e racconta com'è nato il progetto; prima di ogni test una guida da sfogliare (case con i maghi famosi, nuclei e legni, Patronus con la ricerca e le famiglie); icona del sito con i colori veri del teatro. Pagina iniziale sul telefono: titolo più piccolo, schede più in alto, profilo e lingue negli angoli del cielo.
+- Dopo la decima prova (29/12/2026): schermata di avvio ripensata per ogni quiz, con un luogo vivo al posto del telo e dell'oggetto sospeso (sala grande, bottega, lago); finali in due atti, con l'attesa e poi la svolta; Patronus ridisegnati come sagome di luce con dentro il paesaggio in cui vivono, con rapaci e cigni nuovi; racconto del progetto con una scena tutta sua (la traversata del lago); icona con la tavolozza della pagina iniziale.
 
 ## Decisioni
 
