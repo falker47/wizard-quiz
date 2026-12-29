@@ -11,11 +11,11 @@ test('percentuali: cifre intere che sommano 100, decimali e preposizioni', () =>
   for (const v of [[1, 1, 1, 0], [100, 250, 375, 25], [2, 3, 7, 11]]) assert.equal(Quote.percento(v).reduce((a, b) => a + b), 100); assert.equal(Quote.percento([0, 0, 0, 0]), null);
   assert.deepEqual([.0004, .008, .016, .041, .3].map(q => Quote.cifra(q, 'it')), ['<0,1%', '0,8%', '1,6%', '4,1%', '30%']); assert.equal(Quote.cifra(.041, 'en'), '4.1%'); assert.deepEqual(['0,8%', '1,6%', '4,1%', '8%', '11%', '18%'].map(Quote.nel), ['nello 0,8%', 'nell’1,6%', 'nel 4,1%', 'nell’8%', 'nell’11%', 'nel 18%']);
 });
-test('ogni pagina ha titolo, descrizione e immagine per l’anteprima del link', async () => {
+test('ogni pagina ha titolo, descrizione e immagine per l’anteprima del link, e si trova sui motori di ricerca', async () => {
   const fs = await import('node:fs'), radice = new URL('../../', import.meta.url), sito = 'https://falker47.github.io/wizard-quiz/', viste = new Set();
   for (const q of ['', 'cappello/', 'bacchetta/', 'patronus/']) {
     const s = fs.readFileSync(new URL(q + 'index.html', radice), 'utf8'), di = p => s.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]+)">`))?.[1], foto = di('og:image');
-    assert.equal(di('og:title'), s.match(/<title>(.+)<\/title>/)[1], q); assert.equal(di('og:url'), sito + q); assert.equal(di('description'), di('og:description')); assert.ok(di('description').length <= 125 && !viste.has(di('description')), q); viste.add(di('description'));
+    assert.ok(s.match(/<title>(.+)<\/title>/)[1].startsWith(di('og:title')), q); assert.equal(di('og:url'), sito + q); assert.equal(s.match(/<link rel="canonical" href="([^"]+)">/)?.[1], sito + q); assert.ok(!/noindex/.test(s), q); assert.equal(di('description'), di('og:description')); assert.ok(di('description').length <= 125 && !viste.has(di('description')), q); viste.add(di('description'));
     assert.ok(foto.startsWith(sito) && !viste.has(foto), q); viste.add(foto); assert.ok(fs.statSync(new URL(foto.slice(sito.length), radice)).size < 300000, foto);
   }
 });
