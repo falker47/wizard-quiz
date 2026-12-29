@@ -20,11 +20,11 @@
   });
   $('tappe').replaceChildren(...tappe);
 
-  let ora = '', pronta = false, largo, indicata = -1, vortice = null, giro = 0, passo = .8;
+  let ora = '', pronta = false, largo, indicata = -1, vortice = null, giro = 0, passo = 0;
   // Indicare un quiz abbassa le luci intorno: resta accesa la sua finestra, e il luogo dentro si muove (stile.css).
   function indica(i) { if (indicata === i) return; indicata = i; tappe.forEach((a, k) => a.classList.toggle('accesa', k === i)); $('tappe').classList.toggle('scelta', i >= 0); if (pronta) palco.luce({ buio: i >= 0 ? .42 : 0 }, 320); }
-  // I tre flussi del lago si ridisegnano a ogni istante, ognuno per conto suo; quando si indica il quiz girano più in fretta.
-  function avvolgi(dt) { if (!vortice || ridotto.matches) return; passo += ((QUIZ[indicata]?.id === 'patronus' ? 2.6 : .8) - passo) * Math.min(1, dt * 4); giro += dt * passo; vortice.flussi(giro).forEach((d, i) => vortice.pezzi[i].setAttribute('d', d)); }
+  // I tre flussi del lago: a riposo ondeggiano appena sul posto, come le bandiere del castello; quando si indica il quiz girano e si intrecciano davvero.
+  function avvolgi(ora, dt) { if (!vortice || ridotto.matches) return; passo += ((QUIZ[indicata]?.id === 'patronus' ? 2.6 : 0) - passo) * Math.min(1, dt * 3); giro += dt * passo; vortice.flussi([0, 1, 2].map(i => giro + .045 * Math.sin(ora * 1.3 + i * 2.1))).forEach((d, i) => vortice.pezzi[i].setAttribute('d', d)); }
   // Un risultato salvato che oggi non si sa più disegnare vale come nessun risultato: il menu si apre lo stesso.
   const VALIDO = { cappello: e => 'GRHS'.includes(e), bacchetta: e => e.legno in Disegno.LEGNI, patronus: e => Bestiario.NOMI.includes(e) }, esito = id => { const e = Profilo.risultato(id)?.id; return e && VALIDO[id](e) ? e : null; };
   // La luce ad anelli dentro una finestra, con il centro in (x, y) e grande in proporzione ad alta.
@@ -59,7 +59,7 @@
   $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
   Lingua.selettore($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', e => { if (e.persisted) scrivi(); });
   // I disegni prendono le misure dai bottoni: aspetta il carattere giusto, ma non più di un attimo.
-  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(() => { pronta = true; monta(); ciclo((ora, dt) => { palco.passo(ora, dt); avvolgi(dt); }); });
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(() => { pronta = true; monta(); ciclo((ora, dt) => { palco.passo(ora, dt); avvolgi(ora, dt); }); });
   addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(monta, 60); });
   addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') Lingua.altra(); else if (!Pannello.aperto) $('tappe').children[+e.key - 1]?.click(); });

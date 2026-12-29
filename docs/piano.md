@@ -17,7 +17,7 @@ Aggiornato il 29/12/2026.
 
 - Dopo la sesta prova (29/12/2026): candela spenta e accesa per «Sonno» e «Veglia», compleanno con un bambino in corona, icona della scheda con cappello e scintilla, pagina iniziale ripensata come un viaggio con il profilo in alto, cielo sfumato con il colore della casa ottenuta, bacchetta e patronus ottenuti dentro la scena, finali dei tre quiz all'altezza del resto.
 - Dopo la settima prova (29/12/2026): nel patronus una scena su misura per ognuna delle 38 domande, come un viaggio per i sensi; i tre test si chiamano Originale, Esteso e Completo; sottotitoli della pagina iniziale uniformi e su una riga sola.
-- Dopo l'ottava prova (29/12/2026), nella pagina iniziale: via i due ganci sopra l'insegna della bottega; nel vortice del Patronus si muovono e si intrecciano i tre flussi, non il disegno intero.
+- Dopo l'ottava prova (29/12/2026), nella pagina iniziale: via i due ganci sopra l'insegna della bottega; nel vortice del Patronus si muovono e si intrecciano i tre flussi, non il disegno intero. A riposo ogni movimento è piccolo, quasi impercettibile, come quello delle bandiere; l'animazione vera parte con il cursore sopra.
 
 ## Decisioni
 

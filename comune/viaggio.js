@@ -47,11 +47,11 @@
       ...[[112, -52, 15], [84, -66, 9], [126, -84, 11], [60, -50, 7], [98, -104, 8], [36, -62, 6]].map(([a, b, q], i) => ({ d: stella(a, b, q), t: A, luce: '#fff6d8', moto: 'scintilla', k: i + 1 }))].map(g);
   }
 
-  // I tre flussi del vortice salgono dall'acqua attorno allo stesso asse, ognuno con il suo passo, e si intrecciano. Per l'istante dato: sei tracciati, prima le parti che passano dietro, poi quelle davanti. Si parte da un momento in cui si vedono bene tutti e tre: con le animazioni ridotte resta quello.
-  const flussi = (x, y, w, h) => (ora = 0) => {
-    const d = Array(6).fill(''); ora += 2;
+  // I tre flussi del vortice salgono dall'acqua attorno allo stesso asse, ognuno con il suo passo, e si intrecciano. Dati i tre istanti, uno per flusso: sei tracciati, prima le parti che passano dietro, poi quelle davanti. Si parte da un momento in cui si vedono bene tutti e tre: con le animazioni ridotte resta quello.
+  const flussi = (x, y, w, h) => (istanti = [0, 0, 0]) => {
+    const d = Array(6).fill('');
     for (let i = 0; i < 3; i++) {
-      const g = i * 2.094, giro = s => g + .4 + 5 * s - ora + .3 * Math.sin(ora * .73 + g) + .24 * Math.sin(3 * s - ora * 1.55 + g), alto = .78 + .05 * Math.sin(ora * .82 + g), taglia = (da, a, su) => { d[i + 3 * su] += nastro(t => asse(da + (a - da) * t), t => largo(da + (a - da) * t), 40); };
+      const ora = istanti[i] + 2, g = i * 2.094, giro = s => g + .4 + 5 * s - ora + .3 * Math.sin(ora * .73 + g) + .24 * Math.sin(3 * s - ora * 1.55 + g), alto = .78 + .05 * Math.sin(ora * .82 + g), taglia = (da, a, su) => { d[i + 3 * su] += nastro(t => asse(da + (a - da) * t), t => largo(da + (a - da) * t), 40); };
       const asse = s => { const a = giro(s), q = w * (.1 + .31 * Math.max(0, s) ** .85) * (1 + .1 * Math.sin(4.2 * s - ora * 1.36 + g)); return [x + Math.cos(a) * q, y - h * (.05 + alto * s) + Math.sin(a) * q * .06]; };
       // Largo in mezzo, sottile alle estremità, dietro e nelle curve strette, dove altrimenti si accavallerebbe.
       const largo = s => { const [[a, b], [m, n], [u, v]] = [s - .01, s, s + .01].map(asse), k = (u - a) / 2, j = (v - b) / 2, curva = .8 * Math.hypot(k, j) ** 3 / (Math.abs(k * (b - 2 * n + v) - j * (a - 2 * m + u)) + 1e-6), l = h * .05 * Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, s)) ** .9)) ** .8 * (.7 + .3 * Math.sin(giro(s))) * (1 + .2 * Math.sin(6 * s - ora * 2.1 + g)) + .4; return l / (1 + (l / curva) ** 4) ** .25; };

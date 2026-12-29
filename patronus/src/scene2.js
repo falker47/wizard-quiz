@@ -24,7 +24,7 @@
             // La tenda a strisce.
             { d: 'M136 572L172 494H434L470 572Z' }, ...[0, 1].map(k => ({ d: [0, 1, 2, 3, 4, 5, 6, 7].filter(i => i % 2 === k).map(i => { const a = 172 + i * 32.75, b = 136 + i * 41.75; return `M${f1(a)} 494H${f1(a + 32.75)}L${f1(b + 41.75)} 572a20.900 17 0 0 1 -41.750 0Z`; }).join(''), luce: k ? '#fff0f5' : '#ff6f9f', voce: 0, riposo: .5 })) , { d: 'M300 494V470' , s: 5 }, { d: cara(303, 446, 24, -.3) }, { d: cara(303, 446, 20, -.3), luce: '#ffd36b', voce: 0, riposo: .5 }] },
           { z: .55, p: lume(X + 146, Y - 210, 46, 2) },
-          { z: .6, p: [...mosse(S, [[[-1], X, Y, 'bacchetta'], [[0], X - 8, Y, { verso: 1, mano: [X + 56, Y - 190], altra: [X - 62, Y - 118], gesto: 'pugno', testa: -14 }], [[1], X - 20, Y, { verso: 1, mano: [X + 52, Y - 168], altra: [X - 104, Y - 140], testa: -16, giro: -5 }]], [3, -1, '#d9c2ff']), ...lecca(X + 60, Y - 250, 40, 92, { voce: 0, solo: 1 })] },
+          { z: .6, p: [...lecca(X + 60, Y - 250, 40, 112, { voce: 0, solo: 1 }), ...mosse(S, [[[-1], X, Y, 'bacchetta'], [[0], X - 8, Y, { verso: 1, mano: [X + 59, Y - 163], altra: [X - 62, Y - 118], gesto: 'pugno', testa: -14 }], [[1], X - 20, Y, { verso: 1, mano: [X + 52, Y - 168], altra: [X - 104, Y - 140], testa: -16, giro: -5 }]], [3, -1, '#d9c2ff'])] },
           { z: .8, p: [{ d: 'M-900 826H1900V846H-900Z' }, { d: 'M-900 800H1900', s: 3, luce: '#d9c2ff', f: .3 }, { d: guizzi(218, 12, 852, 884), s: 3, luce: '#d9c8ff', f: .4 }] }],
       };
     },
@@ -46,8 +46,8 @@
         tinta: 'legno', q: [205, 895, 720], sole: [500, 480, .1], luci: [[T, 470, .14], [VX, 590, .13]], p: () => [
           { z: .06, p: [{ d: FIN, luce: '#233a66' }, { d: tanti(221, 18, r => stella(f1(140 + r() * 220), f1(250 + r() * 260), f1(4 + r() * 6))), luce: '#fff6dc', vivo: 1, ritaglio: { d: FIN } }, { d: tondo(300, 350, 34), luce: '#ffeec2', ritaglio: { d: FIN } }, { d: [150, 190, 235, 290, 340].map((x, i) => casa(x, 660, 50, 40 + i * 31 % 40, 30)).join(''), luce: '#101a34', ritaglio: { d: FIN } }] },
           { z: .1, p: [{ d: parete(FIN), buco: 1, v: .3, f: .55 }, { d: 'M250 240V640M135 470H365', s: 8, v: .5 }, { d: FIN, s: 12, v: .5 }, { d: tanti(222, 30, r => { const y = 250 + Math.floor(r() * 12) * 36; return `M${f1(380 + r() * 520)} ${y}h${f1(20 + r() * 50)}`; }), s: 3, v: .52 }] },
-          // Gli attrezzi appesi e il disegno del progetto.
-          { z: .16, p: [{ d: 'M396 268H884V276H396Z', v: .7 }, { d: 'M700 280v18M764 280v14M826 280v12', s: 4, v: .7 }, { d: 'M690 298h20v22h-6l4 84h-16l4-84h-6zM750 294h28l-4 26-4 90h-12l-4-90zM812 292h34v16h-34zM824 308h10v92h-10z', v: .74 }, { d: 'M420 290H604V430H420Z', luce: '#dce8f6', voce: 0, riposo: .36, f: .92 }, { d: 'M470 420V340l42-34 42 34V420M458 420H566M492 420V384h40V420M484 356h16M524 356h16M440 306v110M432 306h16M432 416h16', s: 3, luce: '#2d5fa8', voce: 0, riposo: .5 }] },
+          // Gli attrezzi appesi.
+          { z: .16, p: [{ d: 'M396 268H884V276H396Z', v: .7 }, { d: 'M700 280v18M764 280v14M826 280v12', s: 4, v: .7 }, { d: 'M690 298h20v22h-6l4 84h-16l4-84h-6zM750 294h28l-4 26-4 90h-12l-4-90zM812 292h34v16h-34zM824 308h10v92h-10z', v: .74 }] },
           // La luce della luna entra dalla finestra.
           { z: .2, p: [{ d: 'M140 640H360L640 860H330Z', luce: '#9fc0ee', f: .13 }] },
           { z: .3, p: [{ d: 'M390 712H884V738H390ZM420 738H446V1000H420ZM828 738H854V1000H828ZM446 800H828V816H446Z' }, { d: 'M390 712H884', s: 4, luce: '#ffd9a0', f: .45 }, { d: 'M470 800v-40h60v40zM560 800v-26h90v26zM690 800v-46h36v46z', v: .84 }, { d: 'M404 712v-34h34v34zM410 680l-6-40M420 680v-52M430 680l8-44', s: 5 }] },
