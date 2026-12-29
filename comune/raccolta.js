@@ -1,7 +1,7 @@
 // La pagina iniziale: tre bottoni grandi, uno per quiz. Sono tre finestre accese sullo stesso paesaggio: in fila su schermo largo, il castello sopra e le altre due sotto su schermo stretto.
 // Bottoni e scritte li dispone il CSS; i disegni (viaggio.js) si adattano a loro.
 (function () {
-  const { rgb, hex, misto, contrasto, caso, ciclo } = Motore, { t } = Lingua, $ = i => document.getElementById(i);
+  const { rgb, hex, misto, contrasto, caso, ciclo, ridotto } = Motore, { t } = Lingua, $ = i => document.getElementById(i);
   // Sotto ogni titolo una riga sola, con lo stesso corpo nelle tre finestre: quello che sta nello span si vede solo su schermo largo.
   const QUIZ = [
     { id: 'cappello', chiave: 'teatro-del-cappello', sotto: { it: 'Cappello Parlante, 28 domande', en: 'Sorting Hat, 28 questions' } },
@@ -20,9 +20,11 @@
   });
   $('tappe').replaceChildren(...tappe);
 
-  let ora = '', pronta = false, largo, indicata = -1;
+  let ora = '', pronta = false, largo, indicata = -1, vortice = null, giro = 0, passo = .8;
   // Indicare un quiz abbassa le luci intorno: resta accesa la sua finestra, e il luogo dentro si muove (stile.css).
   function indica(i) { if (indicata === i) return; indicata = i; tappe.forEach((a, k) => a.classList.toggle('accesa', k === i)); $('tappe').classList.toggle('scelta', i >= 0); if (pronta) palco.luce({ buio: i >= 0 ? .42 : 0 }, 320); }
+  // I tre flussi del lago si ridisegnano a ogni istante, ognuno per conto suo; quando si indica il quiz girano più in fretta.
+  function avvolgi(dt) { if (!vortice || ridotto.matches) return; passo += ((QUIZ[indicata]?.id === 'patronus' ? 2.6 : .8) - passo) * Math.min(1, dt * 4); giro += dt * passo; vortice.flussi(giro).forEach((d, i) => vortice.pezzi[i].setAttribute('d', d)); }
   // Un risultato salvato che oggi non si sa più disegnare vale come nessun risultato: il menu si apre lo stesso.
   const VALIDO = { cappello: e => 'GRHS'.includes(e), bacchetta: e => e.legno in Disegno.LEGNI, patronus: e => Bestiario.NOMI.includes(e) }, esito = id => { const e = Profilo.risultato(id)?.id; return e && VALIDO[id](e) ? e : null; };
   // La luce ad anelli dentro una finestra, con il centro in (x, y) e grande in proporzione ad alta.
@@ -38,8 +40,8 @@
     // Le finestre nell'ordine del paesaggio: bottega, castello, lago.
     const fila = [1, 0, 2].map(i => tappe[i]), R = fila.map(a => { const q = box(a.querySelector('.vetro')); return { x0: X(q.left), x1: X(q.right), y0: q.top * u, y1: q.bottom * u }; }), { luoghi, scena } = Viaggio.paesaggio({ larga: w * u, finestre: R, casa, bacchetta: esito('bacchetta'), patronus: esito('patronus') }), su = 90;
     fila.forEach((a, i) => {
-      const { luce, fuoco, fondo, davanti } = luoghi[i], r = R[i], vista = q => `${r.x0} ${r.y0 - q} ${r.x1 - r.x0} ${r.y1 - r.y0 + q}`, f = a.querySelector('.fondo'), d = a.querySelector('.davanti');
-      f.setAttribute('viewBox', vista(0)); f.innerHTML = fondo; d.setAttribute('viewBox', vista(su)); d.innerHTML = davanti; Object.assign(d.style, { top: -su / u + 'px', height: (r.y1 - r.y0 + su) / u + 'px' });
+      const { luce, fuoco, fondo, davanti, flussi } = luoghi[i], r = R[i], vista = q => `${r.x0} ${r.y0 - q} ${r.x1 - r.x0} ${r.y1 - r.y0 + q}`, f = a.querySelector('.fondo'), d = a.querySelector('.davanti');
+      f.setAttribute('viewBox', vista(0)); f.innerHTML = fondo; d.setAttribute('viewBox', vista(su)); d.innerHTML = davanti; if (i === 2) vortice = flussi && { flussi, pezzi: d.querySelectorAll('.flusso') }; Object.assign(d.style, { top: -su / u + 'px', height: (r.y1 - r.y0 + su) / u + 'px' });
       illumina(a, luce, (fuoco[0] - r.x0) / u, (fuoco[1] - r.y0) / u, (r.y1 - r.y0) / u * .8, i);
     });
     palco.colori = Viaggio.cielo(casa, largo); palco.misura(w, h, { x: 0, y: 0, w, h }); palco.monta(scena); palco.luce({ sole: scena.sole }, 1); $('teatro').classList.add('pronta');
@@ -57,7 +59,7 @@
   $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
   Lingua.selettore($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', e => { if (e.persisted) scrivi(); });
   // I disegni prendono le misure dai bottoni: aspetta il carattere giusto, ma non più di un attimo.
-  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(() => { pronta = true; monta(); ciclo(palco.passo); });
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(() => { pronta = true; monta(); ciclo((ora, dt) => { palco.passo(ora, dt); avvolgi(dt); }); });
   addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(monta, 60); });
   addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') Lingua.altra(); else if (!Pannello.aperto) $('tappe').children[+e.key - 1]?.click(); });

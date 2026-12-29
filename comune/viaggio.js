@@ -16,7 +16,7 @@
   let conta = 0;
   function disegna(pezzi, c) {
     const lontano = misto(c[0], c[3], .45);
-    const foglio = p => { const q = p.luce || hex(misto(c[5], lontano, 1 - (p.v ?? 1))), e = `<path d="${p.d}"${p.t ? ` transform="${p.t}"` : ''}${p.buco ? ' fill-rule="evenodd"' : ''}${p.s ? ` fill="none" stroke="${q}" stroke-width="${p.s}" stroke-linecap="round" stroke-linejoin="round"` : ` fill="${q}"`}${p.f ? ` opacity="${p.f}"` : ''}/>`; if (!p.ritaglio) return e; const id = 'orlo' + ++conta; return `<clipPath id="${id}"><path d="${p.ritaglio.d}"${p.ritaglio.t ? ` transform="${p.ritaglio.t}"` : ''}/></clipPath><g clip-path="url(#${id})">${e}</g>`; };
+    const foglio = p => { const q = p.luce || hex(misto(c[5], lontano, 1 - (p.v ?? 1))), e = `<path d="${p.d}"${p.flusso ? ' class="flusso"' : ''}${p.t ? ` transform="${p.t}"` : ''}${p.buco ? ' fill-rule="evenodd"' : ''}${p.s ? ` fill="none" stroke="${q}" stroke-width="${p.s}" stroke-linecap="round" stroke-linejoin="round"` : ` fill="${q}"`}${p.f ? ` opacity="${p.f}"` : ''}/>`; if (!p.ritaglio) return e; const id = 'orlo' + ++conta; return `<clipPath id="${id}"><path d="${p.ritaglio.d}"${p.ritaglio.t ? ` transform="${p.ritaglio.t}"` : ''}/></clipPath><g clip-path="url(#${id})">${e}</g>`; };
     let fuori = '', moto, k; for (const p of pezzi) { if (p.moto !== moto || p.k !== k) { if (moto) fuori += '</g>'; moto = p.moto; k = p.k; if (moto) fuori += `<g class="moto-${moto}"${k ? ` style="--k:${k}"` : ''}>`; } fuori += foglio(p); }
     return moto ? fuori + '</g>' : fuori;
   }
@@ -41,12 +41,25 @@
     return [{ d: 'M58-236V-316H54V-326H88V-316H84V-190H58Z' }, { d: 'M71-334C54-352 92-366 76-386S96-414 84-436', s: 8, luce: '#e7c9d6', f: .4, moto: 'fumo' }, { d: 'M-104 0L-112-140H-122L-60-228Q-20-290 6-300Q36-262 74-226L132-138H120L110 0Z' }, { d: 'M-112-140H-122L-60-228Q-20-290 6-300Q36-262 74-226L132-138Z', v: .82 }, { d: 'M-100-156Q-84-146-68-156T-36-156T-4-156T28-156T60-156T92-156T118-150M-78-186Q-62-176-46-186T-14-186T18-186T50-186T82-186M-54-216Q-38-206-22-216T10-216T42-216T66-214', s: 3.4 },
       { d: finestra(4, -228, 26, 34), luce: LUME }, { d: 'M4-228V-260M-9-241H17', s: 3 },
       { d: 'M-92-104H26V-24H-92Z', luce: '#ffcf7a' }, { d: 'M-96-108H30M-96-22H30M-92-64H26M-52-104V-24M-14-104V-24', s: 4 }, { d: LIBRI.map(([a, b, w, h]) => rett(a, b - h, w, h - 1)).join('') }, { d: 'M46 0V-86Q70-116 94-86V0Z', luce: '#7a4522' }, { d: 'M46 0V-86Q70-116 94-86V0Z', luce: LUME, moto: 'finestra', k: 1 }, { d: 'M46 0V-86Q70-116 94-86V0M70 0V-101M80-46h4', s: 3.4 }, { d: 'M-106 0H114V10H-106Z' },
-      ...[{ d: 'M-96-30V-62M96-30V-62', t: A, s: 4 }, { d: 'M-136-31L-60-34L20-31L88-34L137-30L139 2L136 31L70 33L-10 30L-84 33L-137 30L-139-2Z', t: A }, { d: 'M-130-25L-60-28L20-25L88-28L131-24L133 2L130 25L70 27L-10 24L-84 27L-131 24L-133-2Z', t: A, luce: '#ffe0a6' }, { d: 'M-122-12Q-60-16-10-12M30 17Q70 20 122 16M-118 14Q-96 16-74 14', t: A, s: 1.8, luce: '#d9a866' }, { d: tondo(-120, -17, 3) + tondo(121, -16, 3) + tondo(-120, 17, 3) + tondo(121, 17, 3), t: A },
+      ...[{ d: 'M-136-31L-60-34L20-31L88-34L137-30L139 2L136 31L70 33L-10 30L-84 33L-137 30L-139-2Z', t: A }, { d: 'M-130-25L-60-28L20-25L88-28L131-24L133 2L130 25L70 27L-10 24L-84 27L-131 24L-133-2Z', t: A, luce: '#ffe0a6' }, { d: 'M-122-12Q-60-16-10-12M30 17Q70 20 122 16M-118 14Q-96 16-74 14', t: A, s: 1.8, luce: '#d9a866' }, { d: tondo(-120, -17, 3) + tondo(121, -16, 3) + tondo(-120, 17, 3) + tondo(121, 17, 3), t: A },
       ...(bacchetta ? [...verga, { d: stella(...punta, 15), t: A, luce: '#ffffff', vivo: 1 }] : [{ ...verga[0], luce: undefined, v: 1 }, ...verga.slice(1).filter(p => !p.s && !p.luce)])].map(insegna),
       // Dalla punta della bacchetta, quando la si indica, escono scintille.
       ...[[112, -52, 15], [84, -66, 9], [126, -84, 11], [60, -50, 7], [98, -104, 8], [36, -62, 6]].map(([a, b, q], i) => ({ d: stella(a, b, q), t: A, luce: '#fff6d8', moto: 'scintilla', k: i + 1 }))].map(g);
   }
 
+  // I tre flussi del vortice salgono dall'acqua attorno allo stesso asse, ognuno con il suo passo, e si intrecciano. Per l'istante dato: sei tracciati, prima le parti che passano dietro, poi quelle davanti. Si parte da un momento in cui si vedono bene tutti e tre: con le animazioni ridotte resta quello.
+  const flussi = (x, y, w, h) => (ora = 0) => {
+    const d = Array(6).fill(''); ora += 2;
+    for (let i = 0; i < 3; i++) {
+      const g = i * 2.094, giro = s => g + .4 + 5 * s - ora + .3 * Math.sin(ora * .73 + g) + .24 * Math.sin(3 * s - ora * 1.55 + g), alto = .78 + .05 * Math.sin(ora * .82 + g), taglia = (da, a, su) => { d[i + 3 * su] += nastro(t => asse(da + (a - da) * t), t => largo(da + (a - da) * t), 40); };
+      const asse = s => { const a = giro(s), q = w * (.1 + .31 * Math.max(0, s) ** .85) * (1 + .1 * Math.sin(4.2 * s - ora * 1.36 + g)); return [x + Math.cos(a) * q, y - h * (.05 + alto * s) + Math.sin(a) * q * .06]; };
+      // Largo in mezzo, sottile alle estremità, dietro e nelle curve strette, dove altrimenti si accavallerebbe.
+      const largo = s => { const [[a, b], [m, n], [u, v]] = [s - .01, s, s + .01].map(asse), k = (u - a) / 2, j = (v - b) / 2, curva = .8 * Math.hypot(k, j) ** 3 / (Math.abs(k * (b - 2 * n + v) - j * (a - 2 * m + u)) + 1e-6), l = h * .05 * Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, s)) ** .9)) ** .8 * (.7 + .3 * Math.sin(giro(s))) * (1 + .2 * Math.sin(6 * s - ora * 2.1 + g)) + .4; return l / (1 + (l / curva) ** 4) ** .25; };
+      // Dove passa dall'altra parte dell'asse il flusso si taglia; il pezzo dietro continua un poco sotto quello davanti, così non si vede la giunta.
+      for (let j = 1, da = 0, z = Math.sin(giro(0)); j <= 48; j++) { const s = j / 48, q = Math.sin(giro(s)), a = q > 0 !== z > 0 ? s - q / (q - z) / 48 : s; if (a !== s || j === 48) { const su = z > 0; taglia(su ? da : Math.max(0, da - .008), su ? a : Math.min(1, a + .008), su); da = a; } z = q; }
+    }
+    return d;
+  };
   // Il Patronus sull'acqua: quello trovato, con il suo riflesso, oppure un vortice d'argento che non ha ancora deciso che cosa sarà.
   function argento(x, y, w, h, nome) {
     // Quando lo si indica l'acqua si apre in cerchi e salgono scintille.
@@ -54,8 +67,8 @@
     const p = nome && Bestiario.patronus(nome);
     if (p) { const k = Math.min(w / p.misura.largo, h / p.misura.alto), Y = y - (p.vola ? h * .2 : 0), corpo = p.forma({ x, y: Y, stringi: k }), ombra = p.forma({ x, y: 0, stringi: k, alone: 0, occhi: false }).filter(q => !q.ritaglio && !q.s), alto = p.misura.alto * k;
       return [...ombra.filter(q => q.luce === ombra[0].luce).map(q => ({ d: q.d, t: `translate(0 ${f1(y + 6)}) scale(1 -.62) ${q.t}`, luce: '#a9cdf2', f: .26, riflesso: true })), { d: tondo(x, f1(Y - alto * .5), f1(Math.max(alto, p.misura.largo * k) * .56)), luce: ARGENTO, f: .1, moto: 'alone' }, ...corpo.map(p => ({ ...p, moto: 'spirito' })), ...vita]; }
-    const r = caso(17), spira = i => { const a0 = i * 2.1 + .4; return s => { const t = Math.max(0, s), a = a0 + t * 5.4, q = w * (.1 + .34 * t ** .8); return [x + Math.cos(a) * q, y - h * (.06 + .74 * t) + Math.sin(a) * q * .3]; }; };
-    return [{ d: tondo(x, f1(y - h * .5), f1(Math.min(h * .56, w * .5))), luce: ARGENTO, f: .1, moto: 'alone' }, { d: tondo(x, f1(y - h * .52), f1(Math.min(h * .36, w * .34))), luce: ARGENTO, f: .16, moto: 'alone' }, ...[0, 1, 2].map(i => ({ d: nastro(spira(i), t => h * .05 * Math.max(0, Math.sin(Math.PI * t)) ** .8 + .4), luce: i ? '#eaf5ff' : ARGENTO, f: i ? .97 : .78, moto: 'spirito' })),
+    const r = caso(17);
+    return [{ d: tondo(x, f1(y - h * .5), f1(Math.min(h * .56, w * .5))), luce: ARGENTO, f: .1, moto: 'alone' }, { d: tondo(x, f1(y - h * .52), f1(Math.min(h * .36, w * .34))), luce: ARGENTO, f: .16, moto: 'alone' }, ...flussi(x, y, w, h)().map((d, i) => ({ d, luce: ['#8db4e6', '#b4d0f0', '#a0c2ea', '#d6e8ff', '#ffffff', '#eaf5ff'][i], f: i < 3 ? .9 : .97, moto: 'spirito', flusso: true })),
       { d: Array.from({ length: 22 }, () => { const a = r() * 6.28, q = .2 + r() * .8; return stella(f1(x + Math.cos(a) * w * .5 * q), f1(y - h * .52 + Math.sin(a) * h * .52 * q), f1(3 + r() * r() * 13)); }).join(''), luce: '#f4fbff', moto: 'spirito' }, ...vita];
   }
 
@@ -80,7 +93,7 @@
       [mix(T[1], T[2], .2), mix(T[2], '#ffe9a8', .35), mix(T[2], '#fffdf0', .7), mix(T[1], T[2], .6), K[4], K[5]],
       [mix(K[0], '#0f1c52', .8), mix(K[1], '#4f86cc', .82), mix(K[2], '#a9d4f7', .85), mix(K[0], '#27478f', .88), K[4], mix(K[5], '#0a1030', .6)]];
     const mare = { d: acqua, luce: '#3b5fae' }, spirito = argento(...l, wl, hb * .56, patronus), fondo = [[...lontani, ...(piramide ? [] : torri.rupe), ...prato], [...lontani, ...torri.rupe, ...prato], [...lontani, mare, ...spirito.filter(p => p.riflesso), onda(-.3, 28, .5, 1), onda(-.04, 50, .4, 2), onda(-.42, 78, .62, 3), ...prato]], davanti = [bottega(...b, sb, bacchetta), torri.mura, spirito.filter(p => !p.riflesso)];
-    return { luoghi: [0, 1, 2].map(i => ({ luce: LUCI[i], fuoco: [[b[0], b[1] - 250 * sb], [k[0], k[1] - 235 * sc], [l[0], l[1] - hb * .34]][i], fondo: disegna(fondo[i], LUCI[i]), davanti: disegna(davanti[i], [...LUCI[i].slice(0, 5), K[5]]) })),
+    return { luoghi: [0, 1, 2].map(i => ({ luce: LUCI[i], fuoco: [[b[0], b[1] - 250 * sb], [k[0], k[1] - 235 * sc], [l[0], l[1] - hb * .34]][i], flussi: i === 2 && !patronus && flussi(...l, wl, hb * .56), fondo: disegna(fondo[i], LUCI[i]), davanti: disegna(davanti[i], [...LUCI[i].slice(0, 5), K[5]]) })),
       scena: { q: [0, 1000, 0], sole: [500, f1(C.y0 + hc * .36), .05], p: () => [{ z: .05, p: [{ d: Array.from({ length: 90 }, () => stella(f1(500 + (r() - .5) * larga * 1.2), f1(60 + r() * 620), f1(3 + r() * r() * 10))).join(''), luce: '#ffe9c4', f: .9, vivo: 1 }] },
         { z: 0, p: lontani }, { z: 0, p: [torri.rupe[0]] }, { z: 0, p: [{ d: acqua, luce: hex(mix('#3b5fae', K[5], .6)) }] }, { z: 0, p: prato }, { z: 0, p: [{ d: colle(f1(Math.max(B.y1, C.y1) + 16), 8, 33) + erba(f1(Math.max(B.y1, C.y1) + 20), 32, 22) }] }] } };
   }
