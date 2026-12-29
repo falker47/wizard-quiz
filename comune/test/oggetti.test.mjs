@@ -8,9 +8,9 @@ test('ogni figura ha pezzi validi e si può mettere in scena e sulla carta', () 
   }
 });
 
-test('le figure sono ombre: solo le iridi hanno un colore vero', () => {
+test('le figure sono ombre: solo le iridi e le mele d’oro hanno un colore vero', () => {
   const colorate = Object.entries(Oggetti.FIGURE).filter(([, pezzi]) => pezzi.some(([k]) => !'OMLS'.includes(k))).map(([nome]) => nome);
-  assert.deepEqual(colorate.sort(), ['invidia', ...Array.from({ length: 9 }, (_, i) => 'occhio' + i)]);
+  assert.deepEqual(colorate.sort(), ['invidia', 'melo', ...Array.from({ length: 9 }, (_, i) => 'occhio' + i)]);
 });
 
 test('ogni scena di cappello e bacchetta ha una luce sua, con tracciati validi', () => {

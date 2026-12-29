@@ -41,8 +41,6 @@
       f.setAttribute('viewBox', vista(0)); f.innerHTML = fondo; d.setAttribute('viewBox', vista(su)); d.innerHTML = davanti; Object.assign(d.style, { top: -su / u + 'px', height: (r.y1 - r.y0 + su) / u + 'px' });
       illumina(a, luce, (fuoco[0] - r.x0) / u, (fuoco[1] - r.y0) / u, (r.y1 - r.y0) / u * .8, i);
     });
-    // Su schermo stretto profilo e lingue stanno a metà del castello: tra la cima della finestra e il cartello.
-    $('comandi').style.setProperty('--meta', (box(tappe[0].querySelector('.vetro')).top + box(tappe[0].querySelector('.terra')).top) / 2 + 'px');
     palco.colori = Viaggio.cielo(casa, largo); palco.misura(w, h, { x: 0, y: 0, w, h }); palco.monta(scena); palco.luce({ sole: scena.sole }, 1); $('teatro').classList.add('pronta');
     // Il paesaggio sale dal palco solo la prima volta e quando è arrivato un risultato nuovo.
     const segno = largo + JSON.stringify(QUIZ.map(q => esito(q.id))); if (segno !== ora) { ora = segno; palco.entra(); } else palco.mostra();
