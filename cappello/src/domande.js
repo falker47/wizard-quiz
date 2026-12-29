@@ -118,7 +118,7 @@
     D('muggle', 'dilemmi', ['Un Babbano ti ferma: è convinto che tu sappia fare magie. Che cosa gli rispondi?', 'A Muggle comes up to you, certain that you’re a witch or wizard. What do you say?'], [
       ['«E che cosa te lo fa pensare?»', '“And what makes you think that?”', [0, 100, 0, 0], 'sopracciglio', 'indaco'],
       ['«Certo. Vuoi una fattura in omaggio?»', '“I am. Care for a jinx, on the house?”', [0, 0, 0, 100], 'regalo', 'prima'],
-      ['«Esatto.» E me ne vado: scherzavo o no?', '“Quite right.” Then I walk off: was I joking or not?', [100, 0, 0, 0], 'porta', 'corallo'],
+      ['«Esatto.» E me ne vado, lasciandogli il dubbio che scherzassi', '“Quite right.” Then I walk off, leaving them to wonder if I was joking', [100, 0, 0, 0], 'porta', 'corallo'],
       ['«Adesso mi preoccupi. Chiamo un medico?»', '“Now I’m worried about you. Shall I call a doctor?”', [0, 0, 100, 0], 'malato', 'neve']]),
     D('nightmare', 'dilemmi', ['Quale incubo ti farebbe più paura?', 'Which nightmare would scare you most?'], [
       ['Sono su in alto, senza un solo appiglio', 'I’m somewhere terribly high, with nothing to hold on to', [0, 100, 0, 0], 'torre', 'cielo'],

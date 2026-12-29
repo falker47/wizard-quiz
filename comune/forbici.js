@@ -1,6 +1,7 @@
 // Forbici: tutte le sagome del teatro, disegnate a mano o fatte crescere con un caso ripetibile.
 // Coordinate di scena: x 0-1000 (i fogli proseguono da -900 a 1900), terra verso y 870.
 // Forma = { d tracciato, t trasformazione, v buio 0-1, luce colore acceso, f quanta luce, voce risposta che la accende, riposo quanto è accesa prima di scegliere,
+//           quando [-1, 0, 2] si vede solo con quelle risposte indicate (-1 = nessuna): per cambiare posa a una figura,
 //           s spessore se è un tratto, vivo tremola, buco i vuoti lasciano passare la luce }.
 (function () {
   const { caso } = Motore, { ICONE } = Icone;
@@ -31,7 +32,9 @@
   const fiore = (x, y, r, n, giro = 0) => Array.from({ length: n }, (_, i) => { const a = giro + i * 6.283 / n, b = 3.4 / n; return `M${f1(x)} ${f1(y)}Q${f1(x + Math.cos(a - b) * r)} ${f1(y + Math.sin(a - b) * r)} ${f1(x + Math.cos(a) * r)} ${f1(y + Math.sin(a) * r)}Q${f1(x + Math.cos(a + b) * r)} ${f1(y + Math.sin(a + b) * r)} ${f1(x)} ${f1(y)}Z`; }).join('');
   const foglie = (seme, n, x0, x1, y0, y1) => { const r = caso(seme); return Array.from({ length: n }, () => foglia(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 6 + r() * 8, r() * 6.3)).join(''); };
   const ali = (a, b, s) => `M${f1(a - s)} ${f1(b - s * .35)}Q${f1(a - s * .4)} ${f1(b - s * .5)} ${f1(a)} ${f1(b)}Q${f1(a + s * .4)} ${f1(b - s * .5)} ${f1(a + s)} ${f1(b - s * .35)}Q${f1(a + s * .4)} ${f1(b - s * .25)} ${f1(a)} ${f1(b + s * .28)}Q${f1(a - s * .4)} ${f1(b - s * .25)} ${f1(a - s)} ${f1(b - s * .35)}Z`;
-  const uccelli = (x, y, seme, n = 7) => { const r = caso(seme); return Array.from({ length: n }, () => ali(x + r() * 210, y + r() * 90, 7 + r() * 9)).join(''); };
+  // Uno stormo a cuneo: il capofila in (x, y), gli altri dietro su due file, sempre più piccoli; verso è la direzione in cui volano.
+  const stormo = (x, y, n = 7, a = 15, verso = 1) => Array.from({ length: n }, (_, i) => { const k = Math.ceil(i / 2), q = i % 2 ? 1 : -1; return ali(x - verso * k * a * 2.3, y + (q > 0 ? k * a * .95 : -k * a * .42), a * (1 - k * .11)); }).join('');
+  const uccelli = (x, y, seme, n = 7) => stormo(x + (seme % 2 ? 30 : 170), y + 30, n, 13, seme % 2 ? -1 : 1);
 
   // ---- Case e geometrie ----
   const guglia = (x, y, w, h) => `M${x - w / 2} 2600V${y}h${-w * .1}l${w * .6} ${-h}l${w * .6} ${h}h${-w * .1}V2600ZM${x - 1.5} ${y - h + 4}v-22h3v22zM${x} ${y - h - 17}l15 5l-15 5z`;
@@ -64,6 +67,49 @@
   const PUNTA = [51, -80], VERGA = 'M26.800-54.200L29.200-52.200L51.500-79.600L50.600-80.300Z';
   const punta = (x, y, s, verso = 1) => [f1(x + PUNTA[0] * s * verso), f1(y + PUNTA[1] * s)];
   const conBacchetta = (chi, x, y, s, verso = 1, altro = {}) => [chi(x, y, s, verso, { ...altro, posa: 'bacchetta' }), G(x, y, s, verso, VERGA, altro), { ...G(x, y, s, verso, VERGA, altro), s: 1.4 }];
+  // Un attore: una persona da mettere in posa, con due braccia e basta. Le misure sono quelle di ragazzo, bimbo e maga (verso 1 guarda a destra).
+  //   capo 'cappello' | 'corti' | 'lunghi' · corpo 'sta' | 'cammina' | 'siede' (piedi a terra, sedile alto 21) | 'rannicchia' (a terra, ginocchia al petto) | 'ginocchio'
+  //   mano, altra: dove arrivano la mano davanti e quella dietro, in coordinate di scena; senza, il braccio pende. Oltre la misura del braccio la mano si ferma prima.
+  //   gesto, gesto2: 'aperta' | 'pugno' | 'indica' | 'piatta' (palmo in su, regge qualcosa) · gomito, gomito2: 1 in giù, -1 in su
+  //   testa: gradi (positivi = guarda in giù) · testone: .82 per un adulto · guarda: -1 gira il volto dall'altra parte · occhio: { luce, voce, guarda: [x, y] }
+  //   tagli: colore delle pieghe della veste · indosso: [{ su: 'testa' | 'corpo', d, luce, v, s… }] cose che si muovono con lui, nelle misure della figura (corona, barba, zaino)
+  // Restituisce i pezzi, con .mano, .altra e .occhio: i punti veri dove appoggiare gli oggetti.
+  const CAPI = { cappello: 'M-21-86C-14-90-9-92-8-93C-7-106-3-118 10-126C7-118 9-114 14-112C9-111 7-104 8-93C12-91 18-89 25-87C14-82-8-81-21-86Z', corti: 'M-8-75C-14-83-13-94-6-97C-4-102 4-102 6-98C12-98 15-92 12-87C8-90 4-89 2-86C0-82-3-77-8-75Z', lunghi: 'M12-88C9-89 6-89 3-86C1-79-2-72-6-66C-10-59-17-54-25-53C-15-70-17-86-8-94C0-100 11-98 12-88Z' };
+  const CORPI = {
+    sta: { d: TUNICA, collo: [0, 0], davanti: [6, -59], dietro: [-5, -59], pieghe: 'M4-50C6-34 10-18 12-3M-5-48C-6-32-9-16-11-3' },
+    cammina: { d: 'M-3-67H5C9-65 12-60 12-54C13-42 18-28 25-15C16-10 8-9 0-10C-9-9-19-11-27-17C-19-29-14-41-12-52C-11-60-7-65-3-67ZM5-13L15-14L20-5C24-5 28-3 29 0H15C13-1 13-3 13-4ZM-19-15L-8-12L-14-4C-13-1-16 1-18 1L-28-6C-28-8-26-9-24-8Z', collo: [0, 0], davanti: [6, -59], dietro: [-5, -59], pieghe: 'M4-50C6-38 11-26 16-16M-5-48C-7-36-12-25-18-17' },
+    siede: { d: 'M-4-60H4C9-58 11-53 11-47C11-41 10-35 10-30C17-30 24-29 27-25C29-20 28-12 27-5C31-5 35-3 36 0H20C19-6 18-12 16-15C8-14-4-14-15-16C-18-22-14-36-13-45C-12-53-9-58-4-60Z', collo: [-1, 7], davanti: [5, -52], dietro: [-5, -52], pieghe: 'M8-27C14-27 20-25 23-21M-6-42C-8-33-9-26-8-20' },
+    rannicchia: { d: 'M-8-41H1C6-39 8-35 8-30L10-25C13-30 19-30 21-26C23-18 22-10 21-5C26-5 30-3 30 0H-18C-25-4-24-14-21-22C-19-31-15-39-8-41Z', collo: [-4, 26], davanti: [1, -33], dietro: [-8, -33], pieghe: 'M-11-28C-14-20-15-12-13-5M12-20C14-14 14-9 13-4' },
+    ginocchio: { d: 'M-3-55H5C10-53 12-48 12-42C12-36 13-31 15-27C21-28 26-26 27-21L27-5C31-5 34-3 35 0H18L16-14C12-13 8-13 5-12C3-7 0-2-6 0H-30C-30-4-25-7-19-8C-17-18-13-30-12-40C-11-48-8-53-3-55Z', collo: [0, 12], davanti: [6, -47], dietro: [-5, -47], pieghe: 'M4-38C5-28 7-20 6-14M-5-36C-7-26-10-17-13-10' },
+  };
+  // Un arto: più largo a un capo, con le estremità tonde; gira nello stesso verso delle altre sagome.
+  const arto = (x, y, r, X, Y, q) => { const a = Math.atan2(Y - y, X - x), g = (n, x, y, r, da) => Array.from({ length: n + 1 }, (_, i) => { const t = da + i * Math.PI / n; return `${f1(x + Math.cos(t) * r)} ${f1(y + Math.sin(t) * r)}`; }); return 'M' + [...g(6, x, y, r, a + Math.PI / 2), ...g(6, X, Y, q, a - Math.PI / 2)].join('L') + 'Z'; };
+  // La manica si allarga verso il polso e finisce con un taglio netto; il lembo di sotto pende un poco.
+  const manica = (x, y, r, X, Y, q) => { const a = Math.atan2(Y - y, X - x), c = Math.cos(a), z = Math.sin(a), g = Array.from({ length: 7 }, (_, i) => { const t = a + Math.PI / 2 + i * Math.PI / 6; return `${f1(x + Math.cos(t) * r)} ${f1(y + Math.sin(t) * r)}`; }), p = (u, v) => `${f1(X + u * c - v * z)} ${f1(Y + u * z + v * c)}`, k = c < 0 ? -1 : 1; return `M${g.join('L')}Q${p(-7, -r)} ${p(k > 0 ? -.5 : 1.5, -q * (k > 0 ? .86 : 1.12))}Q${p(1.6, 0)} ${p(k > 0 ? 1.5 : -.5, q * (k > 0 ? 1.12 : .86))}Q${p(-7, r)} ${g[0]}Z`; };
+  const MANI = {
+    pugno: (P, A) => A(0, 0, 4.4, 2.6, 0, 4.2) + A(-.5, -2.5, 1.8, 3.6, -3.6, 1.7),
+    aperta: (P, A) => A(-1, 0, 3.6, 2.4, 0, 3.9) + A(3, -2.6, 1.5, 9, -6.4, 1.2) + A(4, -1, 1.5, 11.6, -2.4, 1.2) + A(4, 1, 1.5, 11.4, 1.8, 1.2) + A(3, 2.8, 1.5, 9, 5.4, 1.2) + A(-.5, -2.6, 1.5, 3.2, -7.8, 1.3),
+    indica: (P, A) => A(0, 0, 4.2, 2.6, .4, 4) + A(3, -2.2, 1.7, 13.2, -2.8, 1.2) + A(-.5, -2.4, 1.6, 3, -5, 1.4),
+    piatta: (P, A) => A(-1.5, .4, 3.2, 3, .2, 2.7) + A(3, 0, 2.4, 11.5, -1.8, 1.4) + A(0, -1, 1.7, 5, -5, 1.3),
+  };
+  function attore(x, y, s, { verso = 1, capo = 'corti', corpo = 'sta', mano, altra, gesto = 'aperta', gesto2 = 'aperta', gomito = 1, gomito2 = 1, testa = 0, testone = 1, guarda = 1, occhio, tagli, indosso = [], giro = 0, ...altro } = {}) {
+    const C = CORPI[corpo], T = `translate(${f1(x)} ${f1(y)}) rotate(${giro}) scale(${s * verso} ${s})`, cg = Math.cos(giro * Math.PI / 180), sg = Math.sin(giro * Math.PI / 180);
+    const fuori = ([a, b]) => { const u = a * s * verso, v = b * s; return [+f1(x + u * cg - v * sg), +f1(y + u * sg + v * cg)]; }, dentro = ([X, Y]) => { const u = X - x, v = Y - y; return [(u * cg + v * sg) / (s * verso), (-u * sg + v * cg) / s]; };
+    const L = 21.5, braccio = ([a, b], meta, tipo, piega) => {
+      let [X, Y] = meta ? dentro(meta) : [a + (a > 0 ? 10 : -10), b + 39], d = Math.hypot(X - a, Y - b) || 1; const m = Math.min(d, L * 1.97); X = a + (X - a) * m / d; Y = b + (Y - b) * m / d; d = m;
+      const h = Math.sqrt(Math.max(0, L * L - d * d / 4)), nx = -(Y - b) / d, ny = (X - a) / d, k = meta ? piega * (X >= a ? 1 : -1) : a > 0 ? -1 : 1, ex = (a + X) / 2 + nx * h * k, ey = (b + Y) / 2 + ny * h * k, t = Math.atan2(Y - ey, X - ex), c = Math.cos(t), z = Math.sin(t), px = ex + (X - ex) * .72, py = ey + (Y - ey) * .72;
+      // Nelle misure della mano: x va verso le dita, y è il sotto; col braccio girato all'indietro la mano si specchia, così il pollice resta sopra.
+      const q = c < 0 ? -1 : 1, A = (u, v, r, U, V, R) => arto(X + u * c - v * q * z, Y + u * z + v * q * c, r, X + U * c - V * q * z, Y + U * z + V * q * c, R);
+      return { d: arto(a, b, 6.6, ex, ey, 6) + manica(ex, ey, 6, px, py, 8.4) + arto(px, py, 3.2, X, Y, 3) + (meta ? MANI[tipo](0, A) : A(0, 0, 3.4, 3, 0, 3.2)), mano: fuori([X, Y]), piega: `M${f1(a + 1)} ${f1(b + 3)}Q${f1(ex)} ${f1(ey)} ${f1(px - c * 3)} ${f1(py - z * 3)}` };
+    };
+    const B = braccio(C.davanti, mano, gesto, gomito), D = braccio(C.dietro, altra, gesto2, gomito2), [u, v] = C.collo, TT = `${T} translate(${u} ${v}) rotate(${testa} 1 -66) translate(0 -66) scale(${f1(guarda * testone * 100) / 100} ${testone}) translate(0 66)`;
+    const giraTesta = ([a, b]) => { const r = testa * Math.PI / 180, X = a * guarda * testone - 1, Y = (b + 66) * testone; return fuori([u + 1 + X * Math.cos(r) - Y * Math.sin(r), v - 66 + X * Math.sin(r) + Y * Math.cos(r)]); }, O = giraTesta([6.6, -84.5]);
+    const pezzi = [{ d: D.d + C.d + B.d, t: T, ...altro }, { d: TESTA + CAPI[capo], t: TT, ...altro }], { quando, voce, solo } = altro, con = { ...(quando && { quando }), ...(voce !== undefined && { voce }), ...(solo && { solo }) };
+    if (tagli) pezzi.push({ d: C.pieghe, t: T, s: 1.3, luce: tagli, f: .55, ...con }, { d: B.piega, t: T, s: 1.1, luce: tagli, f: .5, ...con });
+    for (const { su, ...p } of indosso) pezzi.push({ ...altro, ...p, t: su === 'corpo' ? T : TT });
+    if (occhio) { const o = { ...con, ...(occhio.voce !== undefined && { voce: occhio.voce }) }, [a, b] = occhio.guarda || [O[0] + verso * guarda * 9, O[1]], r = Math.hypot(a - O[0], b - O[1]) || 1; pezzi.push({ d: ovale(O[0], O[1], f1(2.5 * s), f1(3.2 * s)), luce: occhio.luce || '#fff6e0', ...o }, { d: tondo(O[0] + (a - O[0]) / r * s * .9, O[1] + (b - O[1]) / r * s, +f1(1.5 * s)), ...o }); }
+    return Object.assign(pezzi, { mano: B.mano, altra: D.mano, occhio: O });
+  }
   const seduto = (x, y, s, altro) => G(x, y, s, 1, 'M-37 0l7-52h8l-6 52zM37 0h-9l-6-52h8zM-38-58h76v8h-76zM-34-24h68v5h-68zM-7-112C-7-114-8-116-10-118C-19-126-19-142-9-148C-4-152 4-152 9-148C19-142 19-126 10-118C8-116 7-114 7-112C20-109 27-103 29-91C31-80 37-72 35-63C33-57 27-55 21-57C28-48 30-40 27-31H3L0-42L-3-31H-27C-30-40-28-48-21-57C-27-55-33-57-35-63C-37-72-31-80-29-91C-27-103-20-109-7-112ZM-21-33h12v19c3 1 5 4 4 7h-19c-1-4 1-6 3-7zM21-33V-14C23-13 25-11 24-7H5C4-10 6-13 9-14V-33z', altro);
   const professore = (x, y, s, verso = 1, altro, giro = 0) => ({ t: `translate(${x} ${y}) rotate(${giro}) scale(${s * verso} ${s})`, d: 'M-46 0C-38-40-34-86-28-124C-24-146-14-158-4-162C-8-170-9-176-8-182L-26-181C-18-188-10-192-6-194C-5-214 0-240-12-262C6-252 18-222 22-198C30-196 38-194 46-190L25-185C27-180 28-176 33-171L28-168C29-164 28-160 26-157C30-146 27-128 20-112C18-122 14-130 9-134C16-124 24-116 32-108L62-120C66-126 72-128 76-126L72-121L80-121L73-115C70-111 66-110 62-110L34-92C28-92 22-96 18-100C20-66 30-30 38 0Z', ...altro });
   const signore = (x, y, s, verso = 1, altro) => G(x, y, s, verso, 'M-22 0C-22-3-20-5-17-5L-15-72H22L24-5C30-5 35-3 36 0H11L5-52L-1-5C3-4 5-2 5 0ZM-6-153L7-153C17-151 23-138 24-116C25-98 26-76 28-56L-30-56C-27-76-27-98-26-120C-25-140-18-151-6-153ZM-6-149C-6-156-9-160-10-166C-12-173-11-181-10-186H20C20.500-181 20.500-179 20-176L25.500-168C25.500-166 23.500-165.500 21-165.500C22-163 21.500-160 19.500-157.500C17-155 13-155 10-155L10-149ZM-18-181C-14-184-12-185-11-187C-13-201-6-209 5-209C16-209 23-201 21-187C23-185 25-184 29-181C18-176-8-176-18-181ZM4-146C15-144 23-133 27-117L45-108L41-95C31-97 21-101 14-108C8-118 3-130 2-138ZM41-107C44-111 50-111 52.500-107C55-103 54-97 50-95C46-93 41-95 40-98ZM44.5-100L50.5-100L53-3C53-1 48-1 48-3L44.5-100ZM42-109C42-115 53-115 53-109C53-106 42-106 42-109Z', altro);
@@ -118,5 +164,5 @@
   const CAPPELLO = 'M-102 4C-96-14-66-22-52-25C-49-58-43-90-27-121C-15-149 6-172 35-187C53-195 67-187 74-170C62-177 52-174 46-163C36-146 37-126 41-102C47-74 50-48 54-25C70-21 98-14 104 5C74 21 42 25 0 25C-42 25-78 21-102 4Z';
   const OCCHI = 'M-33-70Q-21-85-5-73Q-17-64-33-70ZM11-73Q25-85 37-69Q23-63 11-73Z', BOCCA = 'M-40-36Q-22-30-2-29Q18-29 39-38Q24-14-2-13Q-26-14-40-36Z', PIEGHE = 'M-36-88Q-20-98-4-88M12-88Q26-98 40-86M-30-104Q0-116 30-108M-6-140Q8-150 26-146';
 
-  window.Forbici = { caso, f1, foglia, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, G, persona, ragazzo, bimbo, maga, conBacchetta, punta, seduto, professore, signore, troll, volante, candela, lampione, posa, pensiero, disco, bestia, ombraDi, ARGENTO, ARGENTO_SCURO, ARGENTO_CANDIDO, ARGENTO_PEZZATO, ARGENTO_GRIGIO, CAPPELLO, OCCHI, BOCCA, PIEGHE };
+  window.Forbici = { caso, f1, foglia, albero, abete, colle, erba, terra, piano, felci, cespuglio, fiore, foglie, ali, stormo, uccelli, guglia, merli, arco, casa, parete, scaffale, tondo, ovale, rett, stella, raggi, fiamma, ricciolo, G, persona, ragazzo, bimbo, maga, attore, arto, conBacchetta, punta, seduto, professore, signore, troll, volante, candela, lampione, posa, pensiero, disco, bestia, ombraDi, ARGENTO, ARGENTO_SCURO, ARGENTO_CANDIDO, ARGENTO_PEZZATO, ARGENTO_GRIGIO, CAPPELLO, OCCHI, BOCCA, PIEGHE };
 })();

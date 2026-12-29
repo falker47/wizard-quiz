@@ -33,7 +33,7 @@ Chow Dog|chow|<|a||monti
 Newfoundland|terranova|<|s||mare
 Borzoi|borzoi|<|c|pezze|neve|seme=17
 West Highland Terrier|westie|<|c||monti
-Irish Wolfhound|levriero-grande|>|a||monti
+Irish Wolfhound|levriero-grande|<|a||monti
 Mastiff|mastino|<|a||colline
 Bloodhound|bloodhound|<|g|sella|bosco
 Ibizan Hound|podenco|>|c|pezze|colline|seme=4
@@ -73,12 +73,12 @@ Brown Owl|allocco|<|a|piume|bosco|becco
 Little Owl|civetta|<|g|piume|colline|alto=78,becco
 Osprey|pescatore|<|a||mare
 Marsh Harrier|falco-palude|<|g||canne
-Nightjar|succiacapre|>|g|macchie|notte
+Nightjar|succiacapre|<|g|macchie|notte
 Falcon|falco|<|a|piume|monti
 Blackbird|merlo|<|s||bosco|alto=80
 Great Grey Owl|allocco|>|g|piume|neve|dischi,becco
 Bat|pipistrello|<|s||notte
-Sparrowhawk|sparviere|>|a||bosco
+Sparrowhawk|sparviere|>|a||bosco|su=84
 White Swan|cigno-nuota|<|c||lago
 Hummingbird|colibri|>|c||cielo|alto=86
 Pheasant|fagiano|<|a|macchie|canne
@@ -94,7 +94,7 @@ Swallow|rondine|<|a||cielo
 Dragonfly|libellula|<|c||lago
 Sparrow|passero|>|a||tetti|alto=78
 Crow|cornacchia|<|s||tetti
-Magpie|gazza|<|s||bosco|gazza
+Magpie|gazza|<|s||bosco|gazza,su=30
 Heron|airone|<|g||lago
 Peacock|pavone|<|a||colline
 Dolphin|delfino|>|a||mare
@@ -171,7 +171,7 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
     maschera: { zone: [{ tono: 'orlo', d: 'M10 60L60 20L110 80L170 60L214 20L250 90L270 200L226 250L200 160L150 120L104 150L70 130L40 170L8 200Z' }] },
     unicorno: { disegni: [{ tono: 'chiaro', d: 'M42 52L-64-190L84 30Z' }, { tono: 'orlo', s: 7, d: 'M22 6l36-16M2-40l32-16M-18-86l24-12M-38-130l16-8' }] },
     alato: { parti: ali([370, 250], .72, 8) }, alato2: { parti: ali([600, 190], .8, 8).map(p => ({ ...p, in: [1200 - p.in[0], p.in[1]], specchio: -1, giro: -p.giro })) },
-    ippogrifo: { parti: ali([370, 260], .8, 8), disegni: [{ tono: 'chiaro', d: 'M150-30C80-60 10-30-12 40C-60 60-100 110-92 190C-70 160-40 150-10 156C10 190 50 210 90 200C120 260 130 330 190 380C260 420 380 330 420 220C420 120 330 60 270 20C240-10 200-24 150-30Z' }, { tono: 'ombra', d: 'M22 10C-60 20-132 84-122 204C-98 168-52 158 8 160C24 116 30 60 22 10Z' }, { tono: 'orlo', s: 8, d: 'M-104 150Q-50 118 8 116M22 38L96 44' }, { tono: 'chiaro', d: 'M150-28L262-88L222-12L330-40L262 40Z' }, { tono: 'orlo', s: 9, d: 'M150 120q14 26 34 0M200 150q14 26 34 0M170 200q14 26 34 0M230 90q14 26 34 0M250 210q14 26 34 0M210 270q14 26 34 0M290 150q14 26 34 0M130 60q12 22 30 0' }, { tono: 'buio', d: 'M40 62a17 17 0 1 0 34 0a17 17 0 1 0-34 0z' }], occhi: false },
+    ippogrifo: { parti: ali([370, 260], .8, 8), disegni: [{ tono: 'chiaro', d: 'M150-30C80-60 10-30-12 40C-60 60-100 110-92 190C-70 160-40 150-10 156C10 190 50 210 90 200C120 260 130 330 190 380C260 420 380 330 420 220C420 120 330 60 270 20C240-10 200-24 150-30Z' }, { tono: 'ombra', d: 'M22 10C-60 20-132 84-122 204C-98 168-52 158 8 160C24 116 30 60 22 10Z' }, { tono: 'orlo', s: 8, d: 'M-104 150Q-50 118 8 116M22 38L96 44' }, { tono: 'chiaro', d: 'M150-28L262-88L222-12L330-40L262 40Z' }, { tono: 'orlo', s: 9, d: 'M150 120q14 26 34 0M200 150q14 26 34 0M170 200q14 26 34 0M230 90q14 26 34 0M250 210q14 26 34 0M210 270q14 26 34 0M290 150q14 26 34 0M130 60q12 22 30 0' }, { tono: 'buio', d: 'M40 62a17 17 0 1 0 34 0a17 17 0 1 0-34 0z' }], occhi: false, naso: false },
     sonaglio: { disegni: [{ tono: 'orlo', d: [[14, 236, 17], [-6, 252, 20], [-28, 270, 22], [-51, 289, 20], [-70, 305, 15]].map(([x, y, r]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join('') }, { tono: 'luce', s: 5, d: 'M-6 238q10 10 4 28M-28 254q12 12 6 32M-50 273q12 12 6 32' }] },
     thestral: { parti: pelle([380, 230], .78, -6), disegni: [{ tono: 'orlo', s: 9, d: 'M430 200q-26 70 6 150M480 190q-26 80 4 170M530 190q-24 80 4 166M580 190q-20 70 4 150M300 110q60 40 120 60q180 20 330-20' }, { tono: 'occhio', d: 'M60 140a19 19 0 1 0 38 0a19 19 0 1 0-38 0z' }], occhi: false },
     erumpent: { disegni: [{ tono: 'orlo', d: 'M872 452Q1000 330 1000 20Q1060 340 968 540Z' }, { tono: 'orlo', s: 12, d: 'M40 220q-90 60-60 200M-20 420q-40 40-20 90M-20 420q20 50 10 100' }] },
@@ -278,10 +278,14 @@ Dragon|drago|<|a|squame|monti|drago`.trim().split('\n').map(r => { const [nome, 
   function patronus(nome) {
     const b = Object.fromEntries(RIGHE)[nome]; if (!b) return null; const { sagoma, tono, manto, luogo, altro } = b, num = k => +(altro.find(a => a.startsWith(k + '=')) || '').split('=')[1], destra = A_DESTRA.has(sagoma), verso = (b.verso === '>') === destra ? 1 : -1;
     const S = Sagome[sagoma], q = (num('alto') || 100) / 100, tocchi = altro.map(a => TOCCHI[a]).filter(Boolean), grande = tocchi.some(t => t.parti);
-    const musi = MUSI[sagoma] || [], fondo = ['sotto', ...(/strisce|macchie|rosette/.test(manto) ? ['faccia'] : [])], voce = ([tono, d, s]) => ({ tono: fondo.includes(tono) ? 'luce' : tono, d, ...(s ? { s } : {}) });
+    const musi = (MUSI[sagoma] || []).filter(m => m[0] !== 'buio' || !tocchi.some(t => t.naso === false)), fondo = ['sotto', ...(/strisce|macchie|rosette/.test(manto) ? ['faccia'] : [])], voce = ([tono, d, s]) => ({ tono: fondo.includes(tono) ? 'luce' : tono, d, ...(s ? { s } : {}) });
     const zone = [...musi.filter(m => fondo.includes(m[0])).map(voce), ...tocchi.flatMap(t => t.zone || (t.zona ? [{ tono: t.zona === 'candido' ? 'ombra' : tono === 'c' ? 'ombra' : 'orlo', d: ZONE[sagoma] }] : [])), ...musi.filter(m => !['sotto', 'faccia'].includes(m[0])).map(voce)];
     if (tocchi.some(t => t.becco)) { const [[x1, y1, r = 13], [x2, y2]] = S.o, m = (x1 + x2) / 2, y = (y1 + y2) / 2; tocchi.push({ disegni: [{ tono: 'ombra', d: `M${m - r * .5} ${y + r * .4}Q${m} ${y - r * .3} ${m + r * .5} ${y + r * .4}L${m} ${y + r * 1.9}Z` }] }); }
-    return { luogo, vola: ['cielo', 'notte'].includes(luogo), forma: (altro_ = {}) => Forbici.bestia(sagoma, { largo: (grande ? 660 : 740) * q, alto: (grande ? (sagoma === 'occamy' ? 500 : 420) : 500) * q, verso, toni: TONI[tono], manto: manto || undefined, seme: num('seme') || 5, parti: tocchi.flatMap(t => t.parti || []), zone, disegni: tocchi.flatMap(t => t.disegni || []), occhi: !tocchi.some(t => t.occhi === false), ...altro_ }), misura: S };
+    const largo = (grande ? 660 : 740) * q, alto = (grande ? (sagoma === 'occamy' ? 500 : 420) : 500) * q, k = Math.min(largo / S.w, alto / S.h), parti = tocchi.flatMap(t => t.parti || []);
+    // Quanto sporgono in alto ali e corna aggiunte, e da che parte sta il muso: servono a inquadrare la scena.
+    const sopra = Math.max(0, ...parti.flatMap(({ s: z, a: [m, n] = [0, 0], in: [, py], k: j = 1, giro: g = 0, specchio = 1 }) => { const Z = Sagome[z], A = g * Math.PI / 180; return [[0, 0], [Z.w, 0], [0, Z.h], [Z.w, Z.h]].map(([u, v]) => -(py + ((u - m) * specchio * Math.sin(A) + (v - n) * Math.cos(A)) * j)); })) * .9;
+    const occhio = S.o?.length ? S.o.reduce((t, o) => t + o[0], 0) / S.o.length / S.w - .5 : 0, muso = Math.abs(occhio) > .08 ? Math.sign(occhio) * verso : b.verso === '>' ? 1 : -1;
+    return { luogo, su: num('su') || 0, muso, vola: ['cielo', 'notte'].includes(luogo), misura: { largo: S.w * k, alto: (S.h + sopra) * k }, forma: ({ stringi = 1, ...altro_ } = {}) => Forbici.bestia(sagoma, { largo: largo * stringi, alto: alto * stringi, verso, toni: TONI[tono], manto: manto || undefined, seme: num('seme') || 5, parti, zone, disegni: tocchi.flatMap(t => t.disegni || []), occhi: !tocchi.some(t => t.occhi === false), ...altro_ }) };
   }
   window.Bestiario = { patronus, NOMI: RIGHE.map(([n]) => n) };
 })();

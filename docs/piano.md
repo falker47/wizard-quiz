@@ -1,6 +1,6 @@
 # Piano
 
-Aggiornato il 28/12/2026.
+Aggiornato il 29/12/2026.
 
 ## Cosa vuole Maurizio
 
@@ -15,6 +15,8 @@ Aggiornato il 28/12/2026.
 - Dopo la seconda prova (28/12/2026): Tassofrasso, lingua con le due scelte in vista, animali del patronus solo alla fine, frase dell'esito coerente con la spiegazione, finale più rapido con battute semplici, oggetti e creature da scegliere disegnati bene ma sempre come ombre, una scena per ogni specie di animale, testi inglesi controllati e poi adattati in italiano, il suo footer.
 - Scene meno curate rifatte (28/12/2026): statura, compleanno e incrocio nella bacchetta; sinistra o destra, come vorresti che ti guardassero, il compagno che ha barato, quando non ci sarai più e il troll nello studio nel cappello. Le risposte sono cose vere dentro la scena, non icone in cerchi. Maurizio ha confrontato prima e dopo e ha promosso tutto tranne il troll del ponte, che resta quello alto con la clava alzata.
 
+- Dopo la sesta prova (29/12/2026): candela spenta e accesa per «Sonno» e «Veglia», compleanno con un bambino in corona, icona della scheda con cappello e scintilla, pagina iniziale ripensata come un viaggio con il profilo in alto, cielo sfumato con il colore della casa ottenuta, bacchetta e patronus ottenuti dentro la scena, finali dei tre quiz all'altezza del resto.
+
 ## Decisioni
 
 | Tema | Scelta |
@@ -26,7 +28,8 @@ Aggiornato il 28/12/2026.
 | Colori delle figure | la figura resta d'ombra; gli intagli prendono il colore di cui parla la risposta (mele d'oro, calice viola, gatto rosso). Le tavolozze delle risposte corrispondono al loro nome |
 | Luci delle risposte | spente finché non se ne indica una, poi se ne accende una sola, nella scena e sulla carta. Dove la scena non ha cose da accendere compare una nuvoletta sopra chi pensa |
 | Titoli dei quiz | Il Cappello Parlante, La bottega delle Bacchette, Il tuo Patronus. «Il teatro del Cappello» in italiano non voleva dire niente |
-| Pagina iniziale | sipario aperto sul castello di sera, con candele e torri (28/12/2026). Prima era il sipario chiuso |
+| Pagina iniziale | Un paesaggio solo (29/12/2026), con bottega, castello e lago uniti da una strada, e davanti a ogni luogo una finestra ad arco che è il bottone, con sotto un cartello chiaro. Schermo largo: tre finestre in fila, quella del castello, in mezzo, è più alta. Schermo stretto: il castello sopra, bottega e lago sotto. Profilo e lingue stanno nel cielo, non sui teli: nei due angoli su schermo largo, ai lati del castello e a metà della sua altezza su schermo stretto. Su schermo stretto il credito sta su una riga sola. Dentro ognuna la luce è diversa da fuori (tramonto, luna piena, notte) perché si capisca che si clicca. Quando se ne indica una le altre vanno in ombra e il luogo si anima: insegna e scintille, stanze che si accendono, cerchi sull'acqua. Niente Cappello sul castello. Il cielo è sempre notte viola: la casa ottenuta lo sfuma intorno al castello, abbastanza da riconoscerla, e verso i bordi torna il viola. Prima dei test è neutra: nessuna casa, insegna con la sola ombra, vortice d'argento. Ogni risultato la cambia. Scartati: biglietti piccoli accanto ai luoghi, perché confusi e poco visibili; su schermo stretto le tre locandine impilate, perché sembravano un altro menu |
+| Finali | la casa nella sua sala, con i compagni; la bacchetta nella bottega, con il ramo del suo legno sull'arco e la creatura del nucleo nella luce; il patronus che mette in fuga le ombre. Le 38 bacchette hanno ognuna la sua forma |
 | Case in italiano | Grifondoro, Corvonero, Tassofrasso, Serpeverde: Tassofrasso l'ha chiesto Maurizio |
 | Frase dell'esito | nel patronus è l'inizio della spiegazione «Che cosa dice di te», così esito, quadretto e dettagli dicono la stessa cosa |
 | Finale | circa 8 secondi: due battute brevi, chi lancia, la scia, la figura e infine il nome |

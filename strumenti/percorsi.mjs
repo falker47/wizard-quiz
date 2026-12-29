@@ -15,7 +15,7 @@ const QUIZ = {
   },
   bacchetta() {
     const { DOMANDE, LEGNI, NUCLEI, FLESSIBILITA } = dom('bacchetta');
-    return leggi('../bacchetta/test/vettori-wizardmore.json').percorsi.map(([cod, l, n, p, f]) => ({ cod, scelte: Object.fromEntries(DOMANDE.map((d, i) => [d.id, +cod[i]])), attesi: [LEGNI[l][0]], frase: `Con ${NUCLEI[n][0]}, ${p} pollici, ${FLESSIBILITA[f][0]}.`, domande: 7 }));
+    return leggi('../bacchetta/test/vettori-wizardmore.json').percorsi.map(([cod, l, n, p, f]) => ({ cod, scelte: Object.fromEntries(DOMANDE.map((d, i) => [d.id, +cod[i]])), attesi: [LEGNI[l]], frase: `Con ${NUCLEI[n][0]}, ${p} pollici, ${FLESSIBILITA[f]}.`, domande: 7 }));
   },
   patronus() {
     const { DOMANDE } = dom('patronus'), { PATRONUS } = req('../patronus/src/nomi.js'), P = req('../patronus/src/punteggio.js');

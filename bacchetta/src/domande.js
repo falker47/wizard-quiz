@@ -48,21 +48,21 @@
       ['Il guanto nero', 'The black glove', 'guanto', 'nero']]),
   ];
 
-  // Legni: nome italiano e colore della bacchetta.
+  // Legni: nome italiano. L’aspetto di ognuno sta in disegno.js.
   const LEGNI = {
-    'Silver Lime': ['Tiglio argentato', 'chiaro'], Rowan: ['Sorbo', 'chiaro'], Vine: ['Vite', 'chiaro'], Laurel: ['Alloro', 'chiaro'], Spruce: ['Abete rosso', 'giallo'], Hornbeam: ['Carpino', 'giallo'], Beech: ['Faggio', 'chiaro'], Ebony: ['Ebano', 'nero'], Aspen: ['Pioppo tremulo', 'bianco'],
-    Larch: ['Larice', 'giallo'], Apple: ['Melo', 'chiaro'], Pine: ['Pino', 'giallo'], Sycamore: ['Sicomoro', 'bianco'], 'English Oak': ['Quercia inglese', 'chiaro'], Alder: ['Ontano', 'chiaro'], Ash: ['Frassino', 'chiaro'], Hazel: ['Nocciolo', 'chiaro'], 'Black Walnut': ['Noce nero', 'scuro'],
-    Acacia: ['Acacia', 'chiaro'], Cedar: ['Cedro', 'rosso'], Redwood: ['Sequoia', 'rosso'], Pear: ['Pero', 'rosso'], Elm: ['Olmo', 'scuro'], Fir: ['Abete', 'giallo'], Yew: ['Tasso', 'chiaro'], Maple: ['Acero', 'giallo'], Cypress: ['Cipresso', 'chiaro'], Dogwood: ['Corniolo', 'chiaro'],
-    Chestnut: ['Castagno', 'chiaro'], Cherry: ['Ciliegio', 'rosso'], 'Red Oak': ['Quercia rossa', 'rosso'], Hawthorn: ['Biancospino', 'giallo'], Blackthorn: ['Prugnolo', 'chiaro'], Willow: ['Salice', 'giallo'], Walnut: ['Noce', 'scuro'], Holly: ['Agrifoglio', 'chiaro'], Elder: ['Sambuco', 'nero'], Poplar: ['Pioppo', 'giallo'],
+    'Silver Lime': 'Tiglio argentato', Rowan: 'Sorbo', Vine: 'Vite', Laurel: 'Alloro', Spruce: 'Abete rosso', Hornbeam: 'Carpino', Beech: 'Faggio', Ebony: 'Ebano', Aspen: 'Pioppo tremulo',
+    Larch: 'Larice', Apple: 'Melo', Pine: 'Pino', Sycamore: 'Sicomoro', 'English Oak': 'Quercia inglese', Alder: 'Ontano', Ash: 'Frassino', Hazel: 'Nocciolo', 'Black Walnut': 'Noce nero',
+    Acacia: 'Acacia', Cedar: 'Cedro', Redwood: 'Sequoia', Pear: 'Pero', Elm: 'Olmo', Fir: 'Abete', Yew: 'Tasso', Maple: 'Acero', Cypress: 'Cipresso', Dogwood: 'Corniolo',
+    Chestnut: 'Castagno', Cherry: 'Ciliegio', 'Red Oak': 'Quercia rossa', Hawthorn: 'Biancospino', Blackthorn: 'Prugnolo', Willow: 'Salice', Walnut: 'Noce', Holly: 'Agrifoglio', Elder: 'Sambuco', Poplar: 'Pioppo',
   };
   // Nuclei: nome italiano, tavolozza e suggerimento per la scia di luce.
   const NUCLEI = {
     'Unicorn hair': ['crine di unicorno', 'argento'], 'Dragon heartstring': ['corda di cuore di drago', 'chiedere'], 'Phoenix feather': ['piuma di fenice', 'oro'],
   };
-  // Flessibilità: aggettivo italiano (riferito alla bacchetta) e impugnatura.
+  // Flessibilità: aggettivo italiano (riferito alla bacchetta).
   const FLESSIBILITA = {
-    'Slightly Yielding': ['leggermente cedevole', 'intagliata'], 'Quite Flexible': ['piuttosto flessibile', 'intagliata'], Solid: ['solida', 'sfera'], Pliant: ['docile', 'corda'], Unbending: ['inflessibile', 'sfera'], 'Reasonably Supple': ['abbastanza elastica', 'intagliata'], Rigid: ['rigida', 'sfera'], Supple: ['elastica', 'corda'],
-    'Surprisingly Swishy': ['sorprendentemente agile', 'corda'], 'Slightly Springy': ['leggermente scattante', 'intagliata'], Unyielding: ['irremovibile', 'sfera'], Hard: ['dura', 'sfera'], 'Quite Bendy': ['piuttosto arrendevole', 'intagliata'], Brittle: ['fragile', 'sfera'],
+    'Slightly Yielding': 'leggermente cedevole', 'Quite Flexible': 'piuttosto flessibile', Solid: 'solida', Pliant: 'docile', Unbending: 'inflessibile', 'Reasonably Supple': 'abbastanza elastica', Rigid: 'rigida', Supple: 'elastica',
+    'Surprisingly Swishy': 'sorprendentemente agile', 'Slightly Springy': 'leggermente scattante', Unyielding: 'irremovibile', Hard: 'dura', 'Quite Bendy': 'piuttosto arrendevole', Brittle: 'fragile',
   };
   const pub = { DOMANDE, LEGNI, NUCLEI, FLESSIBILITA }; if (typeof module === 'object' && module.exports) module.exports = pub; else radice.Dati = pub;
 })(typeof window === 'object' ? window : globalThis);

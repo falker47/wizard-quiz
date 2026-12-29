@@ -50,7 +50,7 @@ Se nel sistema è attiva la riduzione delle animazioni, i movimenti diventano se
 
 - **Spiegazione.** Il carattere della casa e i suoi maghi famosi, con le altre tre case da sfogliare; legno, nucleo, lunghezza e flessibilità della bacchetta; l'animale del patronus e chi lo evoca nella saga.
 - **Quadretto.** Un'immagine del risultato pronta da condividere, scaricare o copiare, in due versioni: semplice oppure con tutta la spiegazione.
-- **Profilo.** Raccoglie i tre risultati, con un nome facoltativo, e si condivide in un'immagine sola, anche questa semplice o con i dettagli. Si apre dalla pagina iniziale e si cancella da lì.
+- **Profilo.** Raccoglie i tre risultati, con un nome facoltativo, e si condivide in un'immagine sola, anche questa semplice o con i dettagli. Si apre dalla pagina iniziale e si cancella da lì. Anche la pagina iniziale ne tiene conto: cielo e stendardi della tua casa, la tua bacchetta sull'insegna, il tuo Patronus sul lago.
 
 Risposte, preferenze e profilo restano solo nel browser (`localStorage`). Le immagini nascono sul dispositivo e non vengono inviate a nessuno se non le condividi tu.
 
@@ -84,12 +84,13 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 
 | Percorso | Contenuto |
 |---|---|
-| `index.html` | pagina iniziale della raccolta |
+| `index.html`, `comune/raccolta.js`, `viaggio.js` | pagina iniziale della raccolta e la sua scena |
 | `<quiz>/src/domande.js` | domande e risposte nelle due lingue |
 | `<quiz>/src/punteggio.js` | regole del risultato |
 | `<quiz>/src/scene.js` | le scene |
 | `<quiz>/src/guida.js` | le spiegazioni finali |
 | `patronus/src/icone.js` | immagini delle parole del patronus |
+| `bacchetta/src/disegno.js`, `finale.js` | le 38 bacchette e la scena finale |
 | `patronus/src/bestiario.js` | la figura di ognuno dei 142 patronus |
 | `<quiz>/src/quiz.js` | titolo, apertura, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |

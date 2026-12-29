@@ -31,8 +31,8 @@ function controlla(nome) {
       if (!muta && largo && comandi.some(c => tocca(c, testo($('domanda'))))) no('domanda sotto i comandi');
     }
     for (const b of [...document.querySelectorAll('.finestra')].filter(visibile)) {
-      if (!b.classList.contains('locandina') && Teatro.fase !== 'gioco') break;
-      const q = box(b), t = testo(b.querySelector('.terra > span')), icona = b.querySelector('.icona, .figura'), carta = b.querySelector('.carta'), n = b.textContent.slice(0, 18);
+      if (Teatro.fase !== 'gioco') break;
+      const q = box(b), t = testo(b.querySelector('.terra > span')), icona = b.querySelector('.icona'), carta = b.querySelector('.carta'), n = b.textContent.slice(0, 18);
       if (q.bottom > H + .5 || q.right > W + .5 || q.left < -.5 || q.top < 0) no(n + ': fuori');
       if (q.height < 44) no(n + ': bersaglio basso');
       if (t.bottom > q.bottom - 2 || t.right > q.right - 3 || t.left < q.left + 3 || carta.scrollHeight > carta.clientHeight + 1) no(n + ': testo tagliato');
@@ -40,10 +40,19 @@ function controlla(nome) {
       if (icona) { const i = box(icona); if (i.height < (muta ? 64 : 26)) no(n + ': icona piccola'); if (i.left < q.left - 1 || i.right > q.right + 1) no(n + ': icona fuori'); }
       if (comandi.some(c => tocca(c, q))) no(n + ': sotto i comandi');
     }
+    // La pagina iniziale: tre bottoni grandi con la figura in vista. Il castello sta in mezzo su schermo largo, sopra gli altri due su schermo stretto. Comandi e credito stanno nella scena, non sui teli.
+    const tappe = [...document.querySelectorAll('.tappa')];
+    tappe.forEach((a, i) => {
+      const q = box(a), t = testo(a.querySelector('.terra > span')), v = box(a.querySelector('.vetro')), e = box(a.querySelector('.terra')), n = a.querySelector('strong').textContent, titolo = testo($('titolo'));
+      if (q.top < 0 || q.left < W * .02 || q.right > W * .98 || q.bottom > box($('piede')).top + .5) no(n + ': fuori'); if (tappe.some((b, k) => k !== i && tocca(box(b), q)) || comandi.some(c => tocca(c, q)) || tocca(titolo, q)) no(n + ': coperto');
+      if (t.left < e.left + 5 || t.right > e.right - 5 || t.top < e.top + 2 || t.bottom > e.bottom - 2) no(n + ': testo fuori dal cartello'); if (v.width < 120 || v.height < H * (largo ? .4 : .2)) no(n + ': riquadro piccolo');
+      if (!a.querySelector('.davanti').children.length || !a.querySelector('.fondo').children.length) no(n + ': senza figura'); if (i === (largo ? 1 : 0) && !a.href.includes('cappello')) no('il castello non è al suo posto');
+    });
+    if (tappe.length) { const cielo = { left: box(document.querySelector('#sipario .sx')).right, right: box(document.querySelector('#sipario .dx')).left, top: box(document.querySelector('#sipario .mantovana')).bottom }, dentro = q => q.left >= cielo.left && q.right <= cielo.right && q.top >= cielo.top; if (!comandi.every(dentro)) no('comandi fuori dal cielo'); const meta = (box(tappe[0].querySelector('.vetro')).top + box(tappe[0].querySelector('.terra')).top) / 2, su = Math.min(...comandi.map(c => c.top)), giu = Math.max(...comandi.map(c => c.bottom)); if (!largo && Math.abs((su + giu) / 2 - meta) > 2) no('comandi non a metà del castello'); const q = testo($('credito')); if (!dentro(q)) no('credito sui teli'); if (q.bottom - q.top > 24) no('credito su più righe'); }
     for (const id of ['casa', 'frase', 'nota', 'scopri', 'condividi', 'profilo', 'ricomincia', 'menu', 'prossimo', 'titolo', 'alza', 'dacapo', 'versioni', 'mostra', 'credito']) {
       const e = $(id); if (!visibile(e)) continue; const q = testo(e);
       if (q.top < 0 || q.bottom > H + .5 || q.left < -.5 || q.right > W + .5) no(id + ' fuori');
-      if (comandi.some(c => tocca(c, q))) no(id + ' sotto i comandi');
+      if (!e.closest('#comandi') && comandi.some(c => tocca(c, q))) no(id + ' sotto i comandi');
     }
     for (const b of [...document.querySelectorAll('#azioni button, #azioni a, #versioni button, .raccolta #profilo')].filter(visibile)) { const q = box(b), t = testo(b), n = b.textContent.slice(0, 18); if (q.height < 44 || q.width < 44) no(n + ': bersaglio basso'); if (q.left < 0 || q.right > W || q.bottom > H + .5) no(n + ': fuori'); if (t.left < q.left + 1 || t.right > q.right - 1 || t.bottom > q.bottom) no(n + ': testo tagliato'); }
     if (visibile($('casa')) && $('esito').offsetHeight > H * .66) no('rivelazione troppo bassa'); if (visibile($('casa')) && !visibile($('menu'))) no('manca il menu');

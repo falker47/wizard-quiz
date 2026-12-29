@@ -6,6 +6,19 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14060f">
 <title>Wizard Quiz</title>
+<meta name="description" content="Scopri la tua casa, la tua bacchetta e il tuo Patronus: tre quiz in un teatro d’ombre, in italiano e in inglese.">
+<!-- L'anteprima del link nelle chat e nei social. Gli indirizzi devono essere completi. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wizard Quiz">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Wizard Quiz">
+<meta property="og:description" content="Scopri la tua casa, la tua bacchetta e il tuo Patronus: tre quiz in un teatro d’ombre, in italiano e in inglese.">
+<meta property="og:url" content="https://falker47.github.io/wizard-quiz/">
+<meta property="og:image" content="https://falker47.github.io/wizard-quiz/comune/anteprime/raccolta.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La bottega delle bacchette, il castello e il lago del Patronus, di notte">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="comune/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="comune/icona-telefono.png">
 <link rel="preload" href="comune/fonts/federo-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,11 +29,12 @@
   <div id="scena" aria-hidden="true"><canvas id="cielo"></canvas><svg id="fondali"></svg><canvas id="aria"></canvas></div>
   <div id="sipario" aria-hidden="true"></div>
   <h1 id="titolo">Wizard Quiz</h1>
-  <nav id="locandine"></nav>
-  <button type="button" class="biglietto" id="profilo"><span></span> <small></small></button>
-  <p id="credito"></p>
-  <footer id="firma"><a href="https://falker47.github.io/" target="_blank" rel="noopener">© <span id="anno"></span> Maurizio Falconi - falker47</a></footer>
-  <div id="comandi"><div id="destra"><div id="lingua"></div></div></div>
+  <nav id="tappe"></nav>
+  <div id="piede">
+    <p id="credito"></p>
+    <footer id="firma"><a href="https://falker47.github.io/" target="_blank" rel="noopener">© <span id="anno"></span> Maurizio Falconi - falker47</a></footer>
+  </div>
+  <div id="comandi"><div id="sinistra"><button type="button" id="profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 3.500H20.500V20.500H3.500ZM12 7a3 3 0 1 0 .1 0ZM6.500 20.500q0-6 5.500-6t5.500 6"/></svg><span></span><i></i><i></i><i></i></button></div><div id="destra"><div id="lingua"></div></div></div>
 </main>
 <noscript><a href="cappello/index.html">Cappello</a> <a href="bacchetta/index.html">Bacchetta</a> <a href="patronus/index.html">Patronus</a></noscript>
 <script src="comune/motore.js"></script>
@@ -29,7 +43,10 @@
 <script src="comune/icone.js"></script>
 <script src="comune/sagome.js"></script>
 <script src="comune/forbici.js"></script>
+<script src="comune/ombre.js"></script>
 <script src="bacchetta/src/disegno.js"></script>
+<script src="patronus/src/bestiario.js"></script>
+<script src="comune/viaggio.js"></script>
 <script src="comune/palco.js"></script>
 <script src="comune/sipario.js"></script>
 <script src="comune/cartolina.js"></script>

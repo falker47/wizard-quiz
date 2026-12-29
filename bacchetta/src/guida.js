@@ -108,10 +108,10 @@
     const l = LEGNI[legno], n = NUCLEI[nucleo], p = pollici(lunghezza), m = LUNGHEZZE.find(([fino]) => p <= fino), f = FLESSIBILITA[flessibilita], s = SAGA[legno] || ['', ''], chiusa = CHIUSE[nucleo][f[0]], cm = Math.round(p * 2.54);
     return { capitoli: [
       C('In poche parole', 'In a few words', `${maiuscola(l[0])}, ${n[0]}, ${m[1]} e ${f[1]}. ${chiusa[0]}`, `${maiuscola(l[1])}, ${n[1]}, ${m[2]} and ${f[2]}. ${chiusa[1]}`),
-      C(`Il legno: ${Dati.LEGNI[legno][0].toLowerCase()}`, `The wood: ${legno === 'English Oak' ? 'English oak' : legno.toLowerCase()}`, l[2], l[3]),
+      C(`Il legno: ${Dati.LEGNI[legno].toLowerCase()}`, `The wood: ${legno === 'English Oak' ? 'English oak' : legno.toLowerCase()}`, l[2], l[3]),
       C(`Il nucleo: ${Dati.NUCLEI[nucleo][0]}`, `The core: ${nucleo.toLowerCase()}`, n[2], n[3]),
       C(`La lunghezza: ${lunghezza} pollici`, `The length: ${lunghezza} inches`, `Sono circa ${cm} centimetri. ${m[3]}`, `That’s about ${cm} centimetres. ${m[4]}`),
-      C(`La flessibilità: ${Dati.FLESSIBILITA[flessibilita][0]}`, `The flexibility: ${flessibilita.toLowerCase()}`, f[3], f[4]),
+      C(`La flessibilità: ${Dati.FLESSIBILITA[flessibilita]}`, `The flexibility: ${flessibilita.toLowerCase()}`, f[3], f[4]),
       C('Nella saga', 'In Harry’s world', `${s[0]} ${n[4]}`.trim(), `${s[1]} ${n[5]}`.trim()),
     ] };
   }
