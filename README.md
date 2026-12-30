@@ -29,7 +29,7 @@ Non è un prodotto ufficiale e non è collegato a chi detiene i diritti di Harry
 
 ## Come si apre
 
-Online all'indirizzo qui sopra, oppure sul proprio computer con un doppio clic su `index.html`. Non serve installare niente, né avere un server o la connessione.
+Online all'indirizzo qui sopra, oppure sul proprio computer con un doppio clic su `index.html`. Non serve installare niente, né avere un server o la connessione. Anche online, dopo la prima visita, la pagina iniziale e i tre quiz si aprono senza rete.
 
 | Tasto | Cosa fa |
 |---|---|
@@ -82,13 +82,17 @@ Sono facoltative e spente all'inizio: si accendono con la casella nella schermat
 
 ## Controlli
 
-Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
+Servono Node 22 o successivo e, per i controlli nella pagina, Chrome.
 
 | Comando | Cosa verifica |
 |---|---|
 | `npm test` | pesi, tabelle, percorsi e testi nelle due lingue, con gli esiti restituiti da WizardMore |
 | `npm run test:percorsi` | 10 percorsi interi per quiz giocati nella pagina, con lo stesso esito di WizardMore |
+| `npm run test:rete` | con la rete lenta si vede l'attesa; se manca un file compare «Riprova» e la pagina riparte |
+| `npm run test:senzarete` | dopo una visita sola tutto funziona senza rete; una versione nuova entra intera e mai durante una partita. Con `node strumenti/senzarete.mjs 1`, `2` o `3` si fa una parte sola |
 | `npm run test:layout` | ogni schermata intera nella prima vista, su 9 formati e nelle due lingue |
+
+Prima di ogni push si lancia `node strumenti/versione.mjs`, che aggiorna in `sw.js` l'elenco dei file e la versione. Se manca, `npm test` fallisce.
 
 ## Cartelle
 
@@ -101,17 +105,18 @@ Servono Node 22 o successivo e, per i due controlli nella pagina, Chrome.
 | `<quiz>/src/guida.js` | le spiegazioni, per il finale e per la guida da sfogliare |
 | `patronus/src/icone.js` | immagini delle parole del patronus |
 | `bacchetta/src/disegno.js`, `finale.js` | le 38 bacchette e la scena finale |
-| `patronus/src/bestiario.js`, `finale.js` | la figura di ognuno dei 142 patronus e la scena finale |
+| `patronus/src/bestiario.js`, `volti.js`, `finale.js` | la figura di ognuno dei 142 patronus, i loro volti e la scena finale |
 | `<quiz>/src/quiz.js` | titolo, apertura, guida da sfogliare, percentuali e rivelazione |
 | `<quiz>/data/`, `<quiz>/test/` | dati rilevati da WizardMore e prove |
 | `comune/teatro.js`, `telaio.js`, `stile.css` | svolgimento dei quiz e impaginazione |
 | `comune/profilo.js`, `cartolina.js` | profilo, pannelli e immagini da condividere |
 | `comune/atlante.js`, `progetto.js`, `crediti/` | guida da sfogliare, racconto del progetto e le sue immagini |
 | `<quiz>/src/luogo.js` | il luogo di ogni quiz: la schermata di avvio e, per il cappello, il finale |
-| `comune/forbici.js`, `icone.js`, `ombre.js`, `sagome.js` | figure ritagliate, icone e animali |
+| `comune/forbici.js`, `icone.js`, `ombre.js`, `stemmi.js`, `sagome.js` | figure ritagliate, icone e animali |
 | `comune/spirito.js` | le figure dei Patronus: una sagoma di luce con dentro il paesaggio in cui vive |
 | `comune/palco.js`, `motore.js`, `tinte.js`, `suono.js` | luce, animazioni, colori, musica ed effetti |
 | `comune/oggetti.js` | figure d'ombra delle risposte, per le carte e per le scene |
 | `comune/lingua.js`, `quote.js` | lingua e percentuali |
+| `sw.js`, `comune/offline.js`, `vuota.html` | uso senza rete: la memoria dei file, una per versione, e la sua registrazione |
 | `docs/` | piano, analisi, crediti delle sagome e le tre proposte grafiche iniziali (è stata scelta la C) |
-| `strumenti/` | controlli automatici in Chrome, generatore delle tabelle e delle immagini del racconto |
+| `strumenti/` | controlli automatici in Chrome, generatori delle tabelle, delle immagini del racconto e della versione in `sw.js` |

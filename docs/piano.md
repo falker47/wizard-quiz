@@ -1,6 +1,6 @@
 # Piano
 
-Aggiornato il 29/12/2026.
+Aggiornato il 30/12/2026.
 
 ## Cosa vuole Maurizio
 
@@ -20,6 +20,7 @@ Aggiornato il 29/12/2026.
 - Dopo l'ottava prova (29/12/2026), nella pagina iniziale: via i due ganci sopra l'insegna della bottega; nel vortice del Patronus si muovono e si intrecciano i tre flussi, non il disegno intero. A riposo ogni movimento è piccolo, quasi impercettibile, come quello delle bandiere; l'animazione vera parte con il cursore sopra.
 - Dopo la nona prova (29/12/2026): il credito in fondo si apre e racconta com'è nato il progetto; prima di ogni test una guida da sfogliare (case con i maghi famosi, nuclei e legni, Patronus con la ricerca e le famiglie); icona del sito con i colori veri del teatro. Pagina iniziale sul telefono: titolo più piccolo, schede più in alto, profilo e lingue negli angoli del cielo.
 - Dopo la decima prova (29/12/2026): schermata di avvio ripensata per ogni quiz, con un luogo vivo al posto del telo e dell'oggetto sospeso (sala grande, bottega, lago); finali in due atti, con l'attesa e poi la svolta; Patronus ridisegnati come sagome di luce con dentro il paesaggio in cui vivono, con rapaci e cigni nuovi; racconto del progetto con una scena tutta sua (la traversata del lago); icona con la tavolozza della pagina iniziale.
+- Dopo l'undicesima prova (30/12/2026): reggere anche con una rete pessima o assente, in due fasi (prima l'attesa e l'errore, poi l'uso senza rete, solo con il suo sì); stendardi delle case con stemmi credibili ma non uguali agli originali, al posto di fiamma, foglia, germoglio e goccia; la figura di «la mano sulla bacchetta» da rifare; musi dei cani e di molti altri Patronus da sistemare.
 
 ## Decisioni
 
@@ -48,6 +49,7 @@ Aggiornato il 29/12/2026.
 | Profilo e quadretti | solo nel browser, senza invii. Il quadretto è un PNG 1080×1350 creato sul dispositivo; la versione con i dettagli aggiunge la spiegazione e si allunga quanto serve (il profilo con più risultati va su due colonne che finiscono alla stessa altezza) |
 | Patronus, percentuali | i primi 3, in strisce. La misura è la probabilità esatta di ogni patronus date le risposte già scelte, non le due della pagina estesa: lì a pari merito più patronus arrivano al 100%, qui la somma fa 100 e alla fine resta in testa quello assegnato |
 | Lingue | italiano e inglese in ogni testo. Le frasi inglesi sono riscritte vicine al senso, perché le originali sono protette e la repository è pubblica |
+| Rete lenta o file mancanti | una candela accesa su fondo scuro, che compare solo se dopo un secondo la pagina non è pronta; spenta, con «Riprova», se manca un file. In quel caso il quiz non parte: prima partiva con disegni mancanti e nessun avviso |
 | Struttura | pagina iniziale più una cartella per quiz, codice comune in `comune/`, una sola regia |
 | Bacchetta, verifica | autorizzati da Maurizio e fatti il 28/12/2026 i 189 invii che provano ogni casella delle tabelle |
 
@@ -61,7 +63,30 @@ Aggiornato il 29/12/2026.
 
 **Collaudo da utente nuovo.** Fatto il 28/12/2026 sul computer: partite intere nelle due lingue, anche da tastiera, uscita e ripresa, quadretto e profilo.
 
-**Da provare**, per tutti e tre: un telefono vero, l'ascolto dell'audio e la condivisione dalle app del telefono.
+**Animali del Patronus, uno per uno.** Rifatti il 30/12/2026, tutti e 142, e approvati da Maurizio in otto gruppi: contorno originale intatto e più morbido, volto nuovo a piani di luce, disegno del manto proprio della specie, paesaggio che si ferma prima della faccia. Corpo nuovo solo per i pochi che non si riconoscevano (orso nero, gatto selvatico, ippogrifo, thestral, erumpent). Confrontati al pixel con le prove approvate. I volti pesano 88 KB compressi: li carica la pagina del Patronus, e quella iniziale solo se c'è un Patronus salvato, così senza risultati scende da 174 a 107 KB. A 400 kbps e 400 ms la pagina iniziale è pronta in 3,7 s invece di 4,8, quella del Patronus in 10,4 invece di 8,3; dopo la prima visita i file restano nel browser.
+
+**Rete lenta, fase 1 (attesa ed errore).** Fatta e approvata il 30/12/2026. Il primo disegno arrivava tardi perché `stile.css`, in testa alla pagina, lo tratteneva e intanto divideva la banda con tutti gli script. Ora l'attesa è scritta nella pagina e il foglio di stile viene dopo. Tempi da un server locale HTTP/2 con gzip, che ripete quelli del sito online con 0,3–0,5 secondi in meno:
+
+| Pagina | 400 kbps, 400 ms: si vede qualcosa | pronta | 100 kbps, 800 ms: si vede qualcosa | pronta |
+|---|---|---|---|---|
+| iniziale | da 3,8 a 1,2 s | 4,8 e 4,8 s | da 13,2 a 1,3 s | 17,3 e 17,4 s |
+| cappello | da 8,5 a 1,2 s | 8,5 e 8,5 s | da 32,0 a 1,4 s | 32,0 e 32,3 s |
+| bacchetta | da 7,6 a 1,2 s | 7,6 e 7,7 s | da 28,4 a 1,3 s | 28,4 e 28,8 s |
+| patronus | da 8,2 a 1,2 s | 8,2 e 8,3 s | da 30,8 a 1,3 s | 30,8 e 31,1 s |
+
+**Uso senza rete, fase 2.** Fatta il 30/12/2026: `sw.js`, `comune/offline.js`, `comune/vuota.html` e il generatore `strumenti/versione.mjs`, con un test che fa fallire `npm test` se `sw.js` è rimasto indietro. La prima visita scarica in tutto 755 KB. Tempi fino alla pagina pronta, riaprendo dopo una visita sola:
+
+| Rete | prima | adesso |
+|---|---|---|
+| assente | non si apriva | 0,1–0,3 s |
+| 400 kbps, 400 ms | 4,8–8,5 s | 1,1–1,7 s |
+| 100 kbps, 800 ms | 17,4–32,3 s | 0,7–3,1 s |
+
+Trovati e corretti per strada: con le animazioni ridotte l'attesa compariva sempre; i dettagli del profilo non si caricavano senza rete; l'arrivo di una versione poteva cancellare la cache di quella ancora più nuova; ogni tanto Chrome riceve la richiesta di far entrare la versione nuova (`skipWaiting`) e non la esegue. Non dipende da pagine contate due volte: `sw.js` ne vede una sola e nessuna richiesta è aperta. La versione entra alla navigazione dopo, quindi `offline.js` aspetta un secondo e mezzo e ricarica una volta sola: con il computer carico Chrome si è fermato 6 volte su 14 e la pagina si è ripresa sempre.
+
+**Stemmi e mano sulla bacchetta.** Scelti da Maurizio e messi nel sito il 30/12/2026: stendardo intero (proposta B) in `comune/stemmi.js`; mago con cappello e occhi aperti nella figura `tasca`, e disegno rifatto nella scena `street`.
+
+**Da provare**, per tutti e tre: un telefono vero, Safari, Firefox, un lettore di schermo, l'uso senza rete sul sito online, l'ascolto dell'audio e la condivisione dalle app del telefono.
 
 **Analisi della bacchetta.** Fatta il 28/12/2026 (`docs/analisi-bacchetta.md`): 7 domande, nessun punteggio, quattro tabelle fisse per legno, nucleo, lunghezza e flessibilità. Tabelle verificate casella per casella: 200 percorsi su 200 uguali al server.
 

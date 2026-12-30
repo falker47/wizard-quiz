@@ -1,5 +1,6 @@
 // Regia, uguale per tutti i quiz: introduzione, domande, rivelazione. Ogni quiz si descrive in <quiz>/src/quiz.js (window.Quiz).
 (function () {
+  if (!Attesa.libera()) return; // manca un file: resta il messaggio con «Riprova»
   const { rgb, hex, misto, contrasto, caso, anima, aspetta, ciclo, ridotto, E } = Motore, { icona } = window.Oggetti || Icone, { t } = Lingua, Q = Quiz;
   const $ = i => document.getElementById(i), teatro = $('teatro'), scheda = $('scheda'), domanda = $('domanda'), risposte = $('risposte'), ribalta = $('ribalta'), quinta = $('quinta'), sipario = $('sipario'), proscenio = $('proscenio'), esito = $('esito'), insegna = $('insegna'), voce = $('voce'), quote = $('quote');
   const ala = matchMedia('(min-aspect-ratio: 6/5)'), basso = matchMedia('(min-aspect-ratio: 6/5) and (max-height: 520px)'), T = Object.fromEntries(Object.entries(TINTE).map(([k, v]) => [k, v.map(rgb)])), perId = Object.fromEntries(Q.domande.map(d => [d.id, d])), NERO = rgb('#0b0a14');
@@ -226,6 +227,8 @@
 
   palco.colori = atmosfera(PRIMA); corrente = Q.domande[0]; riempi(corrente.testo, corrente.specie || corrente.risposte, corrente.veste, corrente.muta); inizio(); occupato = false;
   ciclo((ora, dt) => { adesso = ora; palco.parla = +(parlaFino > ora); palco.passo(ora, dt); }); document.fonts?.ready.then(rimisura);
+  // L'attesa finisce quando c'è anche il carattere del titolo, ma non si aspetta più di un attimo.
+  Promise.race([document.fonts?.ready, aspetta(700)]).then(Offline.aggiorna).then(() => { Attesa.fine(); Offline.prepara(); });
 
   // Per le prove: salta a una domanda o alla rivelazione senza rifare il giro. Non è usato dalla pagina.
   window.Teatro = {

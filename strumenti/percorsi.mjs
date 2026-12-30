@@ -2,13 +2,13 @@
 // Uso: node strumenti/percorsi.mjs [quiz] [quanti]    predefinito: 10 percorsi per ognuno dei tre quiz
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { pilota } from './pilota.mjs';
 
 const req = createRequire(import.meta.url), leggi = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')), dom = q => req(`../${q}/src/domande.js`);
-const arg = process.argv.slice(2), chiesto = +arg.find(a => /^\d+$/.test(a)) || 10, solo = arg.filter(a => !/^\d+$/.test(a));
 
 // Ogni quiz: i percorsi come { scelte, atteso(rivelazione) }, con le scelte { idDomanda: indice }.
-const QUIZ = {
+export const QUIZ = {
   cappello() {
     const { DOMANDE, CASE } = dom('cappello');
     return leggi('../cappello/test/vettori-wizardmore.json').percorsi.map(([cod, casa]) => ({ cod, scelte: Object.fromEntries(DOMANDE.map((d, i) => [d.id, parseInt(cod[i], 16)])), attesi: [CASE[casa].nome.it], domande: 28 }));
@@ -32,12 +32,12 @@ const QUIZ = {
 };
 
 // Gira dentro la pagina: un giro completo, dall'apertura alla rivelazione.
-async function gioca(scelte, tastiera, primo, versione) {
+export async function gioca(scelte, tastiera, primo, versione) {
   const dormi = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id);
   const attendi = async f => { for (let i = 0; i < 900; i++) { if (f()) return; await dormi(20); } throw new Error('fermo a: ' + $('domanda').textContent); };
   const bottoni = () => [...document.querySelectorAll('.finestra:not(:disabled)')], viste = new Set();
   if (!primo) $('ricomincia').click();
-  await attendi(() => !$('proscenio').hidden && Teatro.fase === 'intro');
+  await attendi(() => $('proscenio') && !$('proscenio').hidden && window.Teatro?.fase === 'intro');
   if (versione) $('versioni').children[Quiz.versioni.findIndex(v => v.id === versione)].click();
   $('alza').click();
   for (let n = 0; ; n++) {
@@ -54,18 +54,20 @@ async function gioca(scelte, tastiera, primo, versione) {
   return { nome: $('casa').getAttribute('aria-label'), frase: $('frase').textContent, domande: viste.size };
 }
 
-let male = 0;
-for (const quiz of solo.length ? solo : Object.keys(QUIZ)) {
-  const tutti = QUIZ[quiz](), quanti = Math.min(chiesto, tutti.length), scelti = Array.from({ length: quanti }, (_, i) => tutti[Math.floor(i * tutti.length / quanti)]);
-  const passi = scelti.map(({ scelte, versione }, k) => ({ js: `(${gioca})(${JSON.stringify(scelte)}, ${k % 2 === 1}, ${k === 0}, ${JSON.stringify(versione)})` }));
-  const { righe, errori } = await pilota({ url: new URL(`../${quiz}/index.html?lang=it`, import.meta.url).href, avvio: 900, viste: [{ w: 390, h: 664, mobile: true, ridotto: true }], passi }, () => { });
-  let giusti = 0;
-  scelti.forEach((p, k) => {
-    const r = righe[k] ? JSON.parse(righe[k].slice(righe[k].indexOf('{'))) : {}, ok = p.attesi.includes(r.nome) && r.domande === p.domande && (!p.frase || p.frase === r.frase?.replaceAll('\u00a0', ' '));
-    if (ok) giusti++; else console.log(`DIVERSO ${quiz} ${p.cod}: atteso ${p.attesi.join(' o ')} con ${p.domande} domande, trovato ${JSON.stringify(r)}`);
-  });
-  if (errori.length) console.error('ERRORI\n' + [...new Set(errori)].join('\n'));
-  console.log(`${quiz}: ${giusti} percorsi su ${quanti} con lo stesso esito di WizardMore`);
-  if (giusti !== quanti || errori.length) male++;
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv.slice(2), chiesto = +arg.find(a => /^\d+$/.test(a)) || 10, solo = arg.filter(a => !/^\d+$/.test(a)); let male = 0;
+  for (const quiz of solo.length ? solo : Object.keys(QUIZ)) {
+    const tutti = QUIZ[quiz](), quanti = Math.min(chiesto, tutti.length), scelti = Array.from({ length: quanti }, (_, i) => tutti[Math.floor(i * tutti.length / quanti)]);
+    const passi = scelti.map(({ scelte, versione }, k) => ({ js: `(${gioca})(${JSON.stringify(scelte)}, ${k % 2 === 1}, ${k === 0}, ${JSON.stringify(versione)})` }));
+    const { righe, errori } = await pilota({ url: new URL(`../${quiz}/index.html?lang=it`, import.meta.url).href, avvio: 900, viste: [{ w: 390, h: 664, mobile: true, ridotto: true }], passi }, () => { });
+    let giusti = 0;
+    scelti.forEach((p, k) => {
+      const r = righe[k] ? JSON.parse(righe[k].slice(righe[k].indexOf('{'))) : {}, ok = p.attesi.includes(r.nome) && r.domande === p.domande && (!p.frase || p.frase === r.frase?.replaceAll('\u00a0', ' '));
+      if (ok) giusti++; else console.log(`DIVERSO ${quiz} ${p.cod}: atteso ${p.attesi.join(' o ')} con ${p.domande} domande, trovato ${JSON.stringify(r)}`);
+    });
+    if (errori.length) console.error('ERRORI\n' + [...new Set(errori)].join('\n'));
+    console.log(`${quiz}: ${giusti} percorsi su ${quanti} con lo stesso esito di WizardMore`);
+    if (giusti !== quanti || errori.length) male++;
+  }
+  process.exit(male ? 1 : 0);
 }
-process.exit(male ? 1 : 0);

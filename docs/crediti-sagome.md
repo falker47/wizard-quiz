@@ -119,6 +119,6 @@ Le sagome degli animali in `comune/sagome.js`, e tre figure di `comune/oggetti.j
 
 ## Disegnate per questo progetto
 
-Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, cigno, aquila, pescatore, falco-palude, astore, ali, drago, runespoor e occamy sono disegnati da zero. Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
+Levrieri (greyhound, borzoi, levriero-ispido, levriero-grande), pavone, pipistrello, albatro, foca, salamandra, cigno, aquila, pescatore, falco-palude, astore, ali, drago, runespoor, occamy, orso-nero e il corpo di gatto-lungo sono disegnati da zero. Sono disegnati da zero anche tutti i volti e i disegni del manto dei patronus (`patronus/src/volti.js`). Ricavati da sagome dell'elenco, con parti nuove: basset, bloodhound e beagle; westie da foxterrier; gatto-manx e sphynx da gatto-passo; ippogrifo e thestral da cavallo-trotto; erumpent da rinoceronte; rondine da rondone; allocco-grigio, sparviero, cigno-nero e gazza hanno il contorno di allocco, falco, cigno e merlo; la testa della lontra e le orecchie di cavallo-passo e cavallo-trotto.
 
 Gli altri animali e le altre creature tra cui si sceglie nel cappello (`comune/oggetti.js`), gli oggetti e tutte le altre figure sono disegnati da zero.

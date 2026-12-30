@@ -19,12 +19,63 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Una mano alza una bacchetta: ne esce un cervo di luce che salta su un lago, davanti a un castello e alla luna">
 <meta name="twitter:card" content="summary_large_image">
+<style>
+/* L'attesa e l'errore: tutto qui dentro, perché si devono vedere anche senza stile.css, senza script e senza il carattere del sito. Il blocco è uguale nelle quattro pagine: lo controlla npm test. */
+html, body { background: #0b0a14; }
+#attesa { display: none; }
+.attende #teatro { visibility: hidden; }
+.attende #attesa, #attesa.via { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; background: #0b0a14; transition: opacity .3s; }
+#attesa.via { opacity: 0; pointer-events: none; }
+#attesa .attesa-quadro { display: grid; justify-items: center; gap: 20px; box-sizing: border-box; max-width: 420px; padding: 20px; color: #ffe6bd; font: 400 20px/1.4 Georgia, serif; text-align: center; animation: attesa-entra .3s var(--fra, 0s) both; }
+/* Subito e senza sfumare: finché è nascosto, il pulsante non può ricevere il fuoco. */
+.guasto #attesa .attesa-quadro { animation: none !important; }
+#attesa svg { width: 176px; height: 176px; }
+#attesa p { margin: 0; }
+#attesa button { min-height: 50px; margin: 0; padding: 0 30px; border: 0; background: #ffe6bd; color: #2a0b1c; font: 400 20px/1.2 Georgia, serif; cursor: pointer; }
+#attesa button:focus-visible { outline: 3px solid #ffc25c; outline-offset: 4px; }
+#attesa .fiamma { transform-origin: 100px 100px; animation: attesa-fiamma 1.6s ease-in-out infinite alternate; }
+html[lang="it"] #attesa [lang="en"], html[lang="en"] #attesa [lang="it"], html:not(.guasto) #attesa .rotto, .guasto #attesa .lento, .guasto #attesa .luce { display: none; }
+@keyframes attesa-entra { from { opacity: .01; visibility: hidden; } }
+@keyframes attesa-fiamma { from { transform: scale(.94, .9) rotate(-2deg); } to { transform: scale(1, 1.06) rotate(2deg); } }
+/* stile.css, quando arriva, spegne tutte le animazioni: qui serve ancora, perché è lei a tenere nascosta l'attesa nel primo secondo. */
+@media (prefers-reduced-motion: reduce) { .attende #attesa, #attesa.via { transition: none; } #attesa .attesa-quadro { animation: attesa-entra 1ms var(--fra, 0s) both !important; } #attesa .fiamma { animation: none; } }
+</style>
+<script>
+// Sta prima di ogni file da caricare, così si accorge anche del primo che non arriva. teatro.js e raccolta.js partono solo se Attesa.libera() e chiamano Attesa.fine() quando la pagina si può usare.
+(function () {
+  const h = document.documentElement, ora = performance.now(), da = Math.max(1000, ora), vale = l => l === 'it' || l === 'en';
+  let guasta = false, finita = false, salvata = null; try { salvata = localStorage.getItem('wizard-quiz-lingua'); } catch { }
+  // La stessa regola di lingua.js, che arriva più tardi.
+  h.lang = [new URLSearchParams(location.search).get('lang'), salvata].find(vale) || (/^it/i.test(navigator.language || 'it') ? 'it' : 'en');
+  // Con una rete veloce la pagina è pronta prima di un secondo, e l'attesa non si vede mai.
+  h.style.setProperty('--fra', da - ora + 'ms'); h.classList.add('attende');
+  function guasto() { if (guasta || finita) return; guasta = true; h.classList.add('guasto'); document.querySelector('#attesa button').focus(); }
+  // Solo gli errori veri: un file che non arriva o uno script che si ferma. Una rete lenta non ne dà.
+  addEventListener('error', e => { if (e.target === window ? !/extension:/.test(e.filename) : e.target.matches('script[src], link[rel="stylesheet"]')) guasto(); }, true);
+  window.Attesa = {
+    libera() { if (!getComputedStyle(document.body).getPropertyValue('--carta')) guasto(); return !guasta; },
+    fine() {
+      if (guasta || finita) return; finita = true;
+      const a = document.getElementById('attesa'), vista = getComputedStyle(a.firstElementChild).visibility === 'visible', togli = () => { a.remove(); h.classList.remove('attende'); };
+      // Se si è già vista resta almeno un attimo, poi sfuma: mai un lampo.
+      if (!vista) togli(); else setTimeout(() => { h.classList.remove('attende'); a.classList.add('via'); setTimeout(togli, 300); }, Math.max(0, da + 800 - performance.now()));
+    },
+  };
+})();
+</script>
 <link rel="icon" href="comune/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="comune/icona-telefono.png">
 <link rel="preload" href="comune/fonts/federo-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="comune/stile.css">
 </head>
 <body>
+<div id="attesa"><div class="attesa-quadro">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#1d0f3a"/><g class="luce"><circle cx="100" cy="92" r="74" fill="#3f2264"/><circle cx="100" cy="86" r="50" fill="#6d3570"/><circle cx="100" cy="82" r="28" fill="#c9703f"/><path class="fiamma" fill="#ffc25c" d="M100 48C104 62 114 70 114 83C114 93 108 100 100 100S86 93 86 83C86 70 96 62 100 48Z"/></g><path fill="#0e0714" d="M98 94h4v12h8c4 0 6 3 6 6v44h22c4 0 5 10-4 12-22 4-46 4-68 0-9-2-8-12-4-12h22v-44c0-3 2-6 6-6h8z"/></svg>
+  <p class="lento" role="status"><span lang="it">Si prepara la scena…</span><span lang="en">Setting the scene…</span></p>
+  <p class="rotto" id="guasto"><span lang="it">Un pezzo del teatro non è arrivato. Controlla la connessione e riprova.</span><span lang="en">Part of the theatre didn’t arrive. Check your connection and try again.</span></p>
+  <button type="button" class="rotto" aria-describedby="guasto" onclick="location.reload()"><span lang="it">Riprova</span><span lang="en">Try again</span></button>
+</div></div>
+<!-- Il foglio di stile sta qui e non in testa: così non trattiene il disegno dell'attesa. Gli script lo aspettano comunque. -->
+<link rel="stylesheet" href="comune/stile.css">
 <main id="teatro" class="raccolta">
   <div id="scena" aria-hidden="true"><canvas id="cielo"></canvas><svg id="fondali"></svg><canvas id="aria"></canvas></div>
   <div id="sipario" aria-hidden="true"></div>
@@ -41,9 +92,11 @@
 <script src="comune/lingua.js"></script>
 <script src="comune/tinte.js"></script>
 <script src="comune/icone.js"></script>
-<script src="comune/sagome.js"></script>
+<!-- Contorni e volti degli animali pesano quanto metà della pagina: arrivano solo se c'è un Patronus da mostrare sul lago. -->
+<script>try { if (JSON.parse(localStorage.getItem('wizard-quiz-profilo'))?.patronus) document.write('<script src="comune/sagome.js"><\/script><script src="patronus/src/volti.js"><\/script>'); } catch { }</script>
 <script src="comune/forbici.js"></script>
 <script src="comune/spirito.js"></script>
+<script src="comune/stemmi.js"></script>
 <script src="comune/ombre.js"></script>
 <script src="bacchetta/src/disegno.js"></script>
 <script src="patronus/src/bestiario.js"></script>
@@ -53,6 +106,7 @@
 <script src="comune/cartolina.js"></script>
 <script src="comune/progetto.js"></script>
 <script src="comune/profilo.js"></script>
+<script src="comune/offline.js"></script>
 <script src="comune/raccolta.js"></script>
 </body>
 </html>

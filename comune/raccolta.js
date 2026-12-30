@@ -1,6 +1,7 @@
 // La pagina iniziale: tre bottoni grandi, uno per quiz. Sono tre finestre accese sullo stesso paesaggio: in fila su schermo largo, il castello sopra e le altre due sotto su schermo stretto.
 // Bottoni e scritte li dispone il CSS; i disegni (viaggio.js) si adattano a loro.
 (function () {
+  if (!Attesa.libera()) return; // manca un file: resta il messaggio con «Riprova»
   const { rgb, hex, misto, contrasto, caso, ciclo, ridotto } = Motore, { t } = Lingua, $ = i => document.getElementById(i);
   // Sotto ogni titolo una riga sola, con lo stesso corpo nelle tre finestre: quello che sta nello span si vede solo su schermo largo.
   const QUIZ = [
@@ -59,7 +60,7 @@
   $('profilo').onclick = Profilo.apri; Profilo.alChiudere(scrivi);
   Lingua.selettore($('lingua')); Lingua.alCambio(scrivi); scrivi(); addEventListener('pageshow', e => { if (e.persisted) scrivi(); });
   // I disegni prendono le misure dai bottoni: aspetta il carattere giusto, ma non più di un attimo.
-  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(() => { pronta = true; monta(); ciclo((ora, dt) => { palco.passo(ora, dt); avvolgi(ora, dt); }); });
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 700))]).then(Offline.aggiorna).then(() => { pronta = true; monta(); ciclo((ora, dt) => { palco.passo(ora, dt); avvolgi(ora, dt); }); Attesa.fine(); Offline.prepara(); });
   addEventListener('pointermove', e => palco.guarda((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
   let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(monta, 60); });
   addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input')) return; if (e.key === 'l') Lingua.altra(); else if (!Pannello.aperto) $('tappe').children[+e.key - 1]?.click(); });

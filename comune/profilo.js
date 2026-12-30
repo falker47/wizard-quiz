@@ -18,11 +18,12 @@
   const prossimo = id => { const i = QUIZ.findIndex(q => q.id === id); return [...QUIZ.slice(i + 1), ...QUIZ.slice(0, Math.max(0, i))].find(q => !risultato(q.id)); };
 
   // La spiegazione di un risultato salvato. I testi di quel quiz si caricano solo adesso, in un riquadro nascosto: così non toccano quelli della pagina aperta.
+  // Senza rete i file li dà sw.js, che serve solo i riquadri con un indirizzo vero; con il doppio clic, invece, si può scrivere solo in uno senza indirizzo.
   const TESTI = { cappello: ['domande', 'guida'], bacchetta: ['domande', 'guida'], patronus: ['guida'] };
   function capitoli(id, chi) {
-    const f = document.createElement('iframe'); f.hidden = true; document.body.append(f); const d = f.contentDocument;
-    const carica = nome => new Promise((si, no) => { const s = d.createElement('script'); s.src = `${RADICE}${id}/src/${nome}.js`; s.onload = si; s.onerror = () => no(new Error('testi non trovati')); d.head.append(s); });
-    return TESTI[id].reduce((p, nome) => p.then(() => carica(nome)), Promise.resolve()).then(() => f.contentWindow.Guida.di(chi).capitoli).finally(() => f.remove());
+    const f = document.createElement('iframe'), aperto = Offline.attivo ? new Promise(si => { f.onload = si; f.src = `${RADICE}comune/vuota.html`; }) : Promise.resolve(); f.hidden = true; document.body.append(f);
+    const carica = nome => new Promise((si, no) => { const d = f.contentDocument, s = d.createElement('script'); s.src = `${RADICE}${id}/src/${nome}.js`; s.onload = si; s.onerror = () => no(new Error('testi non trovati')); d.head.append(s); });
+    return TESTI[id].reduce((p, nome) => p.then(() => carica(nome)), aperto).then(() => f.contentWindow.Guida.di(chi).capitoli).finally(() => f.remove());
   }
 
   function condividi() {

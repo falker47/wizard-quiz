@@ -5,7 +5,9 @@
   "scripts": {
     "test": "node --test \"*/test/*.test.mjs\"",
     "test:layout": "node strumenti/layout.mjs",
-    "test:percorsi": "node strumenti/percorsi.mjs"
+    "test:percorsi": "node strumenti/percorsi.mjs",
+    "test:rete": "node strumenti/rete.mjs",
+    "test:senzarete": "node strumenti/senzarete.mjs"
   },
   "engines": {
     "node": ">=22"

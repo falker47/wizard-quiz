@@ -64,26 +64,40 @@
     fuoco: m => [[{ d: fila(m, 46, x => fiamma(+x, f1(m.y(.78)), 2.6 + m.r() * 1.4), .5) + rett(-20, f1(m.y(.76)), f1(m.L + 40), f1(m.A)), c: 0 }], [{ d: fila(m, 42, x => fiamma(+x, f1(m.y(.88)), 2.1 + m.r() * 1.2), .5) + rett(-20, f1(m.y(.86)), f1(m.L + 40), f1(m.A)), c: 1 }], [{ d: fila(m, 38, x => fiamma(+x, f1(m.y(.99)), 1.7 + m.r()), .5), c: 2 }, { d: Array.from({ length: 22 }, () => tondo(f1(m.r() * m.L), f1(m.r() * m.y(.8)), f1(1.4 + m.r() * 2.6))).join(''), luce: '#ffffff', vivo: 1 }]],
   };
 
+  // Il volto: i toni di ogni ora, dal più chiaro al più scuro, e i pezzi scritti in patronus/src/volti.js.
+  const VOLTI = {
+    alba: { velo: '#ffffff', luce: '#ffffff', mezza: '#c4dcf8', manto: '#8db7ec', scuro: '#4a7fcf', segno: '#13286f', iride: '#9cc8f7', lume: '#ffffff' }, giorno: { velo: '#f6faff', luce: '#ffffff', mezza: '#b9d6f8', manto: '#7aabe8', scuro: '#3a75d2', segno: '#10226a', iride: '#8fc0f5', lume: '#ffffff' },
+    sera: { velo: '#dbe9fb', luce: '#f6faff', mezza: '#a9c9f0', manto: '#6b9bdc', scuro: '#2d5fb4', segno: '#0c1d5e', iride: '#b5daff', lume: '#ffffff' }, notte: { velo: '#23479f', luce: '#6f9fe6', mezza: '#3a65c0', manto: '#173080', scuro: '#0e2263', segno: '#061238', iride: '#d6eaff', lume: '#ffffff' },
+  };
+  // S è la sagoma con il suo volto, dentro il ritaglio della figura, tocco le parole del patronus (manto e particolari) che scelgono tra gli extra.
+  function facce(S, t, ora, dentro, tocco) {
+    const c = VOLTI[ora], testa = S.testa && { forme: [{ d: S.testa, t }] }, tratto = (d, altro) => ({ d, t, ritaglio: dentro, luce: c.velo, ...altro });
+    const pezzi = (voci = [], ritaglio) => voci.flatMap(([tono, d, s, f = 1]) => tono === 'qui' ? tocco.flatMap(k => pezzi(S.extra?.[k], ritaglio)) : [{ d, t, ritaglio, ...(s ? { s } : {}), luce: c[tono], f }]);
+    return [...(S.righe && tocco.includes('strisce') ? [tratto(S.righe, { luce: c.scuro, f: .5 })] : []), ...pezzi(S.segni, dentro),
+      // Una testa disegnata a parte si stacca dal corpo con un'ombra intorno e un filo di luce sul bordo.
+      ...(testa ? [tratto(S.testa, { s: 22, luce: c.scuro, f: .13 }), tratto(S.testa, { s: 10, luce: c.scuro, f: .16 }), { d: S.testa, t, luce: c.velo }] : []), ...(S.velo ? [tratto(S.velo, { f: .97 })] : []), ...pezzi(S.volto, testa || dentro),
+      ...(testa ? [{ d: S.testa, t, ritaglio: testa, s: 9, luce: ora === 'notte' ? '#bcd8fb' : '#ffffff', f: .9 }] : [])];
+  }
+
   // I pezzi pronti per il palco o per un foglio. Quelli del paesaggio portano il numero del foglio (strato): nel finale salgono uno dopo l'altro. q è il riquadro della figura.
-  function figura(tutti, { q, luogo, tono, seme = 5 }) {
-    const occhi = tutti.filter(p => p.occhio?.length), pezzi = tutti.filter(p => !p.occhio && p.f !== 0), fuori = pezzi.filter(p => !p.ritaglio), forme = fuori.filter(p => !p.s), tratti = fuori.filter(p => p.s), corpi = pezzi.filter(p => p.corpo), ora = ORE[ORA[tono] || 'giorno'], notte = tono === 's', M = misura(fuori, q);
+  function figura(tutti, { q, luogo, tono, seme = 5, volto, tocco }) {
+    const pezzi = tutti.filter(p => p.f !== 0), fuori = pezzi.filter(p => !p.ritaglio), forme = fuori.filter(p => !p.s), tratti = fuori.filter(p => p.s), corpi = pezzi.filter(p => p.corpo), ora = ORE[ORA[tono] || 'giorno'], notte = tono === 's', M = misura(fuori, q);
     const intera = { forme: forme.map(({ d, t }) => ({ d, t })) }, t = `translate(${f1(M.q[0])} ${f1(M.q[1])}) scale(${M.u.toFixed(4)})`, m = { ...M, y: M.quota, r: caso(seme * 31 + 7), seme, ora, R: Math.min(46, M.largo * .16) }, dentro = p => ({ t, ritaglio: intera, ...p }), [sx, sy] = m.sole.map(f1), R = f1(m.R);
     // Il cielo sfuma in quattordici fogli quasi uguali: da lontano è una sfumatura sola.
     const { misto, rgb, hex } = Motore, C = ora.cielo.map(rgb), cieli = Array.from({ length: 14 }, (_, i) => { const k = (i + 1) / 14; return { d: rett(-20, f1(M.quota(.05 + i * .045)), f1(m.L + 40), f1(m.A + 40)), luce: hex(k < .5 ? misto(C[0], C[1], k * 2) : misto(C[1], C[2], k * 2 - 1)) }; });
     const astro = notte || luogo === 'notte' ? [{ d: tondo(sx, sy, f1(R * 1.7)), luce: ora.lume, f: .16 }, { d: `M${f1(sx + R * .5)} ${f1(sy - R * .86)}A${R} ${R} 0 1 0 ${f1(sx + R * .5)} ${f1(sy + R * .86)}A${f1(R * .84)} ${f1(R * .84)} 0 0 1 ${f1(sx + R * .5)} ${f1(sy - R * .86)}Z`, luce: ora.lume }] : [[2, .34], [1.46, .5], [1, 1]].map(([k, f]) => ({ d: tondo(sx, sy, f1(R * k)), luce: ora.lume, f }));
     const mondo = (MONDI[luogo] || MONDI.bosco)(m), strati = [astro, ...mondo].flatMap((foglio, i) => foglio.map(({ c, scala, ...p }) => dentro({ ...p, luce: p.luce || ora.strati[c], strato: i, ...(scala ? { t: `${t} scale(${scala})` } : {}) })));
     const manto = p => p.ritaglio && !p.zona && !p.corpo && p.t === p.ritaglio.t, orlo = (s, luce, f) => corpi.map(p => ({ d: p.d, t: p.t, s: f1(s * M.u / p.scala), luce, f })), interno = (s, luce, f) => corpi.map(p => ({ d: p.d, t: p.t, ritaglio: { d: p.d, t: p.t }, s: f1(s * M.u / p.scala), luce, f }));
-    const candido = ['#ffffff', .88], segni = { luce: candido, chiaro: candido, orlo: notte ? candido : [ora.manto, .5], medio: [ora.manto, .4], ombra: [ora.manto, .6], buio: [ora.segno, .9], occhio: ['#ffffff', 1], blu: [ora.strati[4], .92] };
-    const giri = (o, k, j = 0) => o.map(([a, b, r = 13]) => tondo(f1(a - r * j), f1(b - r * j), f1(r * k))).join('');
+    const candido = ['#ffffff', .88], segni = { luce: candido, chiaro: candido, orlo: notte ? candido : [ora.manto, .5], medio: [ora.manto, .4], ombra: [ora.manto, .6], buio: [ora.segno, .9], blu: [ora.strati[4], .92] };
     return Object.assign([...[[104, .03], [84, .035], [66, .045], [50, .055], [36, .07], [25, .09], [16, .12]].flatMap(([s, f]) => orlo(s, '#bfdcff', f)), ...orlo(7, '#ffffff', .95), ...tratti.filter(p => !p.zona).map(({ d, t, s }) => ({ d, t, s, luce: ora.cielo[notte ? 2 : 1] })),
       ...forme.map(({ d, t }) => ({ d, t, luce: ora.cielo[0], base: 1 })), ...cieli.map(dentro), ...(notte ? [dentro(astri(m, 26, .62))] : [dentro({ ...astri(m, 9, .5, 5), luce: ora.strati[1] })]), ...strati,
       // Un'ala davanti al corpo ha il suo bordo; se la figura è d'un pezzo solo, la luce le entra un poco dentro.
       ...orlo(4, ora.strati[1], .85).slice(corpi.findIndex(p => p.corpo === 2) + 1).map(p => ({ ...p, ritaglio: intera })), ...(corpi.length > 1 ? [] : [...interno(18, '#ffffff', notte ? .14 : .36), ...interno(6, '#ffffff', notte ? .6 : .8)]),
-      ...pezzi.filter(manto).map(({ d, t, ritaglio, chiazze }) => ({ d, t, ritaglio, luce: ora.manto, f: /piume|squame/.test(chiazze) ? .22 : .55 })), ...pezzi.filter(p => p.zona && !p.segno && !(p.s && p.s < 12)).map(({ d, t, ritaglio, s }) => ({ d, t, ritaglio, ...(s ? { s } : {}), luce: ora.manto, f: .26 })),
-      ...pezzi.filter(p => p.zona && (p.segno || (p.s && p.s < 12))).map(({ d, t, ritaglio, s, segno }) => ({ d, t, ritaglio, ...(s ? { s } : {}), luce: ora.segno, f: segno ? .9 : .6 })),
+      ...pezzi.filter(manto).map(({ d, t, ritaglio, chiazze }) => ({ d, t, ritaglio, luce: ora.manto, f: /piume|squame/.test(chiazze) ? .22 : .55 })), ...pezzi.filter(p => p.zona && !(p.s < 12)).map(({ d, t, ritaglio, s }) => ({ d, t, ritaglio, ...(s ? { s } : {}), luce: ora.manto, f: .26 })),
+      ...pezzi.filter(p => p.zona && p.s < 12).map(({ d, t, ritaglio, s }) => ({ d, t, ritaglio, s, luce: ora.segno, f: .6 })),
       // Zanne, corna, ali del pavone, macchie dell'orca: ogni particolare ha il suo tono.
       ...pezzi.filter(p => p.segna).map(({ d, t, s, segna }) => { const [luce, f] = segni[segna] || segni.orlo; return { d, t, ritaglio: intera, ...(s ? { s } : {}), luce, f: s ? f * .75 : f }; }),
-      ...occhi.flatMap(({ occhio: o, t }) => [{ d: giri(o, 1.32), t, luce: '#ffffff', f: .8 }, { d: giri(o, 1.1), t, luce: '#0a1a4c' }, { d: giri(o, .4, .3), t, luce: '#ffffff' }])], { q: M.q });
+      ...facce(volto, corpi.find(p => p.corpo === 2).t, ORA[tono] || 'giorno', intera, tocco)], { q: M.q });
   }
 
   // Un fascio di fili lungo una linea: scie, vortici, il primo lume che esce dalla bacchetta. linea(t) dà il punto, largo(t) la metà del fascio.
