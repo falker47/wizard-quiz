@@ -3,7 +3,7 @@
   const F = Forbici, { caso, f1, tondo, ovale, rett, arco, stella, fiamma, raggi, attore, CAPPELLO, OCCHI, BOCCA, PIEGHE } = F, LUME = '#ffd68a', CERA = '#fff0cf';
   // Una candela sospesa: cera chiara, fiamma e un alone.
   const cero = (x, y, s) => [{ d: tondo(x, f1(y - 30 * s), f1(34 * s)), luce: LUME, f: .16 }, { d: `M${f1(x - 5 * s)} ${f1(y)}V${f1(y - 7 * s)}q${f1(5 * s)} ${f1(-5 * s)} ${f1(10 * s)} 0V${f1(y)}q${f1(-1 * s)} ${f1(30 * s)} ${f1(-3 * s)} ${f1(34 * s)}h${f1(-4 * s)}q${f1(-3 * s)} ${f1(-8 * s)} ${f1(-3 * s)} ${f1(-34 * s)}z`, luce: CERA, f: .92 }, { d: fiamma(x - .6, f1(y - 8 * s), f1(.72 * s * 100) / 100), luce: '#fff3c4', vivo: 1 }];
-  const STENDARDI = [['G', 222], ['R', 318], ['H', 682], ['S', 778], ['S', -218], ['H', -418], ['R', 1218], ['G', 1418]];
+  const STENDARDI = [['G', 222], ['R', 318], ['H', 682], ['S', 778]];
   // Le candele stanno in alto, più rade al centro, dove c'è il titolo, e mai davanti al Cappello o a uno stendardo.
   function candele(seme, n, s0, s1, y0, y1) {
     const r = caso(seme), posti = []; for (let k = 0; k < n * 14 && posti.length < n; k++) { const x = -560 + r() * 2120, y = y0 + r() * (y1 - y0), s = s0 + r() * (s1 - s0); if (Math.abs(x - 500) < (y < 440 ? 340 : 150) || (y > 380 && STENDARDI.some(([, b]) => Math.abs(x - b) < 46)) || posti.some(([a, b]) => Math.hypot(a - x, (b - y) * .7) < 62)) continue; posti.push([x, y, s]); }

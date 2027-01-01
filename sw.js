@@ -1,7 +1,7 @@
 // L'uso senza rete: dopo una visita completa la pagina iniziale e i tre quiz si aprono anche senza connessione. È l'unico posto del progetto dove si usa fetch.
 // Ogni versione ha la sua cache, completa o niente: si riempie prima di entrare in uso, e da lì in poi le pagine prendono i file solo da quella. Così non si mescolano mai file di versioni diverse.
 // ---- Parte generata: node strumenti/versione.mjs ----
-const VERSIONE = '5615693af27a';
+const VERSIONE = 'b878c547107a';
 const FILE = {
   'index.html': 'bd9f6daf9f35819e',
   'comune/favicon.svg': 'db4fdf5a08bdd9d1',
@@ -34,7 +34,7 @@ const FILE = {
   'cappello/src/punteggio.js': 'b0b3ef6b1a3a27e2',
   'cappello/src/guida.js': 'c4eee84a717e3795',
   'cappello/src/scene.js': '221083ccf1cc0e84',
-  'cappello/src/luogo.js': 'd23d9d296db63c26',
+  'cappello/src/luogo.js': '6c470923d51571f0',
   'comune/suono.js': '81c12dc6241284f6',
   'comune/quote.js': 'b3647de0981cd8e4',
   'comune/telaio.js': '680d8c36ffd1c3aa',
@@ -53,10 +53,10 @@ const FILE = {
   'patronus/index.html': '1dc9c626f97db3a8',
   'patronus/src/icone.js': '763197bca60356c3',
   'patronus/src/percorsi.js': 'ebc2decf04e85758',
-  'patronus/src/nomi.js': 'cb3fa052cca305b2',
+  'patronus/src/nomi.js': '1f64b2bce3eb1147',
   'patronus/src/domande.js': '22a17301f5f52b5a',
   'patronus/src/punteggio.js': '9d5fdb00c28a54e5',
-  'patronus/src/guida.js': '5065f1c5336e51cf',
+  'patronus/src/guida.js': 'dc27692e14d958ab',
   'patronus/src/scene.js': '8eec23bfda66b0a1',
   'patronus/src/scene1.js': '585e9fb1dcf9e9ef',
   'patronus/src/scene2.js': '01f03020c9c67801',

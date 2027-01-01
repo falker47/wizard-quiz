@@ -1,6 +1,6 @@
 # Piano
 
-Aggiornato il 30/12/2026.
+Aggiornato il 01/01/2027.
 
 ## Cosa vuole Maurizio
 
@@ -21,6 +21,7 @@ Aggiornato il 30/12/2026.
 - Dopo la nona prova (29/12/2026): il credito in fondo si apre e racconta com'è nato il progetto; prima di ogni test una guida da sfogliare (case con i maghi famosi, nuclei e legni, Patronus con la ricerca e le famiglie); icona del sito con i colori veri del teatro. Pagina iniziale sul telefono: titolo più piccolo, schede più in alto, profilo e lingue negli angoli del cielo.
 - Dopo la decima prova (29/12/2026): schermata di avvio ripensata per ogni quiz, con un luogo vivo al posto del telo e dell'oggetto sospeso (sala grande, bottega, lago); finali in due atti, con l'attesa e poi la svolta; Patronus ridisegnati come sagome di luce con dentro il paesaggio in cui vivono, con rapaci e cigni nuovi; racconto del progetto con una scena tutta sua (la traversata del lago); icona con la tavolozza della pagina iniziale.
 - Dopo l'undicesima prova (30/12/2026): reggere anche con una rete pessima o assente, in due fasi (prima l'attesa e l'errore, poi l'uso senza rete, solo con il suo sì); stendardi delle case con stemmi credibili ma non uguali agli originali, al posto di fiamma, foglia, germoglio e goccia; la figura di «la mano sulla bacchetta» da rifare; musi dei cani e di molti altri Patronus da sistemare.
+- Dopo la dodicesima prova (01/01/2027): nomi più comuni per due Patronus (sparviero, lepre bianca; in inglese restano Sparrowhawk e Mountain Hare, che sono già i nomi comuni); via la famiglia «Lupi, volpi e iene», con lupo e volpe insieme ai cani e la iena tra i grandi mammiferi; nella sala del Cappello solo i quattro stendardi, senza doppioni ai lati sugli schermi larghi.
 
 ## Decisioni
 
@@ -34,7 +35,7 @@ Aggiornato il 30/12/2026.
 | Luci delle risposte | spente finché non se ne indica una, poi se ne accende una sola, nella scena e sulla carta. Dove la scena non ha cose da accendere compare una nuvoletta sopra chi pensa |
 | Titoli dei quiz | Il Cappello Parlante, La bottega delle Bacchette, Il tuo Patronus. «Il teatro del Cappello» in italiano non voleva dire niente |
 | Pagina iniziale | Un paesaggio solo (29/12/2026), con bottega, castello e lago uniti da una strada, e davanti a ogni luogo una finestra ad arco che è il bottone, con sotto un cartello chiaro. Schermo largo: tre finestre in fila, quella del castello, in mezzo, è più alta. Schermo stretto: il castello sopra, bottega e lago sotto. Profilo e lingue stanno nel cielo, nei due angoli in alto, non sui teli. Sul telefono sono in piedi, perché sdraiati schiacciano il titolo tra i due bottoni; fino al 29/12/2026 stavano ai lati del castello. Su schermo stretto il credito sta su una riga sola. Dentro ognuna la luce è diversa da fuori (tramonto, luna piena, notte) perché si capisca che si clicca. Quando se ne indica una le altre vanno in ombra e il luogo si anima: insegna e scintille, stanze che si accendono, cerchi sull'acqua. Niente Cappello sul castello. Il cielo è sempre notte viola: la casa ottenuta lo sfuma intorno al castello, abbastanza da riconoscerla, e verso i bordi torna il viola. Prima dei test è neutra: nessuna casa, insegna con la sola ombra, vortice d'argento. Ogni risultato la cambia. Scartati: biglietti piccoli accanto ai luoghi, perché confusi e poco visibili; su schermo stretto le tre locandine impilate, perché sembravano un altro menu |
-| Guide da sfogliare | un elenco compatto e una scheda per voce, mai tutto insieme. Schermo largo: elenco a sinistra e scheda a destra. Schermo stretto: prima l'elenco, poi la scheda. Case con i capitoli che si aprono uno alla volta; bacchette in quattro linguette; Patronus in 14 famiglie, una aperta alla volta. Testi e figure sono quelli dei finali |
+| Guide da sfogliare | un elenco compatto e una scheda per voce, mai tutto insieme. Schermo largo: elenco a sinistra e scheda a destra. Schermo stretto: prima l'elenco, poi la scheda. Case con i capitoli che si aprono uno alla volta; bacchette in quattro linguette; Patronus in 13 famiglie, una aperta alla volta. Testi e figure sono quelli dei finali |
 | Icona del sito | il Cappello com'era, su viola notte, sipario e luce calda (29/12/2026). Prima era su blu, verde acqua e giallo, colori che nel sito non ci sono |
 | Finali | la casa nella sua sala, con i compagni; la bacchetta nella bottega, con il ramo del suo legno sull'arco e la creatura del nucleo nella luce; il patronus che mette in fuga le ombre. Le 38 bacchette hanno ognuna la sua forma |
 | Case in italiano | Grifondoro, Corvonero, Tassofrasso, Serpeverde: Tassofrasso l'ha chiesto Maurizio |

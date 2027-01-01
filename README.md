@@ -52,7 +52,7 @@ Nella schermata di apertura di ogni quiz un pulsante apre una guida da sfogliare
 
 - **Case.** Le quattro case, ognuna con carattere, fondatore, simbolo, sala comune e maghi famosi.
 - **Bacchette.** I 3 nuclei, i 38 legni con la ricerca, le lunghezze e le flessibilità.
-- **Patronus.** I 142 animali divisi in 14 famiglie che si aprono sul posto, con la ricerca nelle due lingue.
+- **Patronus.** I 142 animali divisi in 13 famiglie che si aprono sul posto, con la ricerca nelle due lingue.
 
 Toccando la riga in fondo a ogni pagina si legge com'è nato il progetto.
 
